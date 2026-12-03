@@ -24,7 +24,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 #top{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 .ibtn{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-family:var(--display);font-weight:600;font-size:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:74px}
 .ibtn:hover{background:rgba(20,60,86,.8)}
-#panel{flex:0 1 380px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 16px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#panel{flex:0 1 380px;min-width:0;background:linear-gradient(180deg,rgba(18,54,78,.78),rgba(7,28,42,.78));border:1px solid rgba(190,235,255,.28);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);border-radius:18px;padding:10px 16px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .eyebrow{display:flex;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:700}
 #formName{font-family:var(--display);font-weight:700;font-size:28px;line-height:1.1;margin:2px 0 8px;text-wrap:balance}
 #bar{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
@@ -54,6 +54,37 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 #bTitle{display:block;font-family:var(--display);font-weight:700;font-size:clamp(34px,8vw,56px);line-height:1.05;text-shadow:0 4px 24px rgba(0,0,0,.6);margin:2px 0 4px}
 #bDesc{display:block;font-size:15px;color:#d6efff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
 
+#net{position:absolute;right:12px;top:84px;width:200px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12.5px}
+#netStat{font-family:var(--display);font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px}
+#netStat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
+#net.live #netStat::before{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+#net.off #netStat::before{background:var(--coral)}
+#netList{margin-top:6px;display:flex;flex-direction:column;gap:3px;color:#cfe8f6}
+#netList div{display:flex;justify-content:space-between;gap:8px;min-width:0}
+#netList span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#netList i{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-100%);font-family:var(--display);font-weight:600;font-size:13px;padding:3px 9px;border-radius:99px;background:rgba(7,28,42,.78);border:1.5px solid var(--line);white-space:nowrap;text-align:center;line-height:1.2}
+.tag small{display:block;font-family:var(--body);font-size:10.5px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+.tag.big{border-color:var(--coral)}
+.tag.small{border-color:var(--mint)}
+.nameRow{margin-top:20px;display:flex;justify-content:center}
+#nameIn{width:min(100%,260px);font:inherit;font-family:var(--display);font-weight:600;font-size:18px;text-align:center;color:var(--text);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:12px;padding:11px 14px;-webkit-user-select:text;user-select:text}
+#nameIn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.menuNet{margin-top:10px;font-size:13px;color:var(--mute)}
+body:not(.playing) #hud,body:not(.playing) #net,body:not(.playing) #tags{visibility:hidden}
+@media (max-width:560px){#hint{display:none}#net{top:auto;bottom:12px;right:12px;width:170px}#net #netList{display:none}}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,10,18,.5) 100%)}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at center,rgba(255,244,214,.95),rgba(255,214,120,.5) 45%,rgba(255,214,120,0) 75%)}
+#flash.go{animation:fl 1s ease-out}
+@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+#pips{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:7px}
+#pips i{height:5px;border-radius:3px;background:rgba(255,255,255,.14);transition:background .3s}
+#pips i.on{background:var(--mint)}
+#pips i.cur{background:var(--amber);animation:pp 1.2s ease-in-out infinite}
+@keyframes pp{50%{opacity:.45}}
+.pill{display:inline-block;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(255,200,87,.4);background:rgba(255,200,87,.1);border-radius:99px;padding:5px 14px;margin-bottom:14px}
+.card h1{filter:drop-shadow(0 6px 28px rgba(80,220,255,.35))}
 #hurt{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,40,.55) 100%)}
 #pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pop{position:absolute;font-family:var(--display);font-weight:700;font-size:22px;color:var(--amber);text-shadow:0 2px 8px rgba(0,0,0,.7);transform:translate(-50%,-50%);animation:pop .9s ease-out forwards;white-space:nowrap}
@@ -75,11 +106,19 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .best{margin-top:14px;font-size:13px;color:var(--mute)}
 
-#dex{align-items:flex-start;overflow:auto;touch-action:pan-y}
+#dex{background:#041420;align-items:flex-start;overflow:auto;touch-action:pan-y}
 .dexbox{width:min(100%,760px);margin:auto}
 .dexbox header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .dexbox h2{font-family:var(--display);margin:0;font-size:26px}
-#dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.dexBtns{display:flex;gap:8px;flex-wrap:wrap}
+.dexNote{margin:0 0 12px;color:var(--mute);font-size:13.5px;line-height:1.4}
+button.dc{text-align:left;color:inherit;font:inherit;cursor:pointer;position:relative}
+button.dc:disabled{cursor:default}
+button.dc:not(:disabled):hover{border-color:rgba(255,200,87,.6);background:rgba(255,255,255,.11)}
+.dc img{display:block;width:100%;aspect-ratio:11/8;object-fit:contain;margin-bottom:8px;border-radius:9px;background:radial-gradient(ellipse at 50% 70%,rgba(80,170,210,.35),rgba(10,30,45,.5))}
+.stats{display:grid;gap:3px;margin-top:8px}.stats div{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:6px}.stats em{font-style:normal;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}.stats u{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;text-decoration:none}.stats i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--amber));border-radius:3px}
+.dc .wear{position:absolute;top:16px;right:16px;font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#2a1c00;background:var(--amber);border-radius:99px;padding:2px 8px}
 .dc{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
 .dc small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}
 .dc b{display:block;font-family:var(--display);font-size:18px;margin:2px 0}
@@ -99,6 +138,8 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 
 <div id="app">
   <canvas id="c" aria-label="Evolution game scene"></canvas>
+  <div id="vig"></div>
+  <div id="flash"></div>
   <div id="hurt"></div>
   <div id="hud">
     <div id="top">
@@ -107,6 +148,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
         <div class="eyebrow"><span id="evoNum">Evolution 0 / 20</span><span id="score">0 pts</span></div>
         <div id="formName">Spore</div>
         <div id="bar"><i id="fill"></i></div>
+        <div id="pips" aria-hidden="true"></div>
         <div class="next"><span id="nextName">Next: Microbe</span><span id="need">0 / 18</span></div>
       </div>
       <button id="muteBtn" class="ibtn" type="button">Sound on</button>
@@ -119,25 +161,31 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
     <div id="joyZone"><div id="joy"><i id="stick"></i></div></div>
     <button id="dashBtn" type="button">DASH</button>
   </div>
+  <div id="tags"></div>
+  <div id="net" class=""><div id="netStat">Connecting…</div><div id="netList"></div></div>
   <div id="pops"></div>
 
   <div id="menu" class="overlay">
     <div class="card">
+      <span class="pill">21 forms · 20 evolutions</span>
       <h1>Primordial</h1>
       <p>You start as a single spore. Eat to grow, and evolve 20 times, from microbe to a being of pure starlight.</p>
       <div class="legend">
         <div><b><i style="background:#7dff9a"></i>Food</b>Glowing specks and critters. Bigger forms need bigger meals.</div>
         <div><b><i style="background:#ff4a5a"></i>Hunters</b>Red and bigger than you. They bite off your points.</div>
-        <div><b><i style="background:#3fd0d8"></i>Prey</b>Out-evolve a hunter and it turns teal. Eat it for a feast.</div>
+        <div><b><i style="background:#3fd0d8"></i>Prey</b>Out-evolve a hunter or another player and you can eat them.</div>
       </div>
-      <div class="row"><button id="startBtn" class="cta" type="button">Start evolving</button></div>
+      <div class="nameRow"><input id="nameIn" type="text" maxlength="14" placeholder="Your name" autocomplete="off" aria-label="Your name"></div>
+      <div class="row"><button id="startBtn" class="cta" type="button">Start evolving</button><button id="menuDex" class="cta alt" type="button">Forms</button></div>
+      <div class="menuNet" id="menuNet">Connecting to the shared world…</div>
       <div class="best" id="best"></div>
     </div>
   </div>
 
   <div id="dex" class="overlay" hidden>
     <div class="dexbox">
-      <header><h2>Evolution line</h2><button id="dexClose" class="ibtn" type="button">Close</button></header>
+      <header><h2>Evolution line</h2><div class="dexBtns"><button id="dexClose" class="ibtn" type="button">Close</button></div></header>
+      <p class="dexNote">Tap an unlocked form to jump straight to it. Your size, stats and points change to match that evolution, and forms you've reached stay unlocked.</p>
       <div id="dexGrid"></div>
     </div>
   </div>
@@ -155,6 +203,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
 'use strict';
@@ -196,6 +245,18 @@ const FORMS = [
  {name:'Celestial', t:'celestial', c1:0xffe9a8, spd:1.4, desc:'A star given a mind. Nothing above you.'}
 ];
 
+
+// Extra look details per form, and the stats each form gives when worn.
+const LOOK = {Trilobite:{}, Salamander:{pat:'spots', stripe:1}, Frog:{pat:'spots', throat:1}, Lizard:{pat:'scales', frill:1, stripe:1}, Raptor:{pat:'stripes', feathers:1, bigClaws:1},
+  Fox:{pat:'fur', ruff:1, snoutC2:1, socks:0x2a2220}, Wolf:{pat:'fur', ruff:1, saddle:1, snoutC2:1}, Boar:{pat:'fur', pigNose:1}, Bear:{pat:'fur', bigClaws:1, snoutC2:1},
+  Mammoth:{pat:'fur', skirt:1, tuft:1}, Dragon:{pat:'scales', plates:1, cheek:1, glowChest:1}, Hydra:{pat:'scales', plates:1, frill:1}};
+FORMS.forEach(f => Object.assign(f, LOOK[f.name] || {}));
+// [speed, grab reach, bite reach, dash power, dash cooldown]
+const ST = [[.95,1,1,2,2.6],[1,1.2,1,2.1,2.5],[.95,1.5,1.1,1.9,2.6],[1,1.1,1.1,2,2.4],[.98,1.3,1.15,2.2,2.3],[1.05,1.1,1,2.4,2.2],[1.1,1.1,1.05,2.3,2.2],[1.12,1,1.25,2.4,2.1],[1.18,1.1,1.3,2.5,2.1],
+  [1.05,1.2,1.1,2.2,2.2],[1.12,1.4,1.2,2.9,1.8],[1.2,1.1,1.1,2.4,2],[1.28,1.1,1.3,2.5,2],[1.3,1.2,1.1,2.4,1.9],[1.35,1.1,1.25,2.5,1.9],[1.2,1.1,1.4,2.8,2],[1.15,1.2,1.5,2.3,2.2],
+  [1.05,1.6,1.7,2.4,2.4],[1.4,1.4,1.5,3,1.8],[1.3,1.7,1.7,2.6,1.9],[1.5,2,1.8,3.2,1.5]];
+FORMS.forEach((f, i) => { const v = ST[i]; f.stats = {spd:v[0], mag:v[1], bite:v[2], dash:v[3], cd:v[4]}; f.spd = v[0]; });
+
 const KINDS = [
  {name:'Algae', col:0x7dff9a, val:1, shape:'orb'},
  {name:'Plankton', col:0x62e6ff, val:2, shape:'octa'},
@@ -224,6 +285,7 @@ const app = $('app');
 const renderer = new THREE.WebGLRenderer({canvas:$('c'), antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(ERAS[0].sky);
 scene.fog = new THREE.Fog(ERAS[0].sky, 30, 200);
@@ -296,179 +358,289 @@ function finish(g, an) {
 }
 
 /* ---------------- Form builders ---------------- */
+// Skin textures are drawn once on a canvas (scales, fur, spots...) and reused by every form that wears them.
+const hexS = c => '#' + c.toString(16).padStart(6, '0');
+const SK = {};
+function skinTex(type, c1, c2) {
+  const key = type + c1 + '_' + c2; if (SK[key]) return SK[key];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), a = hexS(c1), b = hexS(c2 == null ? c1 : c2);
+  x.fillStyle = a; x.fillRect(0, 0, 128, 128); x.lineWidth = 2;
+  if (type === 'scales') {
+    x.strokeStyle = b; x.globalAlpha = .45;
+    for (let r = 0; r < 14; r++) for (let c = 0; c < 12; c++) { x.beginPath(); x.arc(c * 11 + (r % 2) * 5.5, r * 9, 7, 0, Math.PI); x.stroke(); }
+    x.globalAlpha = .12; x.fillStyle = '#000'; for (let r = 0; r < 14; r++) for (let c = 0; c < 12; c++) { x.beginPath(); x.arc(c * 11 + (r % 2) * 5.5, r * 9, 7, 0, Math.PI); x.fill(); }
+  } else if (type === 'stripes') {
+    x.fillStyle = b; x.globalAlpha = .55;
+    for (let c = 0; c < 6; c++) { x.beginPath(); x.moveTo(c * 22, 0); for (let y = 0; y <= 128; y += 16) x.lineTo(c * 22 + 9 + Math.sin(y * .1 + c) * 4, y); for (let y = 128; y >= 0; y -= 16) x.lineTo(c * 22 + Math.sin(y * .1 + c) * 4, y); x.fill(); }
+  } else if (type === 'spots') {
+    x.fillStyle = b; x.globalAlpha = .7; for (let i = 0; i < 26; i++) { x.beginPath(); x.arc(Math.random() * 128, Math.random() * 128, 3 + Math.random() * 7, 0, TAU); x.fill(); }
+  } else if (type === 'fur') {
+    for (let i = 0; i < 520; i++) { x.strokeStyle = Math.random() < .5 ? b : '#000'; x.globalAlpha = .1 + Math.random() * .12; x.lineWidth = 1.5; const px = Math.random() * 128, py = Math.random() * 128, an = .6 + Math.random() * .5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an) * 10, py + Math.sin(an) * 10); x.stroke(); }
+  } else if (type === 'rings') {
+    x.fillStyle = b; x.globalAlpha = .4; for (let y = 0; y < 128; y += 16) x.fillRect(0, y, 128, 7);
+  } else if (type === 'cells') {
+    x.strokeStyle = b; x.globalAlpha = .4; for (let i = 0; i < 30; i++) { x.beginPath(); x.arc(Math.random() * 128, Math.random() * 128, 5 + Math.random() * 9, 0, TAU); x.stroke(); }
+  }
+  x.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return SK[key] = t;
+}
+const smat = (c1, type, c2, o) => type ? mat(0xffffff, Object.assign({map:skinTex(type, c1, c2)}, o || {})) : mat(c1, o);
+const PINK = mat(0xd9908a, {roughness:.7});
+const glowM = (c, i) => mat(c, {emissive:c, emissiveIntensity:i || .8});
+// Soft halos are added after the model is measured, so they don't change its size.
+const lit = (g, col, s, y, op) => {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:col, transparent:true, opacity:op || .45, blending:THREE.AdditiveBlending, depthWrite:false}));
+  sp.scale.setScalar(s); sp.position.y = y; g.add(sp); return g;
+};
+
 function bSpore(f) {
   const g = grp(), an = [], m = glass(f.c1);
   g.add(at(ell(m, 1, 1, 1), 0, 1, 0));
-  g.add(at(ell(mat(0xffffff, {emissive:0xffffff, emissiveIntensity:.5}), .38, .38, .38), 0, 1, -.1));
-  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; g.add(aim(at(cone(m, .07, .3), Math.sin(a), 1, Math.cos(a)), Math.sin(a), 0, Math.cos(a))); }
+  g.add(at(ell(glowM(0xffffff, .6), .36, .36, .36), 0, 1, -.1));
+  const orgs = [];
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, o = at(ell(glowM(i % 2 ? 0xffb03a : 0x4fc9ff, .7), .1, .1, .1), 0, 1, 0); g.add(o); orgs.push([o, a]); }
+  const rg = new THREE.Mesh(new THREE.TorusGeometry(.98, .018, 6, 48), new THREE.MeshBasicMaterial({color:0xcffff0, transparent:true, opacity:.55}));
+  rg.position.y = 1; rg.rotation.x = Math.PI / 2; g.add(rg);
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * TAU, y = Math.sin(i * 2.3) * .45, rr = Math.sqrt(1 - y * y), d = Math.sin(a) * rr, e = Math.cos(a) * rr;
+    g.add(aim(at(cone(m, .06, .34), d, 1 + y, e), d, y, e)); g.add(at(ell(glowM(0xffffff, .9), .045, .045, .045), d * 1.2, 1 + y * 1.2, e * 1.2));
+  }
   eyes(g, .3, 1.2, .84, .17);
-  an.push(t => { const s = 1 + Math.sin(t * 4) * .05; g.scale.set(s, 1 / s, s); });
-  return finish(g, an);
+  an.push(t => { const s = 1 + Math.sin(t * 4) * .05; g.scale.set(s, 1 / s, s); orgs.forEach(([o, a]) => { o.position.set(Math.sin(a + t * .8) * .6, 1 + Math.sin(a * 2 + t) * .12, Math.cos(a + t * .8) * .6 - .1); }); rg.rotation.z = t; });
+  return lit(finish(g, an), f.c1, 4.2, 1, .4);
 }
 function bMicrobe(f) {
   const g = grp(), an = [], m = glass(f.c1);
   g.add(at(ell(m, .8, .7, 1.15), 0, .9, 0));
-  g.add(at(ell(mat(0xffffff, {emissive:0xcdf6ff, emissiveIntensity:.5}), .34, .3, .38), 0, .88, -.2));
-  for (let i = 0; i < 10; i++) { const z = lerp(-.8, .8, i / 9); for (const sx of [-1, 1]) g.add(aim(at(cone(m, .045, .26), sx * .82, .9, z), sx, 0, 0)); }
+  [[-.65, .62], [0, .79], [.65, .62]].forEach(([z, R]) => { const t = new THREE.Mesh(new THREE.TorusGeometry(R, .02, 6, 36), new THREE.MeshBasicMaterial({color:0xd9fbff, transparent:true, opacity:.6})); t.scale.y = .875; at(t, 0, .9, z); g.add(t); });
+  g.add(at(ell(glowM(0xcdf6ff, .5), .34, .3, .38), 0, .88, -.2));
+  for (let i = 0; i < 3; i++) g.add(at(ell(glowM(0xffa94a, .6), .09, .09, .26), (i - 1) * .3, .75, .35 + i * .1));
+  for (let i = 0; i < 12; i++) { const z = lerp(-.85, .85, i / 11); for (const sx of [-1, 1]) g.add(aim(at(cone(m, .04, .26), sx * .82 * Math.sqrt(1 - (z / 1.15) ** 2) + sx * .02, .9, z), sx, 0, 0)); }
   eyes(g, 0, 1.05, .98, .26);
-  const fl = chain(g, 9, .28, .1, .03, m, [0, 0, -1]); fl[0].position.set(0, .9, -1.1);
-  an.push(wig(fl, 'y', .5, 9, .6, .4));
-  return finish(g, an);
+  for (const sx of [-1, 1]) g.add(at(ell(glowM(0xffffff, .3), .05, .05, .05), sx * .1, 1.14, 1.2));
+  const fl = chain(g, 10, .27, .1, .03, m, [0, 0, -1]); fl[0].position.set(0, .9, -1.1); an.push(wig(fl, 'y', .5, 9, .6, .4));
+  const f2 = chain(g, 6, .25, .07, .025, m, [0, 0, -1]); f2[0].position.set(.25, .8, -1.0); an.push(wig(f2, 'x', .5, 8, .7, .4));
+  return lit(finish(g, an), f.c1, 3.8, .9, .35);
 }
 function bAmoeba(f) {
-  const g = grp(), an = [], m = glass(f.c1, .78);
-  const core = at(ell(m, 1, .75, 1), 0, .8, 0); g.add(core);
-  g.add(at(ell(mat(0x3f7a28, {transparent:true, opacity:.9}), .4, .34, .4), .1, .85, -.2));
-  for (let i = 0; i < 4; i++) g.add(at(ell(mat(0xe8ffd0, {transparent:true, opacity:.6}), .12, .12, .12), rand(-.5, .5), .9 + rand(0, .2), rand(-.5, .5)));
+  const g = grp(), an = [], m = smat(f.c1, 'cells', 0x3f7a28, {transparent:true, opacity:.82, emissive:f.c1, emissiveIntensity:.2, roughness:.25});
+  g.add(at(ell(m, 1, .75, 1), 0, .8, 0));
+  const nuc = at(ell(mat(0x3f7a28, {transparent:true, opacity:.92}), .4, .34, .4), .1, .85, -.2); g.add(nuc);
+  for (let i = 0; i < 3; i++) nuc.add(at(ell(mat(0x1d3d12), .22, .22, .22), (i - 1) * .35, .1, .3));
+  const vac = [];
+  for (let i = 0; i < 5; i++) { const v = at(ell(mat(0xe8ffd0, {transparent:true, opacity:.55, roughness:.1}), .14, .14, .14), rand(-.55, .55), .85 + rand(-.05, .3), rand(-.5, .5)); g.add(v); vac.push(v); }
+  for (let i = 0; i < 18; i++) g.add(at(ell(mat(0xd6f58a), .035, .035, .035), rand(-.7, .7), .7 + rand(0, .45), rand(-.7, .7)));
   const pods = [];
-  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .3, p = at(ell(m, .38, .3, .38), Math.sin(a) * .92, .55, Math.cos(a) * .92); g.add(p); pods.push([p, a]); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .3, p = at(ell(m, .38, .3, .38), 0, .5, 0); g.add(p); pods.push([p, a]); }
   eyes(g, .32, 1.12, .78, .19);
-  an.push(t => pods.forEach(([p, a], i) => { const s = 1 + Math.sin(t * 3 + i * 1.7) * .28; p.scale.set(.38 * s, .3, .38 * s); const r = .9 + Math.sin(t * 2 + i) * .1; p.position.x = Math.sin(a) * r; p.position.z = Math.cos(a) * r; }));
-  return finish(g, an);
+  an.push(t => { pods.forEach(([p, a], i) => { const s = 1 + Math.sin(t * 3 + i * 1.7) * .3; p.scale.set(.38 * s, .3, .38 * s); const r = .9 + Math.sin(t * 2 + i) * .1; p.position.set(Math.sin(a) * r, .55, Math.cos(a) * r); }); vac.forEach((v, i) => { const s = 1 + Math.sin(t * 2.5 + i) * .25; v.scale.setScalar(.14 * s); }); });
+  return lit(finish(g, an), f.c1, 4.2, .8, .3);
 }
 function bTrilobite(f) {
-  const g = grp(), an = [], m1 = mat(f.c1), m2 = mat(f.c2);
-  g.add(at(ell(m2, .85, .32, .6), 0, .35, 1.0));
-  for (let i = 0; i < 7; i++) {
-    const w = .9 - Math.abs(i - 1.5) * .08 - i * .04, s = at(ell(i % 2 ? m1 : m2, w, .28, .27), 0, .36 + (i < 1 ? .0 : 0), .45 - i * .38); g.add(s);
-    g.add(at(ell(m1, .08, .06, .06), 0, .6, .45 - i * .38));
+  const g = grp(), an = [], m1 = smat(f.c1, 'rings', f.c2), m2 = mat(f.c2);
+  g.add(at(ell(m2, .88, .3, .62), 0, .35, 1.0));                         // cephalon
+  g.add(at(ell(m1, .3, .22, .45), 0, .6, 1.0));                          // glabella
+  for (const sx of [-1, 1]) {
+    g.add(aim(at(cone(m2, .08, .7), sx * .78, .36, .62), sx * .5, 0, -1));  // genal spines
+    const eye = at(ell(glowM(0x1a1208, .15), .17, .15, .2), sx * .46, .68, 1.12); g.add(eye);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.add(at(ell(mat(0xf5e9c8), .035, .035, .035), sx * .46 + Math.cos(a) * .1, .68 + Math.sin(a) * .09, 1.2)); }
+    g.add(at(ell(EYEP, .06, .06, .06), sx * .46, .7, 1.27));
   }
-  g.add(at(ell(m1, .2, .4, .6), 0, .35, -2.0).rotateX(0));
+  for (let i = 0; i < 8; i++) {
+    const w = .92 - Math.abs(i - 1.5) * .06 - i * .05, z = .5 - i * .36;
+    g.add(at(ell(i % 2 ? m1 : m2, w, .27, .25), 0, .36, z)); g.add(at(ell(m2, .1, .1, .1), 0, .6, z));
+    for (const sx of [-1, 1]) g.add(aim(at(cone(m2, .06, .3 + (i < 3 ? .1 : 0)), sx * w * .95, .35, z), sx, -.1, -.2));
+  }
+  g.add(at(ell(m2, .55, .24, .5), 0, .34, -2.45));
+  g.add(aim(at(cone(m2, .06, .7), 0, .34, -3.0), 0, 0, -1));
   const legs = [];
-  for (let i = 0; i < 7; i++) for (const sx of [-1, 1]) { const piv = grp(); piv.position.set(sx * .8, .22, .45 - i * .38); const l = cyl(DARK, .035, .45); l.position.set(sx * .18, -.05, 0); l.rotation.z = sx * 1.2; piv.add(l); g.add(piv); legs.push([piv, i, sx]); }
-  for (const sx of [-1, 1]) { const st = cyl(DARK, .04, .3); at(st, sx * .38, .75, 1.15); g.add(st); const e = ell(EYEW, .15, .15, .15); at(e, sx * .38, .95, 1.15); const p = ell(EYEP, .55, .55, .55); at(p, 0, 0, .6); e.add(p); g.add(e);
-    const an2 = chain(g, 5, .22, .04, .02, DARK, [sx * .15, .1, 1]); an2[0].position.set(sx * .3, .45, 1.55); an.push(wig(an2, 'x', .3, 4, .5, .6)); }
+  for (let i = 0; i < 8; i++) for (const sx of [-1, 1]) { const piv = grp(); piv.position.set(sx * .78, .22, .5 - i * .36); const l = cyl(DARK, .035, .45); l.position.set(sx * .18, -.05, 0); l.rotation.z = sx * 1.2; piv.add(l); g.add(piv); legs.push([piv, i, sx]); }
+  for (const sx of [-1, 1]) { const an2 = chain(g, 6, .22, .04, .015, DARK, [sx * .15, .1, 1]); an2[0].position.set(sx * .3, .5, 1.6); an.push(wig(an2, 'x', .3, 4, .5, .6)); }
   an.push((t, sp) => legs.forEach(([p, i, sx]) => { p.rotation.y = Math.sin(t * 12 - i * .7 + (sx > 0 ? 1.5 : 0)) * .45 * (.3 + sp * .7); }));
   return finish(g, an);
 }
 function bJelly(f) {
-  const g = grp(), an = [], bm = glass(f.c1, .7); bm.side = THREE.DoubleSide;
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(1, 26, 14, 0, TAU, 0, Math.PI / 2), bm); bell.position.y = 1.5; g.add(bell);
-  g.add(at(ell(mat(0xffffff, {emissive:0xffd6f5, emissiveIntensity:.6}), .45, .28, .45), 0, 1.7, -.05));
+  const g = grp(), an = [], bm = glass(f.c1, .66); bm.side = THREE.DoubleSide;
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, TAU, 0, Math.PI / 2), bm); bell.position.y = 1.5; g.add(bell);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(.97, .06, 8, 48), glowM(0xffc6f0, .5)); rim.rotation.x = Math.PI / 2; rim.position.y = 1.5; g.add(rim);
+  const frill = []; for (let i = 0; i < 20; i++) { const a = i / 20 * TAU, c = at(ell(glowM(0xffb0ea, .5), .08, .14, .08), Math.sin(a) * .98, 1.47, Math.cos(a) * .98); g.add(c); frill.push([c, i]); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, c = cyl(glowM(0xffd9f6, .5), .012, .9); c.rotation.z = Math.PI / 2; c.rotation.y = a; c.position.set(Math.sin(a) * .42, 1.78 - .2, Math.cos(a) * .42); c.rotation.set(0, a, 1.15); g.add(c); }
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4, t = new THREE.Mesh(new THREE.TorusGeometry(.2, .035, 8, 20), glowM(0xffffff, .7)); t.rotation.x = Math.PI / 2; t.position.set(Math.sin(a) * .35, 1.62, Math.cos(a) * .35); g.add(t); }
+  const spots = []; for (let i = 0; i < 18; i++) { const a = rand(0, TAU), el = rand(.15, 1.3), s = at(ell(glowM(0xfff0fb, 1), .05, .05, .05), Math.sin(a) * Math.cos(el) * .99, 1.5 + Math.sin(el) * .99, Math.cos(a) * Math.cos(el) * .99); g.add(s); spots.push([s, i]); }
   eyes(g, .32, 1.9, .83, .13);
   const tm = glass(f.c1, .55), sw = [];
-  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, pv = chain(g, 7, .3, .075, .025, tm, [0, -1, 0]); pv[0].position.set(Math.sin(a) * .75, 1.5, Math.cos(a) * .75); sw.push([pv, i]); }
-  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4, pv = chain(g, 6, .34, .15, .06, glass(0xffffff, .5), [0, -1, 0]); pv[0].position.set(Math.sin(a) * .25, 1.45, Math.cos(a) * .25); sw.push([pv, i + 3]); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, pv = chain(g, 8, .28, .07, .022, tm, [0, -1, 0]); pv[0].position.set(Math.sin(a) * .8, 1.5, Math.cos(a) * .8); sw.push([pv, i]); }
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4, pv = chain(g, 7, .34, .17, .05, glass(0xffffff, .5), [0, -1, 0], .6); pv[0].position.set(Math.sin(a) * .25, 1.45, Math.cos(a) * .25); sw.push([pv, i + 3]); }
   an.push((t, sp) => {
-    const p = Math.sin(t * 3.2); bell.scale.set(1 - p * .08, .85 + p * .14, 1 - p * .08); g.position.y = Math.sin(t * 1.6) * .12;
+    const p = Math.sin(t * 3.2); bell.scale.set(1 - p * .08, .85 + p * .14, 1 - p * .08); rim.scale.set(1 - p * .08, 1 - p * .08, 1); g.position.y = Math.sin(t * 1.6) * .12;
+    frill.forEach(([c, i]) => { c.scale.y = .14 + Math.sin(t * 5 + i) * .05; }); spots.forEach(([s, i]) => { s.scale.setScalar(.05 * (1 + Math.sin(t * 3 + i) * .5)); });
     sw.forEach(([pv, i]) => pv.forEach((q, j) => { q.rotation.x = Math.sin(t * 2.4 - j * .6 + i) * .22; q.rotation.z = Math.cos(t * 2 - j * .5 + i * 1.3) * .22; }));
   });
-  return finish(g, an);
+  return lit(finish(g, an), f.c1, 4.5, 1.6, .3);
 }
 function bTadpole(f) {
-  const g = grp(), an = [], m = mat(f.c1), m2 = mat(0xc7e0a0);
-  g.add(at(ell(m, .72, .62, .8), 0, .8, .3));
-  g.add(at(ell(m2, .6, .38, .65), 0, .6, .35));
+  const g = grp(), an = [], m = smat(f.c1, 'spots', 0x2f5a22), m2 = mat(0xc7e0a0), fm = mat(f.c1, {transparent:true, opacity:.55});
+  g.add(at(ell(m, .72, .62, .8), 0, .8, .3)); g.add(at(ell(m2, .6, .38, .65), 0, .6, .35));
   eyes(g, .4, 1.05, .78, .17);
-  for (const sx of [-1, 1]) g.add(aim(at(cone(m2, .06, .35), sx * .55, .9, .0), sx, .2, -.4));
-  const tl = chain(g, 8, .34, .4, .06, m, [0, 0, -1], .8, true); tl[0].position.set(0, .8, -.35);
+  for (const sx of [-1, 1]) g.add(at(ell(m, .2, .1, .2), sx * .4, 1.17, .76));
+  const gills = [];
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const pv = chain(g, 4, .17, .05, .02, mat(0xff8f8a), [sx * .8, .25 + i * .2, .2]); pv[0].position.set(sx * .55, .85 + i * .06, -.05 - i * .05); gills.push([pv, i, sx]); }
+  for (const sx of [-1, 1]) g.add(at(ell(m, .11, .09, .2), sx * .32, .46, -.3));
+  const tl = chain(g, 9, .33, .42, .06, m, [0, 0, -1], .8, true); tl[0].position.set(0, .8, -.35);
+  tl.forEach((p, i) => { const r = lerp(.42, .06, i / 8); p.add(at(ell(fm, .03, r * 1.8, .24), 0, 0, -.1)); });
   an.push(wig(tl, 'y', .4, 8, .65, .35));
-  an.push(t => { g.position.y = Math.sin(t * 2) * .05; });
-  return finish(g, an);
+  an.push(t => { g.position.y = Math.sin(t * 2) * .05; gills.forEach(([pv, i, sx]) => pv.forEach((q, j) => { q.rotation.z = Math.sin(t * 6 + i + j) * .25 * sx; })); });
+  return lit(finish(g, an), 0xc7ff9a, 3.4, .8, .2);
 }
 function bFish(f) {
-  const g = grp(), an = [], L = f.len || 1, D = f.deep || 1, m1 = mat(f.c1), m2 = mat(f.c2), y = 1;
+  const g = grp(), an = [], L = f.len || 1, D = f.deep || 1, m1 = smat(f.c1, 'scales', f.c2), m2 = mat(f.c2), fin = mat(f.c1, {roughness:.5, transparent:true, opacity:.88}), y = 1;
   g.add(at(ell(m1, .55 * D, .6 * D, 1.25 * L), 0, y, 0));
   g.add(at(ell(m2, .5 * D, .42 * D, 1.15 * L), 0, y - .17 * D, .03));
-  if (f.shark) { const s = cone(m1, .42, 1.1); s.rotation.x = Math.PI / 2; at(s, 0, y, 1.25 * L + .15); g.add(s);
-    for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) g.add(at(ell(DARK, .02, .16, .05), sx * .53, y + .05, .5 - i * .13)); }
-  else g.add(at(ell(m1, .4 * D, .42 * D, .5), 0, y, 1.2 * L));
+  const ln = at(ell(f.shark ? m2 : mat(f.c2, {emissive:f.c2, emissiveIntensity:.2}), .56 * D, .03, 1.1 * L), 0, y + .06 * D, 0); g.add(ln);     // lateral line
+  if (f.shark) {
+    const s = cone(m1, .42, 1.1); s.rotation.x = Math.PI / 2; at(s, 0, y, 1.25 * L + .15); g.add(s);
+    for (const sx of [-1, 1]) { for (let i = 0; i < 5; i++) g.add(at(ell(DARK, .02, .17, .05), sx * .52, y + .04, .62 - i * .12)); g.add(at(ell(DARK, .03, .03, .03), sx * .12, y + .08, 1.9 * L)); }
+  } else {
+    g.add(at(ell(m1, .4 * D, .42 * D, .5), 0, y, 1.2 * L));
+    for (const sx of [-1, 1]) g.add(at(ell(mat(f.c2, {roughness:.4}), .06, .34 * D, .4), sx * .5 * D, y, .78 * L));     // gill plate
+  }
   if (f.teeth || f.shark) {
-    const z0 = f.shark ? 1.1 * L : 1.62 * L, n = f.shark ? 7 : 6;
+    const z0 = f.shark ? 1.1 * L : 1.62 * L, n = f.shark ? 8 : 7;
     for (let i = 0; i < n; i++) {
-      const x = (i - (n - 1) / 2) * (f.shark ? .1 : .085), up = cone(TOOTH, .04, .15); at(up, x, y - .28 * D, z0 + (f.shark ? .1 : 0)); g.add(up);
-      const dn = cone(TOOTH, .04, .15); dn.rotation.x = Math.PI; at(dn, x, y - .12 * D, z0 + (f.shark ? .1 : 0)); g.add(dn);
+      const x = (i - (n - 1) / 2) * (f.shark ? .1 : .075), zz = z0 + (f.shark ? .1 : 0), up = cone(TOOTH, .04, .16); at(up, x, y - .28 * D, zz); g.add(up);
+      const dn = cone(TOOTH, .04, .16); dn.rotation.x = Math.PI; at(dn, x, y - .12 * D, zz); g.add(dn);
     }
   }
-  if (f.teeth) g.add(at(ell(m2, .34, .12, .4), 0, y - .3 * D, 1.15 * L));
+  if (f.teeth) { g.add(at(ell(m2, .34, .12, .4), 0, y - .3 * D, 1.15 * L)); for (const sx of [-1, 1]) g.add(aim(at(cone(mat(0x2a2a2a), .05, .3), sx * .3, y + .55 * D, .6), sx * .4, 1, .6)); }
   const tl = chain(g, 4, .38 * L, .42, .14, m1, [0, 0, -1], 1.2, true); tl[0].position.set(0, y, -1.1 * L);
-  const fin = ell(m1, .05, (f.shark ? 1.0 : .75), .45); at(fin, 0, 0, -.3); tl[tl.length - 1].add(fin);
-  const dor = cone(m1, .32, .75 * (f.dorsal || .7)); dor.scale.x *= .3; aim(dor, 0, 1, -.45); at(dor, 0, y + .6 * D + .15 * (f.dorsal || .7), -.1); g.add(dor);
+  const tail = grp(); at(tail, 0, 0, -.1); tl[tl.length - 1].add(tail);
+  for (const sy of [-1, 1]) { const c = cone(fin, .2, f.shark ? 1.1 : .9); aim(c, 0, sy * .55, -1); c.scale.x *= .35; at(c, 0, sy * .3, -.35); tail.add(c); }
+  for (const sx of [-1, 1]) tail.add(at(ell(mat(f.c2, {transparent:true, opacity:.6}), .02, .12, .5), 0, 0, -.5));
+  const dh = (f.dorsal || .7), dor = grp(); at(dor, 0, y + .55 * D, -.05);
+  const dm = ell(fin, .04, .55 * dh, .55); dm.position.set(0, .22 * dh, -.15); dm.rotation.x = .35; dor.add(dm);
+  for (let i = 0; i < 4; i++) { const s = cone(m2, .03, .55 * dh * (1 - i * .12)); aim(s, 0, 1, -.35); at(s, 0, .25 * dh, .3 - i * .22); dor.add(s); }
+  g.add(dor);
+  if (f.shark) { const d2 = cone(m1, .15, .38); d2.scale.x *= .3; aim(d2, 0, 1, -.5); at(d2, 0, y + .45, -.95 * L); g.add(d2); }
+  g.add(aim(at(cone(fin, .15, .5), 0, y - .55 * D, -.7 * L), 0, -1, -.6));          // anal fin
   const pec = [];
-  for (const sx of [-1, 1]) { const pv = grp(); at(pv, sx * .45 * D, y - .2, .5); const fn = ell(m2, .5, .05, .28); fn.position.x = sx * .45; pv.add(fn); g.add(pv); pec.push([pv, sx]); }
+  for (const sx of [-1, 1]) {
+    const pv = grp(); at(pv, sx * .45 * D, y - .2, .5); const fn = cone(fin, .26, f.shark ? 1.1 : .75); fn.scale.z *= .25; aim(fn, sx, -.25, -.55); fn.position.set(sx * .3, -.12, -.2); pv.add(fn); g.add(pv); pec.push([pv, sx]);
+    const pel = aim(at(cone(fin, .1, .4), sx * .25, y - .5 * D, -.1), sx * .3, -1, -.4); g.add(pel);
+  }
   eyes(g, .36 * D, y + .2 * D, .85 * L, f.shark ? .1 : .14);
+  for (const sx of [-1, 1]) g.add(at(ell(fin, .13, .04, .13), sx * .38 * D, y + .36 * D, .85 * L));
   an.push(wig(tl, 'y', .38, 7, .75, .3));
-  an.push((t, sp) => { g.position.y = Math.sin(t * 2) * .07; pec.forEach(([p, sx]) => { p.rotation.z = sx * (.35 + Math.sin(t * 6) * .25); }); });
+  an.push((t, sp) => { g.position.y = Math.sin(t * 2) * .07; pec.forEach(([p, sx]) => { p.rotation.z = sx * (.2 + Math.sin(t * 6) * .25); }); });
   return finish(g, an);
 }
 
 function makeHead(p, m1, m2) {
-  const h = grp(), hs = p.hs;
+  const h = grp(), hs = p.hs, mDk = mat(p.dark || 0x2a1a14, {roughness:.8}), mo = p.snoutC2 ? m2 : m1;
   h.add(ell(m1, hs, hs * .9, hs));
-  h.add(at(ell(p.snoutC2 ? m2 : m1, hs * (p.snoutW || .6), hs * .5, p.snout), 0, -hs * .25, hs * .75 + p.snout * .4));
-  const tipz = hs * .75 + p.snout * 1.4;
-  h.add(at(ell(NOSE, hs * .13, hs * .1, hs * .1), 0, -hs * .12, tipz));
+  for (const sx of [-1, 1]) h.add(at(ell(m1, hs * .3, hs * .38, hs * .45), sx * hs * .72, -hs * .15, hs * .2));      // cheeks
+  const snz = hs * .75 + p.snout * .4, tipz = hs * .75 + p.snout * 1.4, sw = hs * (p.snoutW || .6);
+  h.add(at(ell(mo, sw, hs * .5, p.snout), 0, -hs * .2, snz));
+  h.add(at(ell(mo, sw * .85, hs * .2, p.snout * .9), 0, -hs * .55, snz - p.snout * .1));                             // lower jaw
+  if (p.pigNose) { const d = cyl(PINK, hs * .22, hs * .1); d.rotation.x = Math.PI / 2; at(d, 0, -hs * .15, tipz + hs * .02); h.add(d); for (const sx of [-1, 1]) h.add(at(ell(NOSE, hs * .04, hs * .06, hs * .03), sx * hs * .08, -hs * .15, tipz + hs * .1)); }
+  else { h.add(at(ell(NOSE, hs * .14, hs * .11, hs * .1), 0, -hs * .08, tipz)); }
   if (p.teeth) for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) {
-    const c = cone(TOOTH, hs * .06, hs * .22); c.rotation.x = Math.PI; at(c, sx * hs * (p.snoutW || .6) * .62, -hs * .5, hs * .85 + i * p.snout * .3); h.add(c);
+    const c = cone(TOOTH, hs * .06, hs * .22); c.rotation.x = Math.PI; at(c, sx * sw * .62, -hs * .5, hs * .85 + i * p.snout * .3); h.add(c);
+    const u = cone(TOOTH, hs * .045, hs * .16); at(u, sx * sw * .55, -hs * .66, hs * .9 + i * p.snout * .28); h.add(u);
   }
-  const em = p.glow ? EYEG : EYEW, es = p.eye;
-  eyes(h, hs * .55, p.eyeTop ? hs * .78 : hs * .3, hs * (p.eyeTop ? .25 : .55), es, em);
+  const em = p.glow ? EYEG : EYEW, es = p.eye, ey = p.eyeTop ? hs * .78 : hs * .3, ez = hs * (p.eyeTop ? .25 : .55);
+  eyes(h, hs * .55, ey, ez, es, em);
+  for (const sx of [-1, 1]) { const b = ell(m1, es * 1.4, es * .5, es * 1.35); at(b, sx * hs * .55, ey + es * .8, ez - es * .1); b.rotation.z = -sx * .3; h.add(b); }   // brow / eyelid
+  if (p.ruff) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, c = cone(m2, hs * .16, hs * .75); aim(c, Math.sin(a), Math.cos(a) * .6, -.8); at(c, Math.sin(a) * hs * .82, Math.cos(a) * hs * .7 - hs * .15, -hs * .55); h.add(c); }
   if (p.ears) for (const sx of [-1, 1]) {
     const e = p.roundEars ? ell(m1, hs * .26, hs * .26, hs * .14) : cone(m1, hs * p.earS * .8, hs * p.earS * 2);
-    if (!p.roundEars) aim(e, sx * .2, 1, -.15); at(e, sx * hs * .55, hs * .85, -hs * .1); h.add(e);
+    if (!p.roundEars) { aim(e, sx * .2, 1, -.15); e.add(at(cone(m2, .5, .7), 0, -.05, .5)); } at(e, sx * hs * .55, hs * .85, -hs * .1); h.add(e);
   }
-  if (p.horns) for (const sx of [-1, 1]) { const c = cone(BONE, hs * .13, hs * 1.0); aim(c, sx * .25, .7, -.6); at(c, sx * hs * .4, hs * .95, -hs * .25); h.add(c); }
-  if (p.tusks) for (const sx of [-1, 1]) { const c = cone(BONE, hs * .08, hs * .45); aim(c, sx * .15, .8, .6); at(c, sx * hs * .42, -hs * .1, tipz - hs * .15); h.add(c); }
+  if (p.horns) for (const sx of [-1, 1]) { const c = cone(BONE, hs * .13, hs * 1.0); aim(c, sx * .25, .7, -.6); at(c, sx * hs * .4, hs * .95, -hs * .25); h.add(c); const c2 = cone(BONE, hs * .08, hs * .55); aim(c2, sx * .9, .3, -.3); at(c2, sx * hs * .75, hs * .5, -hs * .1); h.add(c2); }
+  if (p.cheek) for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const c = cone(BONE, hs * .08, hs * .4); aim(c, sx, -.1, -.7 - i * .2); at(c, sx * hs * .9, -hs * .1 - i * hs * .12, -hs * .1 - i * hs * .15); h.add(c); }
+  if (p.frill) for (const sx of [-1, 1]) { const c = cone(m2, hs * .55, hs * 1.15); c.scale.z *= .25; aim(c, sx * 1, .25, -.5); at(c, sx * hs * .8, hs * .1, -hs * .45); h.add(c); }
+  if (p.feathers) for (let i = 0; i < 5; i++) { const c = cone(m2, hs * .08, hs * (.8 + i * .06)); aim(c, (i - 2) * .22, 1, -.7); at(c, (i - 2) * hs * .15, hs * .85, -hs * .1); h.add(c); }
+  if (p.tuft) for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, c = cone(mDk, hs * .12, hs * .5); aim(c, Math.sin(a) * .5, 1, Math.cos(a) * .5); at(c, Math.sin(a) * hs * .3, hs * .85, Math.cos(a) * hs * .3); h.add(c); }
+  if (p.tusks) for (const sx of [-1, 1]) { const c = cone(BONE, hs * .08, hs * .5); aim(c, sx * .15, .8, .6); at(c, sx * hs * .42, -hs * .1, tipz - hs * .15); h.add(c); }
   if (p.bigEars) for (const sx of [-1, 1]) { const e = ell(m1, hs * .1, hs * .85, hs * .75); at(e, sx * hs * 1.0, 0, -hs * .1); e.rotation.y = sx * .35; h.add(e); }
   if (p.bigTusks) for (const sx of [-1, 1]) {
     const o = grp(), R = hs * .95, t = new THREE.Mesh(new THREE.TorusGeometry(R, hs * .1, 8, 18, Math.PI * .85), BONE); t.rotation.z = -Math.PI / 2;
     o.add(t); o.rotation.y = -Math.PI / 2; at(o, sx * hs * .55, -hs * .3 + R, hs * .6); h.add(o);
   }
+  if (p.throat) { const s = at(ell(m2, hs * .5, hs * .35, hs * .5), 0, -hs * .6, hs * .4); h.add(s); h.userData.pulse = s; }
   return h;
 }
 function bQuad(f) {
   const p = Object.assign({bw:.55, bh:.5, bl:.9, legL:.45, legT:.13, hs:.42, snout:.3, snoutW:.6, tail:5, tailLen:1.2, tailR:.2, eye:.09, heads:1, neck:0, hind:1}, f);
-  const g = grp(), an = [], m1 = mat(p.c1), m2 = mat(p.c2 == null ? p.c1 : p.c2);
+  const g = grp(), an = [], m1 = smat(p.c1, p.pat, p.c2), m2 = mat(p.c2 == null ? p.c1 : p.c2), mDk = mat(p.dark || 0x241812, {roughness:.9});
   const by = p.legL + p.bh * .75, tilt = p.biped ? -.22 : 0;
   const body = at(ell(m1, p.bw, p.bh, p.bl), 0, by, 0); body.rotation.x = tilt; g.add(body);
   if (p.belly) { const b = at(ell(m2, p.bw * .9, p.bh * .62, p.bl * .88), 0, by - p.bh * .32, .02); b.rotation.x = tilt; g.add(b); }
+  if (p.plates) for (let i = 0; i < 7; i++) { const z = lerp(-p.bl * .7, p.bl * .75, i / 6); g.add(at(ell(m2, p.bw * .55, .05, p.bl * .12), 0, by - p.bh * .75 + Math.abs(z) * .05, z)); }
   if (p.hump) g.add(at(ell(m1, p.bw * .9, p.hump, p.bl * .45), 0, by + p.bh * .55, p.bl * .25));
+  if (p.stripe) g.add(at(ell(m2, p.bw * .13, .035, p.bl * .85), 0, by + p.bh * .97, 0));
+  if (p.saddle) g.add(at(ell(mDk, p.bw * .8, p.bh * .3, p.bl * .5), 0, by + p.bh * .7, -p.bl * .1));
+  for (const sx of [-1, 1]) {                                                                                              // shoulder and haunch muscle
+    g.add(at(ell(m1, p.bw * .4, p.bh * (p.biped ? .95 : .7), p.bl * .33), sx * p.bw * .78, by - p.bh * .1, -p.bl * .45));
+    if (!p.biped) g.add(at(ell(m1, p.bw * .36, p.bh * .6, p.bl * .26), sx * p.bw * .74, by - p.bh * .1, p.bl * .5));
+  }
   if (p.spikes) for (let i = 0; i < p.spikes; i++) { const z = lerp(-p.bl * .75, p.bl * .55, i / (p.spikes - 1)), s = cone(p.c2 != null && !p.belly ? m2 : BONE, p.bw * .2, p.bh * .5 * (1 - Math.abs(z) / (p.bl * 1.6)));
     aim(s, 0, 1, -.25); at(s, 0, by + p.bh * (.85 + (p.hump && z > 0 ? .4 : 0)), z); g.add(s); }
-  if (p.spots) for (let i = 0; i < 7; i++) g.add(at(ell(m2, .09, .04, .09), rand(-.3, .3), by + p.bh * .93, rand(-p.bl * .7, p.bl * .6)));
-  const H = p.legL + p.bh * .4, legs = [];
+  if (p.skirt) for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, c = cone(m1, .13, .55); c.rotation.x = Math.PI; at(c, Math.sin(a) * p.bw * .9, by - p.bh * .6, Math.cos(a) * p.bl * .85); g.add(c); }
+  if (p.feathers) for (let i = 0; i < 7; i++) { const z = lerp(-p.bl * .7, p.bl * .55, i / 6), c = cone(m2, .05, .5); aim(c, 0, 1, -.9); at(c, 0, by + p.bh * .85, z); g.add(c); }
+  if (p.glowChest) g.add(at(ell(glowM(0xff8a2a, .9), p.bw * .3, p.bh * .3, .16), 0, by - p.bh * .1, p.bl * .85));
+  const H = p.legL + p.bh * .4, legs = [], footM = p.socks ? mat(p.socks) : (p.biped ? m2 : m1);
   const lp = p.biped ? [[-1, -.05], [1, -.05]] : [[-1, .55], [1, .55], [-1, -.55], [1, -.55]];
   lp.forEach(([sx, zf], i) => {
     const hind = zf < 0 || p.biped, th = p.legT * (hind ? p.hind : 1), piv = grp();
     piv.position.set(sx * p.bw * .72, by - p.bh * .35, zf * p.bl);
     piv.add(at(cyl(m1, th, H), 0, -H / 2, 0));
-    piv.add(at(ell(p.biped ? m2 : m1, th * 1.3, th * .75, th * 2), 0, -H + th * .4, th * .9));
+    if (p.socks) piv.add(at(cyl(footM, th * 1.03, H * .32), 0, -H * .84, 0));
+    piv.add(at(ell(footM, th * 1.3, th * .75, th * 2), 0, -H + th * .4, th * .9));
+    const cs = p.bigClaws ? 1.6 : 1;
+    for (let j = -1; j <= 1; j++) { const c = cone(BONE, th * .2 * cs, th * .8 * cs); aim(c, j * .25, -.15, 1); at(c, j * th * .55, -H + th * .35, th * 2.5); piv.add(c); }
     g.add(piv); legs.push([piv, i]);
   });
-  if (p.arms) for (const sx of [-1, 1]) { const a = cyl(m1, .06, .45); aim(a, sx * .2, -.7, .6); at(a, sx * p.bw * .6, by + p.bh * .05, p.bl * .7); g.add(a); const c = cone(BONE, .04, .14); aim(c, 0, -.4, 1); at(c, sx * (p.bw * .6 + .04), by - p.bh * .25, p.bl * .7 + .3); g.add(c); }
-  // heads (+ necks)
-  const nHeads = p.heads, swayers = [];
+  if (p.arms) for (const sx of [-1, 1]) {
+    const a = cyl(m1, .06, .45); aim(a, sx * .2, -.7, .6); at(a, sx * p.bw * .6, by + p.bh * .05, p.bl * .7); g.add(a);
+    for (let j = -1; j <= 1; j++) { const c = cone(BONE, .035, .16); aim(c, j * .3, -.3, 1); at(c, sx * (p.bw * .6 + .04) + j * .04, by - p.bh * .25, p.bl * .7 + .32); g.add(c); }
+    if (p.feathers) for (let j = 0; j < 4; j++) { const fe = cone(m2, .04, .5); aim(fe, sx * .8, -.2, -.6); at(fe, sx * (p.bw * .6 + .1), by + p.bh * .1 - j * .05, p.bl * .55 - j * .12); g.add(fe); }
+  }
+  const nHeads = p.heads, swayers = [], pulsers = [];
   for (let k = 0; k < nHeads; k++) {
     const off = nHeads === 1 ? 0 : (k - (nHeads - 1) / 2), head = makeHead(p, m1, m2);
+    if (head.userData.pulse) pulsers.push(head.userData.pulse);
     if (p.neck > 0) {
       const dir = [off * .45, .55, .55], st = p.neck / 5, pv = chain(g, 5, st, p.hs * .6, p.hs * .42, m1, dir);
       pv[0].position.set(off * p.bw * .5, by + p.bh * .3, p.bl * .75);
+      pv.forEach((q, j) => { if (p.plates || p.frill) q.add(at(ell(m2, p.hs * .5, p.hs * .12, p.hs * .5), 0, -p.hs * .25, 0)); });
       head.position.set(0, p.hs * .2, p.hs * .5); pv[pv.length - 1].add(head); swayers.push([pv, k]);
     } else {
       at(head, 0, by + p.bh * (p.biped ? .75 : .35), p.bl * .92 + p.hs * .45); head.rotation.x = p.biped ? .15 : 0; g.add(head); swayers.push([[head], k]);
     }
   }
-  if (p.trunk) { const head = swayers[0][0][0]; const tr = chain(head, 6, p.hs * .4, p.hs * .3, p.hs * .12, m1, [0, -.75, .5]); tr[0].position.set(0, -p.hs * .1, p.hs * .85); an.push(wig(tr, 'x', .5, 2.5, .5, .6)); }
-  // tail
+  if (p.trunk) { const head = swayers[0][0][0]; const tr = chain(head, 7, p.hs * .38, p.hs * .3, p.hs * .12, m1, [0, -.75, .5]); tr[0].position.set(0, -p.hs * .1, p.hs * .85); an.push(wig(tr, 'x', .5, 2.5, .5, .6)); }
   if (p.tail > 1) {
     const tl = chain(g, p.tail, p.tailLen / p.tail, p.tailR, p.tailR * .15, m1, [0, 0, -1], 1, true); tl[0].position.set(0, by + (p.biped ? .1 : .02), -p.bl * .85);
     if (p.tailTip) tl[tl.length - 1].children[0].material = mat(p.tailTip);
+    if (p.feathers) tl.forEach((q, j) => { for (const sx of [-1, 1]) { const fe = cone(m2, .05, .5 - j * .04); aim(fe, sx, 0, -.7); at(fe, sx * .1, 0, 0); q.add(fe); } });
+    if (p.spikes && !p.feathers) tl.forEach((q, j) => { if (j % 2 === 0 && j < tl.length - 1) { const s = cone(BONE, .06, .22); at(s, 0, p.tailR * .8, 0); q.add(s); } });
     an.push(wig(tl, 'y', .4, 5, .55, .5));
   } else if (p.tail === 1 || p.tail === 2) g.add(at(ell(m1, p.tailR, p.tailR, p.tailLen * .6), 0, by + .1, -p.bl * .95));
-  // wings
   if (p.wings) {
     const sh = new THREE.Shape(); sh.moveTo(0, .15); sh.lineTo(1.3, .3); sh.lineTo(2.7, .05); sh.lineTo(2.2, 1.0); sh.lineTo(1.7, .75); sh.lineTo(1.2, 1.5); sh.lineTo(.6, 1.05); sh.lineTo(0, 1.0); sh.closePath();
-    const geo = new THREE.ShapeGeometry(sh), wm = mat(p.c2, {side:THREE.DoubleSide, roughness:.8}), arm = mat(p.c1);
+    const geo = new THREE.ShapeGeometry(sh), wm = mat(p.c2, {side:THREE.DoubleSide, roughness:.7, emissive:0x3a1400, emissiveIntensity:.35}), arm = mat(p.c1);
     for (const sx of [-1, 1]) {
       const pv = grp(); pv.position.set(sx * p.bw * .5, by + p.bh * .75, p.bl * .15);
       const w = new THREE.Mesh(geo, wm); w.rotation.x = -Math.PI / 2; w.scale.set(sx * .85, .85, 1); pv.add(w);
       const bone = cyl(arm, .06, 2.2); bone.rotation.z = Math.PI / 2; bone.position.set(sx * 1.1, 0, .1); pv.add(bone);
+      pv.add(aim(at(cone(BONE, .06, .25), sx * 2.35, 0, .05), sx, 0, -.3));
       g.add(pv); an.push((t, sp) => { pv.rotation.z = sx * (.25 + Math.sin(t * (3 + sp * 3)) * .5); });
     }
   }
   an.push((t, sp) => {
     legs.forEach(([pv, i]) => { const ph = (i === 1 || i === 2) && !p.biped ? Math.PI : (p.biped && i === 1 ? Math.PI : 0); pv.rotation.x = Math.sin(t * 9 + ph) * .65 * sp; });
     g.position.y = Math.abs(Math.sin(t * 9)) * .06 * sp;
+    pulsers.forEach(s => { const k = 1 + Math.sin(t * 3) * .18; s.scale.set(p.hs * .5 * k, p.hs * .35 * k, p.hs * .5 * k); });
     swayers.forEach(([pv, k]) => pv.forEach((q, j) => { if (q.isGroup && pv.length > 1) { q.rotation.x = Math.sin(t * 1.7 + k * 2 - j * .5) * .08; q.rotation.y = Math.sin(t * 1.3 + k * 1.7 - j * .4) * .12; } }));
   });
   return finish(g, an);
@@ -478,17 +650,29 @@ function bCelestial(f) {
   const core = at(new THREE.Mesh(ICO, mat(0xffe9a8, {emissive:0xffc94a, emissiveIntensity:.9, flatShading:true})), 0, y, 0); core.scale.setScalar(.85); g.add(core);
   const inner = at(new THREE.Mesh(OCTA, mat(0xffffff, {emissive:0xffffff, emissiveIntensity:1})), 0, y, 0); inner.scale.setScalar(.5); g.add(inner);
   const aura = at(new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({color:0xffd27a, transparent:true, opacity:.22, side:THREE.BackSide, blending:THREE.AdditiveBlending, depthWrite:false})), 0, y, 0); aura.scale.setScalar(1.5); g.add(aura);
-  eyes(g, .27, y + .12, .76, .13, mat(0xffffff, {emissive:0xffffff, emissiveIntensity:.6}));
+  const crown = grp(); crown.position.y = y; g.add(crown);
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, long = i % 2 === 0, c = cone(glowM(long ? 0xffd45a : 0xfff2c4, .9), .09, long ? .85 : .5); const d = [Math.sin(a), Math.cos(a * 2) * .35, Math.cos(a)]; aim(c, d[0], d[1], d[2]); at(c, d[0] * 1.05, d[1] * 1.05, d[2] * 1.05); crown.add(c); }
+  eyes(g, .27, y + .12, .76, .13, glowM(0xffffff, .6));
+  const sm = new THREE.Mesh(new THREE.TorusGeometry(.2, .022, 6, 20, Math.PI), mat(0x3a2a10)); sm.rotation.z = Math.PI; at(sm, 0, y - .1, .8); g.add(sm);
   const rings = [], cols = [0xffb347, 0x8fe9ff, 0xff8fe0];
   for (let i = 0; i < 3; i++) {
     const rg = grp(); rg.position.y = y; const t = new THREE.Mesh(new THREE.TorusGeometry(1.5 + i * .45, .05, 8, 56), new THREE.MeshBasicMaterial({color:cols[i]}));
-    rg.add(t); rg.rotation.set(i * 1.0, i * .7, i * .4); const o = at(ell(new THREE.MeshBasicMaterial({color:cols[i]}), .16, .16, .16), 1.5 + i * .45, 0, 0); rg.add(o);
-    const o2 = at(ell(new THREE.MeshBasicMaterial({color:0xffffff}), .1, .1, .1), -(1.5 + i * .45), 0, 0); rg.add(o2);
+    rg.add(t); rg.rotation.set(i * 1.0, i * .7, i * .4);
+    rg.add(at(ell(new THREE.MeshBasicMaterial({color:cols[i]}), .16, .16, .16), 1.5 + i * .45, 0, 0)); rg.add(at(ell(new THREE.MeshBasicMaterial({color:0xffffff}), .1, .1, .1), -(1.5 + i * .45), 0, 0));
+    for (let j = 0; j < 6; j++) { const a = j / 6 * TAU + i, s = at(new THREE.Mesh(OCTA, new THREE.MeshBasicMaterial({color:cols[i]})), Math.cos(a) * (1.5 + i * .45), Math.sin(a) * (1.5 + i * .45), 0); s.scale.set(.05, .09, .05); rg.add(s); }
     g.add(rg); rings.push([rg, i]);
   }
-  an.push((t, sp) => { core.rotation.y = t * .8; core.rotation.x = t * .4; inner.rotation.y = -t * 1.6; g.position.y = Math.sin(t * 1.5) * .15; aura.scale.setScalar(1.5 + Math.sin(t * 3) * .1);
-    rings.forEach(([r, i]) => { r.rotation.z += (.012 + i * .006); r.rotation.y += .008; }); });
-  return finish(g, an);
+  const shards = [];
+  for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(OCTA, glowM(i % 2 ? 0x8fe9ff : 0xffd27a, .9)); s.scale.set(.1, .26, .1); g.add(s); shards.push([s, i]); }
+  const stars = [];
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, s = at(ell(glowM(0xffffff, 1), .05, .05, .05), Math.sin(a) * 2.9, y + Math.sin(a * 3) * .8, Math.cos(a) * 2.9); g.add(s); stars.push(s); }
+  for (let i = 0; i < 6; i++) { const a = stars[i].position, b = stars[(i + 1) % 6].position, len = a.distanceTo(b), c = cyl(new THREE.MeshBasicMaterial({color:0xffe9a8, transparent:true, opacity:.4}), .012, len); c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(UP, b.clone().sub(a).normalize()); g.add(c); }
+  an.push((t, sp) => {
+    core.rotation.y = t * .8; core.rotation.x = t * .4; inner.rotation.y = -t * 1.6; g.position.y = Math.sin(t * 1.5) * .15; aura.scale.setScalar(1.5 + Math.sin(t * 3) * .1); crown.rotation.y = t * .3;
+    rings.forEach(([r, i]) => { r.rotation.z += .012 + i * .006; r.rotation.y += .008; });
+    shards.forEach(([s, i]) => { const a = t * .9 + i * TAU / 8; s.position.set(Math.sin(a) * 1.15, y + Math.sin(t * 1.3 + i) * .6, Math.cos(a) * 1.15); s.rotation.y = t * 2; });
+  });
+  return lit(finish(g, an), 0xffe0a0, 7, y, .35);
 }
 const BUILD = {spore:bSpore, microbe:bMicrobe, amoeba:bAmoeba, trilobite:bTrilobite, jelly:bJelly, tadpole:bTadpole, fish:bFish, quad:bQuad, celestial:bCelestial};
 const buildForm = i => BUILD[FORMS[i].t](FORMS[i]);
@@ -496,6 +680,8 @@ const buildForm = i => BUILD[FORMS[i].t](FORMS[i]);
 /* ---------------- Food and hunters ---------------- */
 const FMAT = {};
 const fmat = k => FMAT[k] || (FMAT[k] = mat(KINDS[k].col, {emissive:KINDS[k].col, emissiveIntensity:k < 2 ? .7 : .22, roughness:.5}));
+const HMAT = {};
+const haloMat = k => HMAT[k] || (HMAT[k] = new THREE.SpriteMaterial({map:glowTex, color:KINDS[k].col, transparent:true, opacity:k < 2 ? .55 : .35, blending:THREE.AdditiveBlending, depthWrite:false}));
 function makeFood(k) {
   const K = KINDS[k], g = grp(), m = fmat(k);
   if (K.shape === 'orb') g.add(ell(m, 1, 1, 1));
@@ -508,9 +694,10 @@ function makeFood(k) {
     if (K.ears) for (const sx of [-1, 1]) g.add(aim(at(cone(m, .1, .5), sx * .25, 1.45, .6 * K.l), sx * .2, 1, -.1));
     if (K.antlers) for (const sx of [-1, 1]) { g.add(aim(at(cone(BONE, .05, .75), sx * .35, 1.7, .55 * K.l), sx * .5, 1, 0)); g.add(aim(at(cone(BONE, .04, .4), sx * .6, 1.85, .55 * K.l), sx, .8, .3)); }
   }
+  const crit = K.shape === 'critter', h = new THREE.Sprite(haloMat(k)); h.scale.setScalar(crit ? 3.4 : 4); h.position.y = crit ? .85 : 0; g.add(h);
   return g;
 }
-const PM = {bodyH:mat(0x6e0a14, {emissive:0x3a0006, emissiveIntensity:.5}), bodyS:mat(0x2aa5ad), spikeH:mat(0x1a0508), spikeS:mat(0x16666c), eyeH:mat(0xffe34a, {emissive:0xffd000, emissiveIntensity:.9}), eyeS:mat(0xffffff)};
+const PM = {bodyH:mat(0x4a0710, {emissive:0x1a0002, emissiveIntensity:.3}), bodyS:mat(0x2aa5ad), spikeH:mat(0x1a0508), spikeS:mat(0x16666c), eyeH:mat(0xffe34a, {emissive:0xffd000, emissiveIntensity:.9}), eyeS:mat(0xffffff)};
 function makePredator() {
   const g = grp(), parts = [], legs = [];
   const add = (mesh, h, s) => { mesh.material = h; parts.push([mesh, h, s]); g.add(mesh); return mesh; };
@@ -536,14 +723,23 @@ function setMood(p, edible) {
 /* ---------------- Game state ---------------- */
 const S = {state:'menu', stage:0, score:0, best:0, invul:0, dashT:0, dashCD:0, shake:0, pop:0, flash:0, won:false, t:0, camYaw:0.4, zoom:1, danger:0};
 try { S.best = +localStorage.getItem('primordial_best') || 0; } catch (e) {}
+S.skin = null; // appearance override: a form index you've unlocked, or null to match your evolution
+try { const v = localStorage.getItem('primordial_skin'); if (v !== null && v !== '' && isFinite(+v)) S.skin = clamp(Math.round(+v), 0, MAXEVO); } catch (e) {}
+const shownIdx = () => (S.skin != null && S.skin <= Math.max(S.stage, S.best)) ? S.skin : S.stage;
+function saveSkin() { try { localStorage.setItem('primordial_skin', S.skin == null ? '' : S.skin); } catch (e) {} }
 const P = {pos:new THREE.Vector3(), vel:new THREE.Vector3(), kb:new THREE.Vector3(), head:0, pr:prOf(0), holder:new THREE.Group(), model:null, speedN:0, chomp:0};
 scene.add(P.holder);
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.28, depthWrite:false}));
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.35, 32), new THREE.MeshBasicMaterial({color:0x000000, map:glowTex, transparent:true, opacity:.6, depthWrite:false}));
 shadow.rotation.x = -Math.PI / 2; shadow.position.y = .03; scene.add(shadow);
 
 function setModel() {
   if (P.model) P.holder.remove(P.model);
-  P.model = buildForm(S.stage); P.holder.add(P.model);
+  P.model = buildForm(shownIdx()); P.holder.add(P.model);
 }
 const viewR = () => 14 * P.pr + 20;
 const foods = [], preds = [], scenery = [];
@@ -627,6 +823,20 @@ function updateParticles(dt) {
 }
 const ring = new THREE.Mesh(new THREE.RingGeometry(.85, 1, 64), new THREE.MeshBasicMaterial({color:0xffe9a8, transparent:true, opacity:0, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false}));
 ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring); let ringT = 0;
+// drifting ambient motes around the player
+const NM = 160, mOff = new Float32Array(NM * 3), mPos = new Float32Array(NM * 3), mCol = new Float32Array(NM * 3), mSize = new Float32Array(NM), mAlpha = new Float32Array(NM), mPh = new Float32Array(NM);
+for (let i = 0; i < NM; i++) { mOff[i * 3] = rand(-1, 1); mOff[i * 3 + 1] = Math.random(); mOff[i * 3 + 2] = rand(-1, 1); mCol[i * 3] = mCol[i * 3 + 1] = mCol[i * 3 + 2] = 1; mAlpha[i] = rand(.25, .6); mPh[i] = rand(0, TAU); }
+const mGeo = new THREE.BufferGeometry();
+mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3)); mGeo.setAttribute('aColor', new THREE.BufferAttribute(mCol, 3)); mGeo.setAttribute('size', new THREE.BufferAttribute(mSize, 1)); mGeo.setAttribute('alpha', new THREE.BufferAttribute(mAlpha, 1));
+const motes = new THREE.Points(mGeo, partMat); motes.frustumCulled = false; scene.add(motes);
+function updateMotes(t) {
+  const B = viewR() * .9, H = P.pr * 12 + 6, ps = P.pr * .12 + .03;
+  for (let i = 0; i < NM; i++) {
+    mOff[i * 3 + 1] = (mOff[i * 3 + 1] + .0006 + Math.sin(t * .5 + mPh[i]) * .0002) % 1;
+    mPos[i * 3] = P.pos.x + mOff[i * 3] * B + Math.sin(t * .4 + mPh[i]) * P.pr; mPos[i * 3 + 1] = mOff[i * 3 + 1] * H + .3; mPos[i * 3 + 2] = P.pos.z + mOff[i * 3 + 2] * B; mSize[i] = ps;
+  }
+  mGeo.attributes.position.needsUpdate = mGeo.attributes.size.needsUpdate = true;
+}
 
 /* ---------------- Audio ---------------- */
 let AC = null, muted = false;
@@ -645,9 +855,11 @@ const sfxDash = () => tone(180, .25, 'sine', .07, 0, 420);
 /* ---------------- HUD ---------------- */
 const el = {evo:$('evoNum'), score:$('score'), name:$('formName'), fill:$('fill'), next:$('nextName'), need:$('need'), dash:$('dashFill'), hurt:$('hurt')};
 let hudKey = '';
+const PIPS = []; for (let i = 0; i < MAXEVO; i++) { const p = document.createElement('i'); $('pips').appendChild(p); PIPS.push(p); }
 function hud() {
   const s = S.stage, max = s >= MAXEVO, lo = T[s], hi = max ? lo : T[s + 1];
   const key = s + '|' + S.score; if (key === hudKey) return; hudKey = key;
+  PIPS.forEach((p, i) => { p.className = i < s ? 'on' : i === s ? 'cur' : ''; });
   el.evo.textContent = `Evolution ${s} / ${MAXEVO}`; el.score.textContent = `${S.score} pts`; el.name.textContent = FORMS[s].name;
   el.fill.style.width = (max ? 100 : clamp((S.score - lo) / (hi - lo), 0, 1) * 100) + '%';
   el.next.textContent = max ? 'Final form reached' : `Next: ${FORMS[s + 1].name}`; el.need.textContent = max ? 'MAX' : `${S.score - lo} / ${hi - lo}`;
@@ -661,15 +873,58 @@ function pop(text, pos, cls) {
 function showBanner(title, desc) {
   $('bTitle').textContent = title; $('bDesc').textContent = desc; const b = $('banner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
 }
+// Thumbnails: one small extra renderer draws each form once. Locked forms are drawn as silhouettes.
+const PV = {r:null, scene:null, cam:null, cache:{}, sil:null};
+function preview(i, locked) {
+  const key = i + (locked ? 'L' : 'U'); if (PV.cache[key] != null) return PV.cache[key];
+  try {
+    if (!PV.r) {
+      PV.r = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true}); PV.r.setSize(264, 192, false); PV.r.setClearColor(0x000000, 0);
+      PV.r.outputEncoding = THREE.sRGBEncoding; PV.r.toneMapping = THREE.ACESFilmicToneMapping; PV.r.toneMappingExposure = 1.25;
+      PV.scene = new THREE.Scene(); PV.scene.add(new THREE.HemisphereLight(0xd4ecff, 0x28384a, 1.0)); const l = new THREE.DirectionalLight(0xffffff, .9); l.position.set(.5, 1, .8); PV.scene.add(l);
+      PV.cam = new THREE.PerspectiveCamera(32, 264 / 192, .1, 100); PV.sil = new THREE.MeshBasicMaterial({color:0x10283a});
+    }
+    const wrap = new THREE.Group(), m = buildForm(i); m.scale.setScalar(1.5 / m.userData.hext); m.userData.update(1.1, .25); wrap.add(m); wrap.rotation.y = .75; PV.scene.add(wrap);
+    PV.scene.overrideMaterial = locked ? PV.sil : null;
+    wrap.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(wrap), sp = new THREE.Sphere(); box.getBoundingSphere(sp);
+    const dist = sp.radius / Math.sin(THREE.MathUtils.degToRad(16)) * 1.02;
+    PV.cam.position.set(sp.center.x, sp.center.y + sp.radius * .55, sp.center.z + dist); PV.cam.lookAt(sp.center);
+    PV.r.render(PV.scene, PV.cam); const url = PV.r.domElement.toDataURL('image/png'); PV.scene.remove(wrap); PV.scene.overrideMaterial = null;
+    return PV.cache[key] = url;
+  } catch (e) { return PV.cache[key] = ''; }
+}
+function wearForm(i) {
+  if (i > Math.max(S.stage, S.best)) return;
+  // Choosing a form jumps straight to that evolution: your size, stats and points all change to match.
+  S.skin = null; saveSkin(); S.stage = i; S.score = T[i]; hudKey = ''; setModel(); if (S.state !== 'play') P.pr = prOf(i);
+  S.pop = 1; S.shake = .6; S.flash = .4; if (S.state !== 'play') S.snap = true; S.invul = Math.max(S.invul, 1);
+  burst(P.pos.x, P.pr * 1.1, P.pos.z, 0xffe9a8, 70, P.pr * 7, P.pr * .4, 1.1); ring.visible = true; ringT = 1; ring.position.set(P.pos.x, .1, P.pos.z);
+  sfxEvolve(); buildDex();
+  if (S.state === 'play') { const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); showBanner(FORMS[i].name, FORMS[i].desc); $('dex').hidden = true; }
+}
+function statBars(st) {
+  const w = document.createElement('div'); w.className = 'stats';
+  [['Speed', st.spd / 1.5], ['Grab', st.mag / 2], ['Bite', st.bite / 1.8], ['Dash', st.dash / 3.2]].forEach(([n, v]) => {
+    const r = document.createElement('div'), l = document.createElement('em'), bar = document.createElement('u'), f = document.createElement('i');
+    l.textContent = n; f.style.width = Math.round(clamp(v, .1, 1) * 100) + '%'; bar.appendChild(f); r.append(l, bar); w.appendChild(r);
+  });
+  return w;
+}
 function buildDex() {
   const g = $('dexGrid'); g.textContent = '';
-  const seen = Math.max(S.stage, S.best);
+  const seen = Math.max(S.stage, S.best), shown = shownIdx();
   FORMS.forEach((f, i) => {
-    const d = document.createElement('div'); d.className = 'dc' + (i > seen ? ' lock' : '') + (i === S.stage ? ' cur' : '');
+    const ok = i <= seen, d = document.createElement('button'); d.type = 'button'; d.disabled = !ok;
+    d.className = 'dc' + (ok ? '' : ' lock') + (i === shown ? ' cur' : '');
+    const img = document.createElement('img'); img.alt = ok ? f.name : 'Locked form'; img.src = preview(i, !ok);
     const a = document.createElement('small'); a.textContent = i === 0 ? 'Start' : `Evolution ${i}`;
-    const b = document.createElement('b'); b.textContent = i <= seen ? f.name : '???';
-    const c = document.createElement('span'); c.textContent = i <= seen ? f.desc : `Reach ${T[i]} points.`;
-    d.append(a, b, c); g.appendChild(d);
+    const b = document.createElement('b'); b.textContent = ok ? f.name : '???';
+    const c = document.createElement('span'); c.textContent = ok ? f.desc : `Reach ${T[i]} points.`;
+    d.append(img, a, b, c);
+    if (ok) d.appendChild(statBars(f.stats));
+    if (i === shown) { const w = document.createElement('em'); w.className = 'wear'; w.textContent = 'Current'; w.style.fontStyle = 'normal'; d.appendChild(w); }
+    if (ok) d.addEventListener('click', () => wearForm(i));
+    g.appendChild(d);
   });
 }
 
@@ -680,6 +935,7 @@ function evolve() {
   S.stage++; setModel(); S.pop = 1; S.shake = 1; S.flash = .5;
   const p = P.pos; burst(p.x, P.pr * 1.2, p.z, 0xffe9a8, 90, P.pr * 9, P.pr * .5, 1.4); burst(p.x, P.pr * 1.2, p.z, 0x8fe9ff, 50, P.pr * 6, P.pr * .4, 1.2);
   ring.visible = true; ringT = 1; ring.position.set(p.x, .1, p.z);
+  const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
   sfxEvolve(); showBanner(FORMS[S.stage].name, FORMS[S.stage].desc);
   if (S.stage > S.best) { S.best = S.stage; try { localStorage.setItem('primordial_best', S.best); } catch (e) {} }
   if (S.stage === MAXEVO && !S.won) { S.won = true; setTimeout(() => { if (S.state === 'play') $('win').hidden = false; }, 3200); }
@@ -710,7 +966,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') toggleMute();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-function dash() { if (S.dashCD <= 0) { S.dashT = .45; S.dashCD = 2.4; sfxDash(); } }
+function dash() { if (S.dashCD <= 0) { S.dashT = .45; S.dashCD = S.dashMax = FORMS[shownIdx()].stats.cd; sfxDash(); } }
 
 let dragId = null, dragX = 0;
 const cv = $('c');
@@ -743,8 +999,8 @@ function update(dt, t) {
     if (keys.KeyQ) S.camYaw += 1.8 * dt; if (keys.KeyE) S.camYaw -= 1.8 * dt;
   } else S.camYaw += .12 * dt;
   const yaw = S.camYaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
-  const form = FORMS[S.stage], dashing = S.dashT > 0;
-  const spd = speedOf(P.pr, form.spd) * (dashing ? 2.1 : 1);
+  const form = FORMS[shownIdx()], st = form.stats, dashing = S.dashT > 0;
+  const spd = speedOf(P.pr, form.spd) * (dashing ? st.dash : 1);
   tmpV.set(fx * iy + rx * ix, 0, fz * iy + rz * ix).multiplyScalar(spd);
   P.vel.lerp(tmpV, 1 - Math.exp(-(dashing ? 14 : 8) * dt));
   P.kb.multiplyScalar(Math.exp(-5 * dt));
@@ -765,14 +1021,14 @@ function update(dt, t) {
   shadow.position.set(P.pos.x, .03, P.pos.z); shadow.scale.setScalar(P.pr * 1.15);
 
   // foods
-  const pr = P.pr, eatR = pr * .85;
+  const pr = P.pr, eatR = pr * .85 * st.bite;
   for (const f of foods) {
     const dx = f.x - P.pos.x, dz = f.z - P.pos.z, d = Math.hypot(dx, dz), K = KINDS[f.kind];
     if (d > R * 1.25 || (f.kind < Math.floor(S.stage / 2.2) - 2 && d > R * .45)) { spawnFood(f, false); continue; }
     if (f.kind < 2) {
       f.mesh.position.set(f.x, f.r * 1.6 + Math.sin(t * 2 + f.ph) * f.r * .35, f.z);
       if (f.mesh.userData.spin) f.mesh.rotation.y += dt * 1.5;
-      if (play && d < pr * 2.6 + f.r) { const pull = spd * 1.1 * dt / Math.max(d, .01); f.x -= dx * Math.min(1, pull); f.z -= dz * Math.min(1, pull); }
+      if (play && d < pr * 2.6 * st.mag + f.r) { const pull = spd * 1.1 * dt / Math.max(d, .01); f.x -= dx * Math.min(1, pull); f.z -= dz * Math.min(1, pull); }
     } else {
       f.wt -= dt; if (f.wt <= 0) { f.h += rand(-1.2, 1.2); f.wt = rand(.6, 2); f.moving = Math.random() < .6 ? 1 : 0; }
       let fl = play && d < pr * 5 + f.r * 3, hd = f.h, v = f.moving * f.r * 2.2;
@@ -806,6 +1062,7 @@ function update(dt, t) {
     }
   }
   S.danger = lerp(S.danger, danger, 1 - Math.exp(-6 * dt));
+  S.danger = Math.max(S.danger, netUpdate(dt, t, play));
   // scenery
   for (const s of scenery) {
     const d = Math.hypot(s.x - P.pos.x, s.z - P.pos.z);
@@ -823,7 +1080,7 @@ function update(dt, t) {
   // camera
   const D = (P.pr * 7 + 5) * S.zoom, el_ = .62;
   tmpV.set(P.pos.x + Math.sin(yaw) * Math.cos(el_) * D, Math.sin(el_) * D + P.pr * .5, P.pos.z + Math.cos(yaw) * Math.cos(el_) * D);
-  camera.position.lerp(tmpV, 1 - Math.exp(-7 * dt));
+  camera.position.lerp(tmpV, S.snap ? 1 : 1 - Math.exp(-7 * dt)); S.snap = false;
   S.shake = Math.max(0, S.shake - dt * 1.6);
   const sh = S.shake * S.shake * P.pr * .35; camera.position.x += rand(-sh, sh); camera.position.y += rand(-sh, sh);
   camera.lookAt(P.pos.x, P.pr * .7, P.pos.z);
@@ -833,8 +1090,96 @@ function update(dt, t) {
   if (play && S.stage < MAXEVO && S.score >= T[S.stage + 1]) evolve();
   hud();
   S.flash = Math.max(0, S.flash - dt * 2); el.hurt.style.opacity = Math.max(S.danger * .55, S.invul > 1.6 ? S.flash : 0);
-  el.dash.style.width = (S.dashCD > 0 ? (1 - S.dashCD / 2.4) * 100 : 100) + '%';
-  updateParticles(dt);
+  el.dash.style.width = (S.dashCD > 0 ? (1 - S.dashCD / (S.dashMax || 2.4)) * 100 : 100) + '%';
+  updateParticles(dt); updateMotes(t);
+}
+
+/* ---------------- Multiplayer (Supabase Realtime broadcast) ---------------- */
+// Players share one channel. Each client sends its own state ~10x/s and draws everyone else.
+// Food and hunters stay local to each player. Eating another player is decided by the eater's client.
+const SB_URL = 'https://fxexfdvvajpkwmwttlti.supabase.co', SB_KEY = 'sb_publishable_PFlAlY8b0oudCapnwXR7zQ_3X4MoWjv';
+const NET = {id:Math.random().toString(36).slice(2, 10), name:'', status:'connecting', ch:null, remotes:new Map(), sendT:0, listT:0};
+try { NET.name = localStorage.getItem('primordial_name') || ''; } catch (e) {}
+const tagsEl = $('tags'), tmpW = new THREE.Vector3();
+function renderNet() {
+  const on = NET.status === 'live', box = $('net');
+  box.className = on ? 'live' : NET.status === 'connecting' ? '' : 'off';
+  const n = NET.remotes.size + 1;
+  $('netStat').textContent = on ? `Online · ${n} player${n === 1 ? '' : 's'}` : NET.status === 'connecting' ? 'Connecting…' : 'Offline · solo';
+  $('menuNet').textContent = on ? `Shared world is live. ${n === 1 ? 'No one else is here yet.' : (n - 1) + ' other player' + (n === 2 ? ' is' : 's are') + ' swimming now.'}` : NET.status === 'connecting' ? 'Connecting to the shared world…' : 'Could not reach the shared world. You can still play solo.';
+  const list = $('netList'); list.textContent = '';
+  const row = (a, b) => { const d = document.createElement('div'), s = document.createElement('span'), i = document.createElement('i'); s.textContent = a; i.textContent = b; d.append(s, i); list.appendChild(d); };
+  if (S.state === 'play') row('You', FORMS[S.stage].name);
+  [...NET.remotes.values()].map(r => [r, Math.hypot(r.x - P.pos.x, r.z - P.pos.z)]).sort((a, b) => a[1] - b[1]).slice(0, 5)
+    .forEach(([r, d]) => row(r.name, `${FORMS[r.shown == null ? r.stage : r.shown].name} · ${Math.round(d)} m`));
+  if (on && !NET.remotes.size && S.state === 'play') row('No one else yet', '');
+}
+function onState(p) {
+  if (!p || typeof p.id !== 'string' || p.id === NET.id) return;
+  const x = +p.x, z = +p.z; if (!isFinite(x) || !isFinite(z)) return;
+  const stage = clamp(Math.round(+p.s) || 0, 0, MAXEVO);
+  let r = NET.remotes.get(p.id);
+  if (!r) {
+    r = {id:p.id, stage:-1, x, z, h:+p.h || 0, tx:x, tz:z, th:+p.h || 0, holder:new THREE.Group(), model:null, tag:document.createElement('div'), cd:0, spd:0, score:0, name:'Player', until:0};
+    r.tag.className = 'tag'; r.tagN = document.createElement('span'); r.tagF = document.createElement('small'); r.tag.append(r.tagN, r.tagF);
+    tagsEl.appendChild(r.tag); scene.add(r.holder); NET.remotes.set(p.id, r); setTimeout(renderNet, 0);
+  }
+  r.name = String(p.n || 'Player').slice(0, 14); r.tx = x; r.tz = z; r.th = isFinite(+p.h) ? +p.h : 0; r.spd = clamp(+p.v || 0, 0, 1.5);
+  r.score = Math.max(0, Math.round(+p.p) || 0); r.seen = performance.now();
+  r.stage = stage; const shown = (p.a != null && isFinite(+p.a)) ? clamp(Math.round(+p.a), 0, MAXEVO) : stage;
+  if (r.shown !== shown) { if (r.model) r.holder.remove(r.model); r.shown = shown; r.model = buildForm(shown); r.holder.add(r.model); r.tagN.textContent = r.name; r.tagF.textContent = FORMS[shown].name; }
+  else if (r.tagN.textContent !== r.name) r.tagN.textContent = r.name;
+}
+function onEat(p) {
+  if (!p || p.v !== NET.id || S.state !== 'play' || S.invul > 0) return;
+  const lo = T[S.stage], span = (T[Math.min(MAXEVO, S.stage + 1)] - lo) || 1, loss = Math.min(S.score - lo, Math.ceil(span * .35));
+  S.score -= loss; S.invul = 3; S.flash = 1; S.shake = .9; sfxHurt();
+  const r = NET.remotes.get(p.by); tmpW.set(r ? P.pos.x - r.x : 1, 0, r ? P.pos.z - r.z : 0).normalize();
+  P.kb.copy(tmpW).multiplyScalar(speedOf(P.pr, 1) * 3);
+  pop(`Eaten by ${String(p.n || 'a player').slice(0, 14)}${loss ? ' -' + loss : ''}`, tmpW.set(P.pos.x, P.pr * 2.4, P.pos.z), 'bad');
+  burst(P.pos.x, P.pr, P.pos.z, 0xff5a5a, 30, P.pr * 5, P.pr * .3, .8);
+}
+function netConnect() {
+  try {
+    if (!window.supabase || !window.supabase.createClient) throw new Error('no client');
+    const client = window.supabase.createClient(SB_URL, SB_KEY, {realtime:{params:{eventsPerSecond:20}}});
+    NET.ch = client.channel('primordial-world', {config:{broadcast:{self:false}}});
+    NET.ch.on('broadcast', {event:'s'}, m => onState(m.payload)).on('broadcast', {event:'eat'}, m => onEat(m.payload))
+      .subscribe(st => { NET.status = st === 'SUBSCRIBED' ? 'live' : st === 'CLOSED' || st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' ? 'off' : 'connecting'; renderNet(); });
+  } catch (e) { NET.status = 'off'; renderNet(); }
+  setTimeout(() => { if (NET.status === 'connecting') { NET.status = 'off'; renderNet(); } }, 8000);
+}
+function netUpdate(dt, t, play) {
+  const now = performance.now(); let danger = 0;
+  for (const [id, r] of NET.remotes) {
+    if (now - r.seen > 4000) { scene.remove(r.holder); r.tag.remove(); NET.remotes.delete(id); renderNet(); continue; }
+    const k = 1 - Math.exp(-10 * dt); r.x += (r.tx - r.x) * k; r.z += (r.tz - r.z) * k;
+    let d = r.th - r.h; d = Math.atan2(Math.sin(d), Math.cos(d)); r.h += d * k;
+    const rp = prOf(r.stage), dist = Math.hypot(r.x - P.pos.x, r.z - P.pos.z);
+    r.holder.position.set(r.x, 0, r.z); r.holder.rotation.y = r.h; r.holder.scale.setScalar(rp / r.model.userData.hext);
+    r.holder.visible = now < r.until ? Math.floor(t * 14) % 2 === 0 : true;
+    r.model.userData.update(t, r.spd);
+    const v = tmpW.set(r.x, rp * 2.3, r.z).project(camera), show = v.z < 1 && dist < viewR() * 1.8;
+    r.tag.style.display = show ? '' : 'none';
+    if (show) { r.tag.style.left = ((v.x * .5 + .5) * app.clientWidth) + 'px'; r.tag.style.top = ((-v.y * .5 + .5) * app.clientHeight) + 'px'; }
+    const bigger = rp > P.pr * 1.1, smaller = P.pr > rp * 1.1;
+    r.tag.classList.toggle('big', bigger); r.tag.classList.toggle('small', smaller);
+    if (!play) continue;
+    if (bigger) danger = Math.max(danger, clamp(1 - dist / (rp * 4 + P.pr * 3), 0, 1));
+    if (smaller && now > r.cd && dist < P.pr * .85 + rp * .6 && NET.status === 'live') {
+      r.cd = now + 3000; r.until = now + 3000;
+      NET.ch.send({type:'broadcast', event:'eat', payload:{v:r.id, by:NET.id, n:NET.name}});
+      const val = clamp(Math.round(r.score * .2) + 10, 10, 40 + S.stage * 15); S.score += val; P.chomp = 1; S.shake = .4; sfxEat(9);
+      burst(r.x, rp, r.z, 0x3fd0d8, 40, rp * 5, rp * .25, .9); pop(`+${val} ${r.name}`, tmpW.set(r.x, P.pr * 2.2, r.z), 'big');
+    }
+  }
+  NET.sendT -= dt;
+  if (play && NET.status === 'live' && NET.sendT <= 0) {
+    NET.sendT = .1;
+    NET.ch.send({type:'broadcast', event:'s', payload:{id:NET.id, n:NET.name, s:S.stage, a:shownIdx(), x:+P.pos.x.toFixed(2), z:+P.pos.z.toFixed(2), h:+P.head.toFixed(2), v:+P.speedN.toFixed(2), p:S.score}});
+  }
+  NET.listT -= dt; if (NET.listT <= 0) { NET.listT = .5; renderNet(); }
+  return danger;
 }
 
 /* ---------------- Flow ---------------- */
@@ -847,14 +1192,21 @@ function resetRun() {
 function setMenuBest() { $('best').textContent = S.best > 0 ? `Furthest form so far: ${FORMS[S.best].name} (evolution ${S.best})` : ''; }
 function toggleMute() { muted = !muted; $('muteBtn').textContent = muted ? 'Sound off' : 'Sound on'; }
 $('muteBtn').addEventListener('click', toggleMute);
-$('startBtn').addEventListener('click', () => { ac(); $('menu').hidden = true; S.state = 'play'; showBanner('Spore', 'Eat the glowing specks to grow.'); });
+$('nameIn').value = NET.name;
+$('startBtn').addEventListener('click', () => {
+  ac(); NET.name = ($('nameIn').value || '').trim().slice(0, 14) || 'Spore' + Math.floor(rand(100, 999));
+  try { localStorage.setItem('primordial_name', NET.name); } catch (e) {}
+  const a = rand(0, TAU), d = rand(25, 60); P.pos.set(Math.sin(a) * d, 0, Math.cos(a) * d); fillWorld(); S.snap = true;
+  $('menu').hidden = true; document.body.classList.add('playing'); S.state = 'play'; showBanner(FORMS[S.stage].name, S.stage ? 'Keep eating to evolve.' : 'Eat the glowing specks to grow.'); });
 $('dexBtn').addEventListener('click', () => { buildDex(); $('dex').hidden = false; });
 $('dexClose').addEventListener('click', () => { $('dex').hidden = true; });
+$('menuDex').addEventListener('click', () => { buildDex(); $('dex').hidden = false; });
+
 $('keepBtn').addEventListener('click', () => { $('win').hidden = true; });
 $('againBtn').addEventListener('click', () => { $('win').hidden = true; resetRun(); S.state = 'play'; showBanner('Spore', 'A fresh start. Eat the glowing specks.'); });
 
 addEventListener('resize', resize);
-resetRun(); setMenuBest(); resize();
+resetRun(); setMenuBest(); resize(); netConnect(); renderNet();
 let last = performance.now(), clock = 0;
 function loop(now) {
   requestAnimationFrame(loop);
