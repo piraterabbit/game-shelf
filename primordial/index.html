@@ -78,7 +78,7 @@ body:not(.playing) #hud,body:not(.playing) #net,body:not(.playing) #tags{visibil
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at center,rgba(255,244,214,.95),rgba(255,214,120,.5) 45%,rgba(255,214,120,0) 75%)}
 #flash.go{animation:fl 1s ease-out}
 @keyframes fl{0%{opacity:.9}100%{opacity:0}}
-#pips{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:7px}
+#pips{display:grid;grid-template-columns:repeat(100,1fr);gap:1px;margin-top:7px}
 #pips i{height:5px;border-radius:3px;background:rgba(255,255,255,.14);transition:background .3s}
 #pips i.on{background:var(--mint)}
 #pips i.cur{background:var(--amber);animation:pp 1.2s ease-in-out infinite}
@@ -145,7 +145,7 @@ button.dc:not(:disabled):hover{border-color:rgba(255,200,87,.6);background:rgba(
     <div id="top">
       <button id="dexBtn" class="ibtn" type="button">Forms</button>
       <div id="panel">
-        <div class="eyebrow"><span id="evoNum">Evolution 0 / 20</span><span id="score">0 pts</span></div>
+        <div class="eyebrow"><span id="evoNum">Evolution 0 / 1001</span><span id="score">0 pts</span></div>
         <div id="formName">Spore</div>
         <div id="bar"><i id="fill"></i></div>
         <div id="pips" aria-hidden="true"></div>
@@ -167,9 +167,9 @@ button.dc:not(:disabled):hover{border-color:rgba(255,200,87,.6);background:rgba(
 
   <div id="menu" class="overlay">
     <div class="card">
-      <span class="pill">21 forms · 20 evolutions</span>
+      <span class="pill">1002 forms · 1001 evolutions</span>
       <h1>Primordial</h1>
-      <p>You start as a single spore. Eat to grow, and evolve 20 times, from microbe to a being of pure starlight.</p>
+      <p>You start as a single spore. Eat to grow, and evolve 1,001 times, from a single spore through beasts, dragons, golems, elementals and whole galaxies, all the way to The Absolute.</p>
       <div class="legend">
         <div><b><i style="background:#7dff9a"></i>Food</b>Glowing specks and critters. Bigger forms need bigger meals.</div>
         <div><b><i style="background:#ff4a5a"></i>Hunters</b>Red and bigger than you. They bite off your points.</div>
@@ -192,8 +192,8 @@ button.dc:not(:disabled):hover{border-color:rgba(255,200,87,.6);background:rgba(
 
   <div id="win" class="overlay" hidden>
     <div class="card">
-      <h1>Celestial</h1>
-      <p>You went through all 20 evolutions and became a star. Nothing left to eat, but you can keep feasting.</p>
+      <h1>The Absolute</h1>
+      <p>You went through all 1,001 evolutions and became The Absolute. Nothing left to eat, but you can keep feasting.</p>
       <div class="row">
         <button id="keepBtn" class="cta" type="button">Keep playing</button>
         <button id="againBtn" class="cta alt" type="button">Start over</button>
@@ -216,10 +216,12 @@ const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in wind
 if (isTouch) document.body.classList.add('touch');
 
 /* ---------------- Data ---------------- */
-const MAXEVO = 20;
+const MAXEVO = 1001;
 const T = [0]; // cumulative points to reach evolution n
 for (let n = 1; n <= MAXEVO; n++) T.push(Math.round(2 * (0.9 * Math.pow(n, 2.4) + 8 * n)));
-const prOf = s => 0.6 * Math.pow(1.16, s);
+const prOf = s => s <= 20 ? 0.6 * Math.pow(1.16, s) : s <= 100 ? 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, s - 20) : s <= 200 ? 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, 80) * Math.pow(1.015, s - 100) : 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, 80) * Math.pow(1.015, 100) * Math.pow(1.003, s - 200);
+const fsc = () => Math.max(1, prOf(S.stage) / prOf(20));  // food grows with you after evolution 20
+const vmul = () => Math.max(1, Math.pow(S.stage / 20, 1.35));
 
 const FORMS = [
  {name:'Spore', t:'spore', c1:0x8af5d0, spd:.95, desc:'A flicker of life in the primordial soup.'},
@@ -256,10 +258,291 @@ const ST = [[.95,1,1,2,2.6],[1,1.2,1,2.1,2.5],[.95,1.5,1.1,1.9,2.6],[1,1.1,1.1,2
   [1.05,1.2,1.1,2.2,2.2],[1.12,1.4,1.2,2.9,1.8],[1.2,1.1,1.1,2.4,2],[1.28,1.1,1.3,2.5,2],[1.3,1.2,1.1,2.4,1.9],[1.35,1.1,1.25,2.5,1.9],[1.2,1.1,1.4,2.8,2],[1.15,1.2,1.5,2.3,2.2],
   [1.05,1.6,1.7,2.4,2.4],[1.4,1.4,1.5,3,1.8],[1.3,1.7,1.7,2.6,1.9],[1.5,2,1.8,3.2,1.5]];
 FORMS.forEach((f, i) => { const v = ST[i]; f.stats = {spd:v[0], mag:v[1], bite:v[2], dash:v[3], cd:v[4]}; f.spd = v[0]; });
+/* ---- Evolutions 21-100 ---- */
+const NEWF = [
+ // 21-28 arthropods
+ {name:'Titan Beetle', t:'bug', kind:'beetle', c1:0x2e5a3a, c2:0x8bd36a, pat:'scales', desc:'An armored tank with a horn like a lance.', b:'tank'},
+ {name:'Mantis', t:'bug', kind:'mantis', c1:0x7ac142, c2:0xd9f09a, desc:'Folded blades that strike before you blink.', b:'fast'},
+ {name:'Scorpion', t:'bug', kind:'scorpion', c1:0xb9803a, c2:0x5a3a1a, pat:'scales', desc:'Claws in front, a venom stinger above.', b:'bite'},
+ {name:'Tarantula', t:'bug', kind:'tarantula', c1:0x5a3a2a, c2:0xc98a4a, pat:'fur', desc:'Eight hairy legs and a pounce from nowhere.', b:'fast'},
+ {name:'Dragonfly', t:'bug', kind:'dragonfly', c1:0x2ab6c8, c2:0xbff7ff, desc:'Four glassy wings. Hovers, then vanishes.', b:'fast'},
+ {name:'Giant Crab', t:'bug', kind:'crab', c1:0xe0553a, c2:0xffd1b0, pat:'scales', desc:'Sidestepping through anything with huge claws.', b:'bite'},
+ {name:'Centipede', t:'bug', kind:'centipede', c1:0xb02a2a, c2:0xffc24a, desc:'A hundred legs, all of them hungry.', b:'fast'},
+ {name:'Hornet Queen', t:'bug', kind:'hornet', c1:0xffc21a, c2:0x1a1410, pat:'stripes', desc:'Ruler of the swarm with a wicked sting.', b:'fast'},
+ // 29-35 deep sea
+ {name:'Octopus', t:'octo', variant:'octopus', c1:0xd2484a, c2:0xffd9c2, desc:'Eight arms, three hearts, and a plan.', b:'grab'},
+ {name:'Giant Squid', t:'octo', variant:'squid', c1:0xe86a8a, c2:0xfff0f4, desc:'Torpedoes through the dark with long feeding arms.', b:'fast'},
+ {name:'Nautilus', t:'octo', variant:'nautilus', c1:0xf2d6a8, c2:0xd27a4a, desc:'A spiral shell older than the dinosaurs.', b:'grab'},
+ {name:'Kraken', t:'octo', variant:'kraken', c1:0x2a4a7a, c2:0x9ad0ff, desc:'Dragged ships down. Now it eats the shore.', b:'grab'},
+ {name:'Blue Whale', t:'whale', variant:'whale', c1:0x4a6e92, c2:0xdbe9f2, desc:'The largest mouth on Earth.', b:'tank'},
+ {name:'Orca', t:'whale', variant:'orca', c1:0x14181e, c2:0xf4f6f8, desc:'Hunts in waves. Nothing in the sea is safe.', b:'bite'},
+ {name:'Narwhal', t:'whale', variant:'narwhal', c1:0x9fb4c4, c2:0xe8eef2, desc:'A unicorn of the deep with a spiral spear.', b:'bite'},
+ // 36-43 winged
+ {name:'Great Owl', t:'bird', kind:'owl', c1:0x8a6a48, c2:0xe6d8b8, disc:1, tufts:1, span:1.15, beak:[.1,.28,0], beakC:0xd9a02a, eyeC:0xffc21a, desc:'Silent wings. Eyes that see everything.', b:'fast'},
+ {name:'Golden Eagle', t:'bird', kind:'eagle', c1:0x5a3a1c, c2:0xe8c070, span:1.3, beak:[.13,.5,1], neck:.3, desc:'Spots a rabbit from a mile up.', b:'fast'},
+ {name:'Raven King', t:'bird', kind:'raven', c1:0x1a1c24, c2:0x3a3f52, span:1.25, beak:[.14,.5,0], beakC:0x30323c, eyeC:0xff4a4a, desc:'Black feathers, bad omens, endless patience.', b:'fast'},
+ {name:'Peacock', t:'bird', kind:'peacock', c1:0x1e8ac0, c2:0x2ac8a0, peacock:1, fan:11, tailL:2.2, neck:.55, crest:3, span:.9, beak:[.09,.3,0], beakC:0xcfae6a, desc:'A tail like a hundred watching eyes.', b:'grab'},
+ {name:'Griffin', t:'bird', kind:'griffin', c1:0xc89a4a, c2:0xf2e6c4, span:1.5, mane:1, neck:.35, beak:[.13,.5,1], desc:'Lion body, eagle wings, royal temper.', b:'bite'},
+ {name:'Roc', t:'bird', kind:'roc', c1:0xe8e0d2, c2:0xb8442a, span:2.4, neck:.6, beak:[.18,.8,1], tailL:1.6, rows:4, desc:'A bird so big it carries elephants.', b:'tank'},
+ {name:'Phoenix', t:'bird', kind:'phoenix', c1:0xff5a1a, c2:0xffd24a, glow:1, span:1.6, tailL:2.6, fan:9, crest:3, neck:.4, beak:[.1,.4,0], hover:1, desc:'Burns bright. Rises every time.', b:'fast'},
+ {name:'Thunderbird', t:'bird', kind:'thunder', c1:0x3a4a8a, c2:0xbff4ff, glow:1, bolts:1, span:2.1, rows:4, neck:.4, eyeC:0xffffff, beak:[.14,.6,1], hover:1, desc:'Its wingbeats are thunder.', b:'fast'},
+ // 44-56 great beasts
+ {name:'Sabertooth', t:'quad', c1:0xc8964a, c2:0xf2dcae, belly:1, pat:'stripes', bw:.7, bh:.7, bl:1.1, legL:.5, legT:.22, hs:.55, snout:.3, snoutW:.8, tusks:1, ears:1, earS:.3, tail:2, tailLen:.5, tailR:.12, eye:.08, bigClaws:1, desc:'Fangs the length of a sword.', b:'bite'},
+ {name:'Lion King', t:'quad', c1:0xd9a24a, c2:0x8a4a1a, belly:1, bw:.75, bh:.7, bl:1.1, legL:.6, legT:.2, hs:.55, snout:.32, snoutW:.7, ears:1, roundEars:1, earS:.28, ruff:1, tuft:1, tail:6, tailLen:1.3, tailR:.1, tailTip:0x5a2a10, eye:.08, teeth:1, bigClaws:1, desc:'The mane makes the king.', b:'bite'},
+ {name:'Tiger', t:'quad', c1:0xf08a2a, c2:0x1a1410, belly:1, pat:'stripes', bw:.65, bh:.65, bl:1.2, legL:.55, legT:.2, hs:.5, snout:.3, snoutW:.7, ears:1, roundEars:1, earS:.25, tail:7, tailLen:1.7, tailR:.14, eye:.08, teeth:1, bigClaws:1, desc:'Burning bright in the forest of the night.', b:'fast'},
+ {name:'Rhino', t:'quad', c1:0x8c8f96, c2:0x5a5c64, bw:.95, bh:.85, bl:1.2, legL:.5, legT:.3, hs:.6, snout:.45, snoutW:1, horns:1, plates:1, ears:1, earS:.22, tail:3, tailLen:.7, tailR:.1, eye:.07, desc:'Armor plates and an unstoppable charge.', b:'tank'},
+ {name:'Dire Wolf', t:'quad', c1:0x4a4e58, c2:0xaab0bc, belly:1, pat:'fur', bw:.65, bh:.65, bl:1.2, legL:.9, legT:.16, hs:.55, snout:.55, snoutW:.6, ears:1, earS:.4, ruff:1, saddle:1, tail:5, tailLen:1.5, tailR:.3, teeth:1, eye:.09, glow:1, desc:'Twice the wolf, with eyes like embers.', b:'fast'},
+ {name:'Minotaur', t:'quad', c1:0x7a4a30, c2:0x2a1a14, biped:1, arms:1, pat:'fur', bw:.8, bh:.85, bl:.9, legL:.9, legT:.22, hs:.6, snout:.4, snoutW:.8, horns:1, ears:1, earS:.3, hump:.4, tail:2, tailLen:.7, tailR:.1, bigClaws:1, eye:.09, desc:'Half man, half bull, all labyrinth.', b:'bite'},
+ {name:'Behemoth', t:'quad', c1:0x6a5a7a, c2:0xcfc0e0, bw:1.2, bh:1.1, bl:1.4, legL:.9, legT:.38, hs:.8, snout:.4, snoutW:1, bigTusks:1, horns:1, hump:.5, bigEars:1, plates:1, tail:4, tailLen:1.1, tailR:.2, eye:.09, desc:'A mountain that learned to walk.', b:'tank'},
+ {name:'Kirin', t:'quad', c1:0x4ac8a0, c2:0xfff0b8, belly:1, pat:'scales', bw:.55, bh:.55, bl:1.1, legL:.9, legT:.13, hs:.45, snout:.5, snoutW:.55, horns:1, ears:1, earS:.25, ruff:1, glow:1, glowChest:1, tail:6, tailLen:1.4, tailR:.2, tailTip:0xffe89a, eye:.09, desc:'A gentle dragon-deer that walks on clouds.', b:'fast'},
+ {name:'Cerberus', t:'quad', c1:0x2a1a1a, c2:0xff5a2a, belly:1, pat:'fur', bw:.9, bh:.85, bl:1.2, legL:.75, legT:.25, hs:.42, snout:.5, snoutW:.6, neck:1.3, heads:3, ears:1, earS:.3, teeth:1, ruff:1, glow:1, tail:5, tailLen:1.4, tailR:.25, eye:.09, desc:'Three heads, one very bad dog.', b:'bite'},
+ {name:'Chimera', t:'quad', c1:0xc8a24a, c2:0x4a8a3a, belly:1, pat:'scales', bw:.85, bh:.8, bl:1.3, legL:.65, legT:.25, hs:.5, snout:.4, snoutW:.7, neck:1, horns:1, ears:1, earS:.3, ruff:1, wings:1, spikes:6, teeth:1, tail:9, tailLen:2.2, tailR:.3, eye:.1, glow:1, desc:'Lion, goat and serpent in one furious body.', b:'bite'},
+ {name:'Sphinx', t:'quad', c1:0xd9bb7a, c2:0x3a6aa8, bw:.8, bh:.75, bl:1.4, legL:.45, legT:.24, hs:.65, snout:.2, snoutW:.8, ears:1, roundEars:1, earS:.3, ruff:1, skirt:1, wings:1, tail:4, tailLen:1.2, tailR:.14, eye:.1, desc:'Answer the riddle. Or become the snack.', b:'grab'},
+ {name:'Nightmare', t:'quad', c1:0x14101e, c2:0xff3a6a, belly:1, pat:'fur', bw:.6, bh:.65, bl:1.3, legL:1, legT:.16, hs:.55, snout:.6, snoutW:.55, neck:1, ears:1, earS:.35, ruff:1, spikes:7, glow:1, teeth:1, tail:9, tailLen:2, tailR:.3, eye:.12, desc:'Hooves of shadow and a mane of fire.', b:'fast'},
+ {name:'Frost Bear', t:'quad', c1:0xe8f2fa, c2:0x9acbe8, pat:'fur', bw:1.1, bh:1, bl:1.2, legL:.6, legT:.32, hs:.65, snout:.4, snoutW:.8, ears:1, roundEars:1, earS:.28, hump:.5, bigClaws:1, skirt:1, tail:1, tailLen:.3, tailR:.15, eye:.08, glow:1, desc:'Born in blizzards. Not a drop of mercy.', b:'tank'},
+ // 57-68 wyrms and dragons
+ {name:'Serpent', t:'wyrm', curl:.17, n:18, R:.5, c1:0x3a8a4a, c2:0xd9e870, pat:'scales', desc:'It does not blink. It does not hurry.', b:'fast'},
+ {name:'Sea Serpent', t:'wyrm', curl:.17, n:20, R:.6, y:1.1, c1:0x2a6a9a, c2:0xaaf0e0, crest:1, finS:1, dorsal:.8, float:.3, desc:'Coils beneath the waves, then strikes.', b:'grab'},
+ {name:'Basilisk', t:'wyrm', n:16, R:.6, c1:0x6a8a2a, c2:0xe8e070, crest:1, hood:1, glow:1, legs:[3,8], desc:'One look and you are stone.', b:'bite'},
+ {name:'Wyvern', t:'wyrm', n:14, R:.55, c1:0x8a4a30, c2:0xe8b878, wings:1, wc:0x5a2a20, horns:1, legs:[3], dorsal:.6, desc:'A dragon’s fierce, two-legged cousin.', b:'fast'},
+ {name:'Drake', t:'wyrm', n:15, R:.65, c1:0xa83a2a, c2:0xffc060, wings:1, wc:0x701a14, horns:1, legs:[2,9], dorsal:.8, crest:1, desc:'All the fury of a dragon, a little closer to the ground.', b:'bite'},
+ {name:'Frost Wyrm', t:'wyrm', curl:.17, n:20, R:.7, c1:0x8ad0f0, c2:0xf0fbff, dorsal:1.1, dcol:0xcff6ff, horns:1, glow:1, finS:1, desc:'Breath that freezes the sky.', b:'bite'},
+ {name:'Magma Wyrm', t:'wyrm', curl:.17, n:18, R:.75, c1:0x3a1a14, c2:0xff6a1a, dorsal:1, dcol:0xff8a2a, horns:1, glow:1, desc:'Slithers through lava as if it were water.', b:'bite'},
+ {name:'Storm Dragon', t:'wyrm', n:16, R:.7, c1:0x3a4a6a, c2:0xbfe4ff, wings:1, wc:0x2a3a5a, horns:1, legs:[3,9], crest:1, dorsal:.9, glow:1, desc:'Lightning flickers between its scales.', b:'fast'},
+ {name:'Jade Dragon', t:'wyrm', n:22, R:.6, y:1.4, c1:0x2ab87a, c2:0xf0e0a0, horns:1, feather:1, crest:1, float:.8, curl:.14, glow:1, desc:'A sky-ribbon of emerald fortune.', b:'grab'},
+ {name:'Bone Dragon', t:'wyrm', n:16, R:.7, c1:0xe0d8c0, c2:0x6a6450, wings:1, wc:0x7a7460, horns:1, legs:[3,9], dorsal:.8, dcol:0xe8e0c8, glow:1, pat:'cells', desc:'Dead for a thousand years, still hungry.', b:'bite'},
+ {name:'Void Wyrm', t:'wyrm', curl:.17, n:22, R:.8, c1:0x1a1030, c2:0xb06aff, horns:1, crest:1, dorsal:1.2, dcol:0xb06aff, glow:1, finS:1, float:.5, desc:'Eats light and leaves a hole.', b:'bite'},
+ {name:'Elder Dragon', t:'wyrm', n:18, R:.95, c1:0x8a2a2a, c2:0xffd870, wings:1, wc:0x5a1a1a, horns:1, legs:[3,10], crest:1, dorsal:1.1, dcol:0xffd870, glow:1, desc:'Older than empires. Taller than temples.', b:'tank'},
+ // 69-76 golems
+ {name:'Stone Golem', t:'golem', variant:'stone', c1:0x7a7a72, c2:0x4a4a44, desc:'Moss on its shoulders, mountains in its fists.', b:'tank'},
+ {name:'Ice Golem', t:'golem', variant:'ice', c1:0x9adcf5, c2:0xe8faff, glowC:0xbfe9ff, desc:'Frozen hearts shatter. This one does not.', b:'tank'},
+ {name:'Iron Colossus', t:'golem', variant:'iron', c1:0x8a929c, c2:0x4a5058, glowC:0xff9a3a, desc:'Forged in a furnace, driven by a flame.', b:'tank'},
+ {name:'Clockwork Giant', t:'golem', variant:'clock', c1:0xb88a3a, c2:0x6a4a1a, glowC:0xffe29a, desc:'Every gear ticks toward your lunch.', b:'grab'},
+ {name:'Crystal Golem', t:'golem', variant:'crystal', c1:0x7a4aff, c2:0xd0b8ff, glowC:0xd0a8ff, desc:'Crystals that hum with stored power.', b:'grab'},
+ {name:'Lava Golem', t:'golem', variant:'lava', c1:0x2a1a18, c2:0x5a2a1a, glowC:0xff6a1a, desc:'Cracked rock, molten blood.', b:'bite'},
+ {name:'Obsidian Titan', t:'golem', variant:'obsidian', c1:0x14101c, c2:0x2a2038, glowC:0xb06aff, desc:'Glass-black and sharper than any blade.', b:'bite'},
+ {name:'War Mech', t:'golem', variant:'mech', c1:0x4a6a8a, c2:0xc8d4e0, glowC:0xff4a4a, desc:'A walking fortress with a cannon for each arm.', b:'bite'},
+ // 77-84 elementals
+ {name:'Fire Spirit', t:'elem', kind:'fire', c1:0xff7a1a, c2:0xffd24a, desc:'A flame that learned to hunt.', b:'fast'},
+ {name:'Water Spirit', t:'elem', kind:'water', c1:0x4ab0ff, c2:0xcff4ff, desc:'A living wave, cool and relentless.', b:'grab'},
+ {name:'Wind Spirit', t:'elem', kind:'wind', c1:0xcfe8f0, c2:0xffffff, desc:'You only see the leaves it moves.', b:'fast'},
+ {name:'Earth Spirit', t:'elem', kind:'earth', c1:0x8a6a3a, c2:0x4a8a3a, desc:'Boulders orbit the heart of a mountain.', b:'tank'},
+ {name:'Lightning Spirit', t:'elem', kind:'lightning', c1:0xffe94a, c2:0x8fe9ff, desc:'Arrives before its own thunder.', b:'fast'},
+ {name:'Shadow Spirit', t:'elem', kind:'shadow', c1:0x2a1a44, c2:0xa06aff, desc:'A silhouette with its own hunger.', b:'bite'},
+ {name:'Radiant Spirit', t:'elem', kind:'radiant', c1:0xfff0b0, c2:0xffd24a, desc:'A halo of pure daylight.', b:'grab'},
+ {name:'Storm Lord', t:'elem', kind:'storm', c1:0x5a6a8a, c2:0xcfe4ff, desc:'Wind, rain and lightning obey one will.', b:'bite'},
+ // 85-100 cosmic
+ {name:'Comet', t:'cosmic', kind:'comet', c1:0xcfe4f0, c2:0x8fe9ff, desc:'A streak of ice and fire across the night.', b:'fast'},
+ {name:'Moon', t:'cosmic', kind:'moon', c1:0xc9ccd6, c2:0x8a8e9a, desc:'Pulls oceans around with a glance.', b:'tank'},
+ {name:'Sun', t:'cosmic', kind:'sun', c1:0xffb02a, c2:0xff7a1a, desc:'The heart of a solar system.', b:'bite'},
+ {name:'Nebula', t:'cosmic', kind:'nebula', c1:0xd06aff, c2:0x4ab0ff, desc:'A cloud where new stars begin.', b:'grab'},
+ {name:'Pulsar', t:'cosmic', kind:'pulsar', c1:0x8fe9ff, c2:0xffffff, desc:'A dead star spinning beams of light.', b:'fast'},
+ {name:'Aurora', t:'cosmic', kind:'aurora', c1:0x4affb0, c2:0xa06aff, desc:'Curtains of green fire across the sky.', b:'fast'},
+ {name:'Black Hole', t:'cosmic', kind:'blackhole', c1:0x08060e, c2:0xff9a3a, desc:'Nothing escapes. Not even light.', b:'grab'},
+ {name:'Galaxy', t:'cosmic', kind:'galaxy', c1:0xd0b0ff, c2:0xffe0a0, desc:'A hundred billion stars in a spiral.', b:'tank'},
+ {name:'Quasar', t:'cosmic', kind:'quasar', c1:0xfff0ff, c2:0x8a6aff, desc:'The brightest beacon in the universe.', b:'bite'},
+ {name:'Eclipse', t:'cosmic', kind:'eclipse', c1:0x0a0810, c2:0xffcf6a, desc:'A black disc crowned in white fire.', b:'bite'},
+ {name:'Constellation', t:'cosmic', kind:'constellation', c1:0xffe9a8, c2:0x8fe9ff, desc:'Shining points joined into a legend.', b:'fast'},
+ {name:'Starforge', t:'cosmic', kind:'starforge', c1:0xffa24a, c2:0x8fe9ff, desc:'Hammers new suns from raw hydrogen.', b:'bite'},
+ {name:'Chronos', t:'cosmic', kind:'chronos', c1:0xd9a63a, c2:0x8fe9ff, desc:'Time bends around its golden rings.', b:'grab'},
+ {name:'Void', t:'cosmic', kind:'void', c1:0x120a24, c2:0xb06aff, desc:'The silence before the first light.', b:'bite'},
+ {name:'Genesis', t:'cosmic', kind:'genesis', c1:0xffffff, c2:0xffd24a, desc:'The spark that starts everything.', b:'tank'},
+ {name:'Infinity', t:'cosmic', kind:'infinity', c1:0xffffff, c2:0xb06aff, desc:'No more forms. No more limits.', b:'fast'}
+];
+const BIAS = {fast:[1.12,.95,.95,1.08], tank:[.9,1,1.12,.95], bite:[1,.95,1.15,1.05], grab:[.98,1.18,1,1]};
+NEWF.forEach((f, j) => {
+  const u = (j + 1) / NEWF.length, bs = BIAS[f.b] || [1, 1, 1, 1];
+  f.stats = {spd:+((1.5 + u * .7) * bs[0]).toFixed(2), mag:+((2 + u * 1.3) * bs[1]).toFixed(2), bite:+((1.8 + u * 1.3) * bs[2]).toFixed(2), dash:+((3.2 + u * 1.1) * bs[3]).toFixed(2), cd:+(1.5 - u * .7).toFixed(2)};
+  f.spd = f.stats.spd; FORMS.push(f);
+});
+/* ---- Evolutions 101-200 ---- */
+const QP = {
+ cat:{belly:1,bw:.65,bh:.65,bl:1.2,legL:.55,legT:.2,hs:.5,snout:.3,snoutW:.7,ears:1,roundEars:1,earS:.25,tail:7,tailLen:1.6,tailR:.14,eye:.08,teeth:1,bigClaws:1},
+ wolf:{belly:1,pat:'fur',bw:.6,bh:.6,bl:1.2,legL:.85,legT:.15,hs:.5,snout:.55,snoutW:.6,ears:1,earS:.38,ruff:1,tail:5,tailLen:1.4,tailR:.28,teeth:1,eye:.09},
+ bull:{pat:'fur',bw:.9,bh:.85,bl:1.2,legL:.5,legT:.28,hs:.6,snout:.4,snoutW:.9,horns:1,ears:1,earS:.28,hump:.4,tail:3,tailLen:.8,tailR:.1,eye:.08},
+ giant:{bw:1.2,bh:1.1,bl:1.4,legL:.9,legT:.38,hs:.8,snout:.4,snoutW:1,hump:.5,tail:4,tailLen:1.1,tailR:.2,eye:.09},
+ horse:{belly:1,bw:.55,bh:.55,bl:1.2,legL:1,legT:.13,hs:.5,snout:.6,snoutW:.5,neck:1,ears:1,earS:.3,ruff:1,tail:8,tailLen:1.8,tailR:.28,eye:.1},
+ bear:{pat:'fur',bw:1,bh:.95,bl:1.2,legL:.6,legT:.3,hs:.65,snout:.4,snoutW:.8,ears:1,roundEars:1,earS:.28,hump:.4,bigClaws:1,tail:1,tailLen:.3,tailR:.15,eye:.08},
+ liz:{pat:'scales',bw:.6,bh:.5,bl:1.4,legL:.4,legT:.16,hs:.5,snout:.6,tail:10,tailLen:2.6,tailR:.35,spikes:8,teeth:1,eye:.09},
+ bip:{biped:1,arms:1,belly:1,pat:'scales',bw:.6,bh:.75,bl:.95,legL:.9,legT:.2,hs:.55,snout:.6,tail:9,tailLen:2.2,tailR:.32,teeth:1,spikes:6,eye:.09}
+};
+const Q = (n, p, c1, c2, d, b, x) => Object.assign({name:n, t:'quad', c1, c2, desc:d, b}, QP[p], x || {});
+const W = (n, c1, c2, d, b, x) => Object.assign({name:n, t:'wyrm', n:16, R:.7, c1, c2, desc:d, b}, x || {});
+const B = (n, kind, c1, c2, d, b, x) => Object.assign({name:n, t:'bird', kind, c1, c2, span:1.3, neck:.3, beak:[.12,.45,1], desc:d, b}, x || {});
+const G = (n, t, k, c1, c2, d, b, x) => Object.assign({name:n, t, [t === 'golem' || t === 'octo' || t === 'whale' ? 'variant' : 'kind']:k, c1, c2, desc:d, b}, x || {});
+const NEWF2 = [
+ // 101-120 beasts
+ Q('Snow Leopard','cat',0xe8eef2,0x3a3f48,'Ghost of the high peaks.','fast',{pat:'spots'}),
+ Q('Black Panther','cat',0x14141c,0x3a3a50,'You will not see it coming.','fast',{glow:1,pat:'fur'}),
+ Q('Cave Bear','bear',0x5a4a3a,0x2a2018,'Wakes hungry from a thousand-year sleep.','tank',{skirt:1}),
+ Q('Warhog','bull',0x6a4a3a,0x2a1a14,'Tusks like scythes, temper like a storm.','bite',{tusks:1,horns:0,spikes:7,pigNose:1}),
+ Q('Yak King','bull',0xe8e0d0,0x6a5a4a,'Shaggy lord of the frozen steppe.','tank',{skirt:1,bigEars:0}),
+ Q('Pegasus','horse',0xf4f6fa,0xbfe0ff,'Wings of cloud and a mane of starlight.','fast',{wings:1,glow:1}),
+ Q('Stag Lord','horse',0x9a6a3a,0xe8d8b0,'Antlers crowned in leaves and light.','grab',{horns:1,hump:.1}),
+ Q('Triceratops','liz',0x6a8a4a,0xe0c070,'Three horns and a shield of bone.','tank',{horns:1,plates:1,spikes:0,snout:.4,bw:.9,bh:.8,legL:.45,legT:.26}),
+ Q('Stegosaurus','liz',0x8a9a4a,0xe08a3a,'Armored plates and a spiked tail.','tank',{plates:1,spikes:12,snout:.3,bw:.85,bh:.75,legL:.4,legT:.24,hs:.35}),
+ Q('Ankylosaur','liz',0x7a6a52,0xc0a070,'A living tank with a clubbed tail.','tank',{plates:1,spikes:10,snout:.3,bw:1,bh:.7,legL:.3,legT:.25,hs:.4}),
+ Q('Velociraptor','bip',0xc8703a,0xf2e0a0,'Fast, feathered and very clever.','fast',{feathers:1,bigClaws:1,bw:.45,bh:.6,hs:.4}),
+ Q('Spinosaurus','bip',0x2a6a7a,0xe0c070,'A sail on its back and a river-hunter’s jaws.','bite',{plates:1,spikes:12,snout:.9,bw:.7}),
+ Q('Tyrannosaur','bip',0x5a6a3a,0xc8b070,'Tiny arms. Enormous bite.','bite',{bw:.85,bh:.9,hs:.75,snout:.65,legL:1,legT:.28,spikes:3,arms:0}),
+ Q('Hellhound','wolf',0x1a1214,0xff4a1a,'Smoke curls from every breath.','bite',{glow:1,spikes:6,glowChest:1}),
+ Q('Werewolf','bip',0x6a5a4a,0xc8b8a0,'Moonlight changes everything.','bite',{pat:'fur',ruff:1,ears:1,earS:.35,spikes:0,tail:5,tailLen:1.3,tailR:.28,bigClaws:1}),
+ Q('Mastodon','giant',0x5a4636,0xd8c8a0,'Ancient giant with curving tusks.','tank',{trunk:1,bigTusks:1,bigEars:1,pat:'fur',skirt:1,tail:2,tailLen:.6}),
+ Q('Giant Sloth','bear',0x8a7a52,0xc8b888,'Slow, shaggy and surprisingly deadly.','tank',{bw:1.2,bh:1.1,bigClaws:1,snout:.3,legL:.7}),
+ Q('Rock Troll','giant',0x6a7a5a,0x8a8a80,'Regrows what you break. Eats what you drop.','tank',{biped:1,arms:1,pat:'scales',plates:1,tusks:1,spikes:6,bw:.9,bh:1,bl:1,legL:1.1,hs:.7,snout:.5}),
+ Q('Ogre','bull',0x8a9a5a,0x5a4a3a,'Big club, small manners.','bite',{biped:1,arms:1,horns:0,tusks:1,bw:.8,bh:.95,bl:.95,legL:1,hs:.65,pat:'scales'}),
+ Q('Kaiju','liz',0x3a4a5a,0x6af0d0,'Stomps cities flat. Glows when angry.','bite',{biped:1,arms:1,plates:1,glow:1,glowChest:1,spikes:14,bw:1,bh:1.1,bl:1.1,hs:.6,legL:1.2,legT:.3,tailLen:3.4,tailR:.5}),
+ // 121-135 dragons
+ W('Ember Drake',0x8a2a1a,0xff8a2a,'Smoulders even when asleep.','bite',{wings:1,wc:0x5a1a10,horns:1,legs:[3,9],dorsal:.8,glow:1,n:15}),
+ W('Tide Serpent',0x1a6aa8,0xcff4ff,'Rides the surf like a ribbon.','fast',{finS:1,crest:1,dorsal:.7,float:.3,curl:.15,n:20}),
+ W('Thunder Wyrm',0x5a5a9a,0xfff08a,'Every roar cracks the sky.','fast',{horns:1,glow:1,dorsal:1,dcol:0xfff08a,feather:1,float:.7,curl:.1,n:20}),
+ W('Crystal Dragon',0x8a6aff,0xe8d8ff,'Scales of living amethyst.','bite',{wings:1,wc:0xb09aff,horns:1,legs:[3,9],dorsal:1.1,dcol:0xd8c8ff,glow:1}),
+ W('Moss Dragon',0x3a6a2a,0xa8d860,'Ferns grow on its sleeping back.','tank',{wings:1,wc:0x2a4a1a,horns:1,legs:[3,9],dorsal:.6,n:15,R:.8}),
+ W('Sand Wyrm',0xc8a05a,0xe8d098,'Bursts out of the dunes mouth-first.','bite',{horns:1,dorsal:.7,n:18,R:.9,curl:.1}),
+ W('Blood Dragon',0x6a0a14,0xff3a4a,'Drawn to the scent of battle.','bite',{wings:1,wc:0x3a0a10,horns:1,legs:[3,9],crest:1,dorsal:1,dcol:0xff3a4a,glow:1}),
+ W('Shadow Dragon',0x1a1a2a,0x8a6aff,'A silhouette with wings.','fast',{wings:1,wc:0x120e20,horns:1,legs:[3,9],crest:1,glow:1,dorsal:.9,dcol:0x8a6aff}),
+ W('Sun Dragon',0xffb02a,0xfff0a0,'Golden scales and a halo of heat.','bite',{wings:1,wc:0xff8a1a,horns:1,legs:[3,9],crest:1,glow:1,dorsal:1,dcol:0xffe060}),
+ W('Moon Dragon',0xaab8e8,0xf8fbff,'Silver coils under a pale glow.','grab',{horns:1,feather:1,crest:1,glow:1,float:.9,curl:.12,n:22}),
+ W('Plague Wyrm',0x6a7a2a,0xc8d86a,'Wherever it slithers, nothing grows.','bite',{horns:1,dorsal:.9,dcol:0xa8c040,glow:1,n:18,R:.8,curl:.1}),
+ W('Ice Dragon',0xbfe8ff,0xffffff,'Wings of frost and a blizzard breath.','bite',{wings:1,wc:0x9ad0f0,horns:1,legs:[3,9],crest:1,dorsal:1.2,dcol:0xe8faff,glow:1}),
+ W('Obsidian Dragon',0x1a141e,0xff5a2a,'Volcanic glass with embers inside.','bite',{wings:1,wc:0x2a1a20,horns:1,legs:[3,9],dorsal:1.1,dcol:0xff6a2a,glow:1,R:.9}),
+ W('Rainbow Serpent',0xff5a8a,0x4af0c8,'Colors the sky after every rain.','grab',{feather:1,crest:1,dorsal:.8,dcol:0xffe04a,float:1,curl:.14,n:24,glow:1}),
+ W('Ancient Wyrm',0x4a3a6a,0xffe29a,'It remembers when the stars were young.','tank',{wings:1,wc:0x2a1a4a,horns:1,legs:[3,11],crest:1,dorsal:1.3,dcol:0xffe29a,glow:1,n:20,R:1.1}),
+ // 136-150 birds
+ B('Snowy Owl','owl',0xf4f6fa,0xc8d0dc,'White as drifting snow.','fast',{disc:1,tufts:0,beak:[.1,.28,0],eyeC:0xffd02a,span:1.3}),
+ B('Harpy Eagle','eagle',0x4a4a52,0xe8e8ee,'Crowned in feathers, built to snatch.','bite',{crest:0,beak:[.15,.5,1],tufts:1}),
+ B('Condor','eagle',0x1a1a22,0xf2f2f2,'Rides the thermals above the clouds.','fast',{span:2,beak:[.13,.5,1],beakC:0xd8d0c0}),
+ B('Falcon','eagle',0x7a8aa0,0xf0e8d8,'The fastest thing with feathers.','fast',{span:1.1,beak:[.1,.4,1]}),
+ B('Murder of Crows','raven',0x0e0e18,0x2a2a42,'One bird. A hundred worries.','fast',{eyeC:0xff4a4a,span:1.4,beakC:0x40404a}),
+ B('Macaw','peacock',0xe83a2a,0x2a8aff,'A rainbow that screams.','fast',{peacock:0,fan:5,tailL:2,beak:[.14,.4,1],beakC:0xf0f0e0,neck:.3}),
+ B('Heron','owl',0x9ab0c0,0xf0f4f8,'Stands still until lunch walks by.','grab',{neck:.9,beak:[.07,.9,0],span:1.4,beakC:0xe8b84a}),
+ B('Flamingo','owl',0xff7aa0,0xffc0d0,'Pink, proud and perfectly balanced.','grab',{neck:1,beak:[.08,.5,1],span:1.3,beakC:0x2a2a2a}),
+ B('Swan','owl',0xfafafa,0xe0e8f0,'Elegant until you step on the lake.','tank',{neck:.8,beak:[.09,.45,0],beakC:0xff8a2a,span:1.5}),
+ B('Rooster','peacock',0xc8481a,0x2a8a5a,'Wakes the world at dawn.','grab',{peacock:0,fan:7,tailL:1.4,neck:.3,crest:1,beak:[.1,.3,0]}),
+ B('Vulture','eagle',0x4a3a32,0xc8a890,'Patient. Very patient.','tank',{neck:.6,span:1.8,beak:[.15,.5,1],beakC:0xd8c8a8}),
+ B('Kingfisher','owl',0x1a8ae8,0xff8a2a,'A jewel that dives like a dart.','fast',{beak:[.1,.7,0],beakC:0x1a1a1a,span:1}),
+ B('Lightning Hawk','thunder',0xffe94a,0x8fe9ff,'Cracks the sky in two.','fast',{glow:1,bolts:1,span:1.8,rows:4,eyeC:0xffffff,hover:1}),
+ B('Ember Hawk','phoenix',0xff4a1a,0xffc23a,'Trails sparks across the dusk.','fast',{glow:1,span:1.7,tailL:2.2,fan:7,crest:3,hover:1}),
+ B('Sky Titan','roc',0x4a8ae8,0xf0f8ff,'Wings that blot out the sun.','tank',{span:3.2,rows:5,neck:.6,beak:[.2,.9,1],tailL:2}),
+ // 151-160 insects
+ G('Rhino Beetle','bug','beetle',0x3a2a1a,0xc8803a,'Lifts fifty times its weight.','tank',{pat:'scales'}),
+ G('Stag Beetle','bug','beetle',0x6a1a1a,0xff6a3a,'Duels with huge antlers.','bite',{pat:'scales'}),
+ G('Death Mantis','bug','mantis',0x2a1a3a,0xc86aff,'Prays. Then it preys.','bite'),
+ G('Emperor Scorpion','bug','scorpion',0x14181e,0x3a8aff,'Glows blue in the dark.','bite',{pat:'scales'}),
+ G('Black Widow','bug','tarantula',0x0e0a10,0xff2a3a,'The red mark means run.','fast',{pat:'scales'}),
+ G('Glass Dragonfly','bug','dragonfly',0xbff0ff,0xffffff,'Wings like stained glass.','fast'),
+ G('Mud Crab','bug','crab',0x5a4a32,0xc8a06a,'Digs in and doesn’t let go.','tank',{pat:'scales'}),
+ G('Giant Millipede','bug','centipede',0x2a3a2a,0xe0a03a,'A thousand legs, one appetite.','grab'),
+ G('Killer Wasp','bug','hornet',0xff8a1a,0x14100a,'Sting first. Ask never.','fast',{pat:'stripes'}),
+ G('Emperor Moth','bug','dragonfly',0xc88a4a,0x6a2a1a,'Eyes on its wings watch you back.','fast',{pat:'spots'}),
+ // 161-165 sea
+ G('Reef Octopus','octo','octopus',0x3ac8a0,0xfff0a0,'Camouflage master of the coral.','grab'),
+ G('Abyss Squid','octo','squid',0x1a1a5a,0x6af0ff,'Lights up like a lantern in the dark.','fast'),
+ G('Ammonite','octo','nautilus',0x8a6a4a,0xf0d8a8,'A fossil that never went extinct.','tank'),
+ G('Leviathan','octo','kraken',0x142a3a,0x4af0c8,'The old tales were all true.','bite'),
+ G('Humpback','whale','whale',0x2a4a6a,0xe8f0f6,'Sings across oceans.','tank'),
+ // 166-175 golems
+ G('Moss Golem','golem','stone',0x4a6a3a,0x2a3a22,'A hill that woke up angry.','tank'),
+ G('Frost Giant','golem','ice',0x5ab0e0,0xe0f6ff,'Footsteps ring like cracking glaciers.','tank',{glowC:0x8fe9ff}),
+ G('Gold Colossus','golem','iron',0xe0b030,0x8a6a18,'A statue crowned with treasure.','tank',{glowC:0xfff0a0}),
+ G('Brass Titan','golem','clock',0xc8782a,0x5a3a18,'Pistons hiss and gears grind.','grab',{glowC:0xffd06a}),
+ G('Amethyst Golem','golem','crystal',0xa04aff,0xe0c8ff,'Humming with violet light.','grab',{glowC:0xe0a8ff}),
+ G('Magma Titan','golem','lava',0x1a0e0a,0x6a2a14,'Rivers of fire for veins.','bite',{glowC:0xff8a1a}),
+ G('Void Knight','golem','obsidian',0x0a0814,0x2a1a4a,'Sworn to nothing, and nothing escapes.','bite',{glowC:0xff4aff}),
+ G('Sand Colossus','golem','stone',0xc8a468,0x8a6a3a,'A dune with fists.','tank'),
+ G('Ruby Mech','golem','mech',0xc8283a,0xf0d0d4,'Red alert, all weapons hot.','bite',{glowC:0xffb02a}),
+ G('Emerald Golem','golem','crystal',0x1ac87a,0xc8f8e0,'Gems the size of houses.','grab',{glowC:0x8affc8}),
+ // 176-185 elementals
+ G('Magma Spirit','elem','fire',0x8a1a0a,0xff5a1a,'Molten stone with a temper.','bite'),
+ G('Frost Spirit','elem','water',0xbfe8ff,0xffffff,'A snow-flurry with a will.','grab'),
+ G('Tempest','elem','wind',0x8aa0c0,0xe8f4ff,'A hurricane on legs.','fast'),
+ G('Sand Spirit','elem','earth',0xd8b878,0x8a6a3a,'A whirling dust devil.','grab'),
+ G('Plasma Spirit','elem','lightning',0xff4aff,0x8fe9ff,'Energy with an appetite.','fast'),
+ G('Night Wraith','elem','shadow',0x0e0a1a,0x6a4aff,'It has been behind you the whole time.','bite'),
+ G('Dawn Spirit','elem','radiant',0xffc08a,0xfff0d0,'First light of a new day.','grab'),
+ G('Blizzard Lord','elem','storm',0xcfe8ff,0x8ab8e0,'Ice and howling wind.','tank'),
+ G('Inferno','elem','fire',0xff2a1a,0xffe04a,'Burns brighter than the sun at noon.','bite'),
+ G('Tsunami','elem','water',0x1a6aa8,0x8fe0ff,'A wall of water that walks.','tank'),
+ // 186-200 cosmic
+ G('Red Giant','cosmic','sun',0xff3a1a,0xff8a2a,'A dying sun, swollen with rage.','tank'),
+ G('Blue Supergiant','cosmic','sun',0x4a8aff,0xcfe8ff,'Burns hot and fast.','bite'),
+ G('Neutron Star','cosmic','pulsar',0xb0e8ff,0xffffff,'A teaspoon weighs a mountain.','tank'),
+ G('Dark Moon','cosmic','moon',0x3a3248,0x6a5a88,'Never seen, always felt.','grab'),
+ G('Crimson Nebula','cosmic','nebula',0xff3a5a,0xffa04a,'A cradle of new red suns.','grab'),
+ G('Magnetar','cosmic','pulsar',0xd06aff,0x8fe9ff,'The strongest magnet in existence.','fast'),
+ G('Event Horizon','cosmic','blackhole',0x040208,0x6af0ff,'The edge of no return.','grab'),
+ G('Andromeda','cosmic','galaxy',0x8ac8ff,0xffe0f0,'Our nearest neighbour.','tank'),
+ G('Blazar','cosmic','quasar',0xffe0a0,0xff6aff,'A jet pointed right at you.','bite'),
+ G('Solar Eclipse','cosmic','eclipse',0x08060a,0xffe0a0,'Day becomes night.','bite'),
+ G('Zodiac','cosmic','constellation',0xa0c8ff,0xffe08a,'Twelve legends in one sky.','fast'),
+ G('Big Bang','cosmic','starforge',0xffffff,0xffa02a,'Everything, all at once.','bite'),
+ G('Time Lord','cosmic','chronos',0x8a6aff,0xffe29a,'Rewinds every mistake.','grab'),
+ G('Dark Matter','cosmic','void',0x0a0618,0x8a6aff,'Most of everything, and invisible.','bite'),
+ G('Omniverse','cosmic','infinity',0xffffff,0xffd24a,'Every universe, every form, one being.','tank')
+];
+NEWF2.forEach((f, j) => {
+  const u = (j + 1) / NEWF2.length, bs = BIAS[f.b] || [1, 1, 1, 1];
+  f.stats = {spd:+((2.2 + u * .8) * bs[0]).toFixed(2), mag:+((3.3 + u * 1.2) * bs[1]).toFixed(2), bite:+((3.1 + u * 1.2) * bs[2]).toFixed(2), dash:+((4.3 + u * 1) * bs[3]).toFixed(2), cd:+Math.max(.35, .8 - u * .4).toFixed(2)};
+  f.spd = f.stats.spd; FORMS.push(f);
+});
+/* ---- Evolutions 201-1001: seeded procedural forms ---- */
+const GEN_FROM = FORMS.length, GEN_TO = 1001;
+(function () {
+  let sd = 20250611; const rnd = () => { sd |= 0; sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const rr = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)], chance = p => rnd() < p;
+  const hsl = (h, s, l) => { h = ((h % 360) + 360) % 360 / 360; const f = (n) => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return (Math.round(f(0) * 255) << 16) | (Math.round(f(8) * 255) << 8) | Math.round(f(4) * 255); };
+  const CW = ['Crimson','Amber','Golden','Verdant','Jade','Azure','Cobalt','Violet','Amethyst','Rose','Ivory','Onyx','Scarlet','Teal','Silver','Copper','Ashen','Frost','Ember','Moss'];
+  const colorWord = h => CW[Math.floor(((h % 360) + 360) % 360 / 18)];
+  const TIERS = ['Greater','Elder','Primal','Mythic','Astral','Celestial','Eternal','Transcendent','Divine'];
+  const ADJ = ['Radiant','Feral','Hollow','Storm-born','Ancient','Silent','Raging','Gilded','Shattered','Sovereign','Wandering','Starlit','Venomous','Thunderous','Iron-willed','Dreaming','Tireless','Ravenous','Fabled','Unbroken'];
+  const NOUN = {
+    bug:['Beetle','Mantis','Scorpion','Tarantula','Dragonfly','Crab','Centipede','Hornet'], octo:['Octopus','Squid','Nautilus','Kraken'], whale:['Whale','Orca','Narwhal'],
+    bird:{owl:'Owl',eagle:'Eagle',raven:'Raven',peacock:'Peacock',griffin:'Griffin',roc:'Roc',phoenix:'Phoenix',thunder:'Thunderbird'},
+    wyrm:['Wyrm','Drake','Dragon','Serpent','Wyvern','Leviathan'], golem:{stone:'Golem',ice:'Frost Golem',iron:'Colossus',clock:'Clockwork',crystal:'Crystal Titan',lava:'Magma Titan',obsidian:'Obsidian Titan',mech:'Mech'},
+    elem:{fire:'Flame',water:'Tide',wind:'Gale',earth:'Boulder',lightning:'Bolt',shadow:'Shade',radiant:'Light',storm:'Tempest'},
+    cosmic:{comet:'Comet',moon:'Moon',sun:'Sun',nebula:'Nebula',pulsar:'Pulsar',aurora:'Aurora',blackhole:'Black Hole',galaxy:'Galaxy',quasar:'Quasar',eclipse:'Eclipse',constellation:'Constellation',starforge:'Starforge',chronos:'Chronos',void:'Void',genesis:'Genesis',infinity:'Infinity'},
+    cat:['Panther','Lion','Tiger','Lynx','Jaguar'], wolf:['Wolf','Hound','Jackal','Warg'], bull:['Bull','Bison','Ox','Aurochs'], giant:['Mammoth','Behemoth','Titan','Colossus'], horse:['Stallion','Steed','Elk','Kirin'], bear:['Bear','Sloth','Grizzly'], liz:['Saurian','Raptor','Basilisk','Drake'], bip:['Raptor','Ogre','Brute','Troll']
+  };
+  const used = new Set(FORMS.map(f => f.name)); const ROM = ['II','III','IV','V','VI','VII','VIII','IX','X'];
+  const uniq = nm => { if (!used.has(nm)) { used.add(nm); return nm; } for (const r of ROM) if (!used.has(nm + ' ' + r)) { used.add(nm + ' ' + r); return nm + ' ' + r; } let i = 11; while (used.has(nm + ' ' + i)) i++; used.add(nm + ' ' + i); return nm + ' ' + i; };
+  const THEMES = ['bug', 'sea', 'bird', 'beast', 'wyrm', 'golem', 'elem', 'cosmic'];
+  const BIASK = ['fast', 'tank', 'bite', 'grab'];
+  for (let n = GEN_FROM; n <= GEN_TO; n++) {
+    const tier = Math.min(TIERS.length - 1, Math.floor((n - 201) / 90)), block = Math.floor((n - 201) / 12), baseH = (block * 47 + tier * 23) % 360;
+    let th = THEMES[block % THEMES.length]; if (chance(.28)) th = pick(THEMES);
+    const h = baseH + rr(-25, 25), bright = th === 'elem' || th === 'cosmic';
+    const c1 = hsl(h, rr(.45, .85), bright ? rr(.55, .75) : rr(.28, .55)), c2 = hsl(h + rr(25, 170), rr(.5, .9), rr(.5, .78));
+    let f, noun;
+    if (th === 'bug') { const k = pick(['beetle','mantis','scorpion','tarantula','dragonfly','crab','centipede','hornet']); noun = NOUN.bug[['beetle','mantis','scorpion','tarantula','dragonfly','crab','centipede','hornet'].indexOf(k)]; f = {t:'bug', kind:k, c1, c2, pat:pick([null,'scales','stripes','spots'])}; }
+    else if (th === 'sea') { if (chance(.6)) { const v = pick(['octopus','squid','nautilus','kraken']); noun = NOUN.octo[['octopus','squid','nautilus','kraken'].indexOf(v)]; f = {t:'octo', variant:v, c1, c2}; } else { const v = pick(['whale','orca','narwhal']); noun = NOUN.whale[['whale','orca','narwhal'].indexOf(v)]; f = {t:'whale', variant:v, c1, c2}; } }
+    else if (th === 'bird') { const k = pick(Object.keys(NOUN.bird)); noun = NOUN.bird[k];
+      f = {t:'bird', kind:k, c1, c2, span:rr(1,3), neck:rr(.2,.9), beak:[rr(.08,.18), rr(.3,.8), chance(.5) ? 1 : 0], rows:3 + Math.floor(rnd() * 3), glow:chance(.3) ? 1 : 0, hover:chance(.4) ? 1 : 0};
+      if (k === 'owl') { f.disc = 1; f.tufts = chance(.6) ? 1 : 0; f.beak = [.1, .28, 0]; f.neck = .25; } if (k === 'peacock') { f.peacock = 1; f.fan = 7 + Math.floor(rnd() * 6); f.tailL = rr(1.5, 2.6); f.crest = 3; f.span = rr(.9, 1.3); }
+      if (k === 'griffin') f.mane = 1; if (k === 'phoenix') { f.glow = 1; f.fan = 9; f.tailL = rr(2, 3); f.crest = 3; f.hover = 1; } if (k === 'thunder') { f.glow = 1; f.bolts = 1; f.hover = 1; f.eyeC = 0xffffff; } if (k === 'roc') f.span = rr(2.2, 3.4); }
+    else if (th === 'wyrm') { noun = pick(NOUN.wyrm); const w = chance(.45);
+      f = {t:'wyrm', n:14 + Math.floor(rnd() * 12), R:rr(.5, 1.2), y:rr(.9, 1.4), c1, c2, horns:chance(.6) ? 1 : 0, crest:chance(.5) ? 1 : 0, dorsal:chance(.7) ? rr(.5, 1.3) : 0, dcol:hsl(h + rr(20, 120), .8, .6), finS:chance(.25) ? 1 : 0, feather:chance(.2) ? 1 : 0, hood:chance(.12) ? 1 : 0, glow:chance(.45) ? 1 : 0, pat:pick(['scales','scales','stripes','cells','spots'])};
+      if (w) { f.wings = 1; f.wc = hsl(h + 10, .6, .3); f.legs = [3, 9]; } else if (chance(.6)) { f.curl = rr(.1, .17); f.float = rr(.2, 1); } }
+    else if (th === 'golem') { const v = pick(Object.keys(NOUN.golem)); noun = NOUN.golem[v]; f = {t:'golem', variant:v, c1, c2, glowC:hsl(h + rr(0, 200), .9, .65)}; }
+    else if (th === 'elem') { const k = pick(Object.keys(NOUN.elem)); noun = NOUN.elem[k] + ' Spirit'; f = {t:'elem', kind:k, c1, c2}; }
+    else if (th === 'cosmic') { const k = pick(Object.keys(NOUN.cosmic)); noun = NOUN.cosmic[k]; f = {t:'cosmic', kind:k, c1, c2}; }
+    else { const pk = pick(Object.keys(QP)); noun = pick(NOUN[pk]); const b = QP[pk];
+      f = Object.assign({t:'quad', c1, c2}, b, {pat:pick(['fur','scales','stripes','spots','fur']), bw:b.bw * rr(.85, 1.2), bh:b.bh * rr(.85, 1.2), bl:b.bl * rr(.9, 1.15), snout:(b.snout || .4) * rr(.8, 1.3), tail:Math.max(1, Math.round((b.tail || 5) * rr(.8, 1.2)))});
+      if (chance(.35)) f.horns = 1; if (chance(.25)) f.spikes = 5 + Math.floor(rnd() * 8); if (chance(.2)) f.wings = 1; if (chance(.3)) { f.glow = 1; f.glowChest = 1; } if (chance(.25)) f.plates = 1; if (chance(.2)) f.tusks = 1; if (chance(.2)) f.ruff = 1; if (chance(.15)) f.skirt = 1; if (pk === 'giant' && chance(.5)) { f.trunk = 1; f.bigTusks = 1; f.bigEars = 1; } }
+    const nm = uniq(`${TIERS[tier]} ${colorWord(h)} ${noun}`);
+    const u = (n - 200) / 801, bk = pick(BIASK), bs = BIAS[bk];
+    f.name = nm; f.b = bk;
+    f.desc = pick([`A ${ADJ[Math.floor(rnd() * ADJ.length)].toLowerCase()} ${noun.toLowerCase()} from the ${TIERS[tier].toLowerCase()} age.`, `The ${ADJ[Math.floor(rnd() * ADJ.length)].toLowerCase()} ${noun.toLowerCase()} that others only whisper about.`, `${ADJ[Math.floor(rnd() * ADJ.length)]} and unstoppable, the ${noun.toLowerCase()} claims another sky.`, `Few ${noun.toLowerCase()}s ever reach this form.`]);
+    f.stats = {spd:+((3 + u * 1.8) * bs[0]).toFixed(2), mag:+((4.5 + u * 2.5) * bs[1]).toFixed(2), bite:+((4.3 + u * 2.5) * bs[2]).toFixed(2), dash:+((5.3 + u * 1.5) * bs[3]).toFixed(2), cd:+Math.max(.18, .45 - u * .27).toFixed(2)};
+    f.spd = f.stats.spd; FORMS.push(f);
+  }
+  // the final form
+  const last = FORMS[FORMS.length - 1]; Object.assign(last, {name:'The Absolute', t:'cosmic', kind:'infinity', c1:0xffffff, c2:0xffd24a, desc:'Beyond forms. Beyond numbers. Everything you ever ate, made whole.', b:'tank'}); delete last.variant;
+})();
+
 
 const KINDS = [
- {name:'Algae', col:0x7dff9a, val:1, shape:'orb'},
- {name:'Plankton', col:0x62e6ff, val:2, shape:'octa'},
+ {name:'Algae', col:0x7dff9a, val:1, shape:'orb', float:1},
+ {name:'Plankton', col:0x62e6ff, val:2, shape:'octa', float:1},
  {name:'Krill', col:0xff9d7a, val:3, shape:'critter', w:.6, l:1.2},
  {name:'Shrimp', col:0xff6f91, val:5, shape:'critter', w:.6, l:1.3},
  {name:'Beetle', col:0xb0e05a, val:7, shape:'critter', w:.9, l:.95, legs:1},
@@ -269,16 +552,52 @@ const KINDS = [
  {name:'Deer', col:0xc98c5a, val:28, shape:'critter', w:.7, l:1.2, legs:1, ears:1, antlers:1},
  {name:'Elk', col:0xb48cff, val:40, shape:'critter', w:.8, l:1.25, legs:1, ears:1, antlers:1}
 ];
-const kindR = k => 0.22 * Math.pow(1.16, k * 2.2);
+const KX = [
+ ['Goat',0xd9d0bc,'critter',{w:.7,l:1.1,legs:1,ears:1,antlers:1}],['Sheep',0xf4f0e6,'critter',{w:.9,l:1,legs:1,ears:1}],['Piglet',0xffb0b8,'critter',{w:.9,l:1,legs:1,ears:1}],
+ ['Antelope',0xe0b070,'critter',{w:.6,l:1.3,legs:1,ears:1,antlers:1}],['Zebra',0xf2f2f2,'critter',{w:.7,l:1.3,legs:1,ears:1,neck:.5}],['Moose',0x8a6a4a,'critter',{w:.9,l:1.3,legs:1,ears:1,antlers:1,neck:.4}],
+ ['Calf',0xc89a6a,'critter',{w:.9,l:1.2,legs:1,ears:1}],['Pony',0xb8825a,'critter',{w:.7,l:1.3,legs:1,ears:1,neck:.6}],['Bison',0x5a3a2a,'critter',{w:1,l:1.3,legs:1,ears:1}],
+ ['Camel',0xd8b878,'critter',{w:.8,l:1.3,legs:1,neck:.9}],['Giraffe',0xf0c050,'critter',{w:.7,l:1.2,legs:1,ears:1,neck:1.6}],['Hippo',0x9a8aa8,'critter',{w:1.2,l:1.3,legs:1,ears:1}],
+ ['Walrus',0xa08070,'critter',{w:1.1,l:1.4}],['Whale Calf',0x6a9ad0,'fish',{w:1.1,l:1.6}],['Shark Pup',0x8aa0b4,'fish',{w:.8,l:1.6}],
+ ['Swordfish',0x4a7ac0,'fish',{w:.6,l:1.8}],['Sky Squid',0xff7ac0,'jelly',{w:1}],['Ox',0x7a5a3a,'critter',{w:1.1,l:1.4,legs:1,ears:1,antlers:1}],
+ ['Elephant Calf',0xaaa0a8,'critter',{w:1.2,l:1.4,legs:1,ears:1,neck:.4}],['Griffin Chick',0xe8c878,'bird',{w:1}],['Roc Egg',0xf4ead0,'orb',{float:1}],
+ ['Dragonling',0x58c878,'critter',{w:.8,l:1.4,legs:1,ears:1,wings:1}],['Golem Shard',0x9aa4b0,'crystal',{}],['Ember Wisp',0xff8a3a,'wisp',{float:1}],
+ ['Frost Wisp',0xaee8ff,'wisp',{float:1}],['Storm Wisp',0xffe94a,'wisp',{float:1}],['Shadow Wisp',0x8a5aff,'wisp',{float:1}],
+ ['Light Wisp',0xfff4c0,'wisp',{float:1}],['Moonstone',0xdfe4f4,'gem',{float:1}],['Comet Chip',0x9ae8ff,'star',{float:1}],
+ ['Asteroid',0xa89a8a,'rock',{float:1}],['Moonlet',0xc8ccd8,'orb',{float:1}],['Star Shard',0xffe27a,'star',{float:1}],
+ ['Planetoid',0x6ab0ff,'ring',{float:1}],['Nebula Puff',0xff7ac8,'wisp',{float:1}],['Pulsar Spark',0xbfe8ff,'star',{float:1}],
+ ['Quasar Bit',0xd8a8ff,'gem',{float:1}],['Galaxy Mote',0xffd8a8,'ring',{float:1}],['Time Shard',0xffd06a,'gem',{float:1}],['Void Pearl',0x7a4aff,'wisp',{float:1}]
+];
+const NK = 10 + KX.length;
+const stageOfK = k => k <= 9 ? k * 2.2 : 20 + (k - 9) * 180 / (NK - 10);
+const kcOf = s => s <= 20 ? s / 2.2 : 9 + (s - 20) * (NK - 10) / 180;
+KX.forEach(([name, col, shape, o], j) => { const k = 10 + j; KINDS.push(Object.assign({name, col, shape, val:Math.round(40 * Math.pow(stageOfK(k) / 20, 1.35))}, o)); });
+const kindR = k => 0.37 * prOf(stageOfK(k));
 
 const ERAS = [
  {to:8,  sky:0x0a2a45, gnd:0x1d6a8a, rock:0x2f8aa8},
  {to:12, sky:0x15321f, gnd:0x3b7a3f, rock:0x6b8f55},
  {to:17, sky:0x4a2a38, gnd:0x6d7d3c, rock:0xb0764d},
  {to:19, sky:0x2a0e0a, gnd:0x6a2a1a, rock:0xc4502a},
- {to:20, sky:0x0c0724, gnd:0x35207a, rock:0x8a6cff}
+ {to:20, sky:0x0c0724, gnd:0x35207a, rock:0x8a6cff},
+ {to:28, sky:0x2a1c0e, gnd:0x5a4a22, rock:0x9a7a3a},
+ {to:35, sky:0x031a36, gnd:0x0e4a7a, rock:0x3a8ab8},
+ {to:43, sky:0x2a5a8a, gnd:0x6a9a52, rock:0xc8d8e8},
+ {to:56, sky:0x4a2a12, gnd:0x9a7a3a, rock:0xc9955a},
+ {to:68, sky:0x14182a, gnd:0x3a4a3e, rock:0x6a7a8a},
+ {to:76, sky:0x1c2028, gnd:0x4a4f58, rock:0x8a929c},
+ {to:84, sky:0x240a2a, gnd:0x5a2a6a, rock:0xe06aff},
+ {to:100, sky:0x04020c, gnd:0x1a1048, rock:0xb09aff},
+ {to:120, sky:0x3a2a14, gnd:0x7a6a3a, rock:0xb09a6a},
+ {to:135, sky:0x1a0a2a, gnd:0x4a2a5a, rock:0xa06aff},
+ {to:150, sky:0x6a9ad0, gnd:0x8ab868, rock:0xf0f4f8},
+ {to:165, sky:0x0a2a1a, gnd:0x2a6a3a, rock:0x6ac88a},
+ {to:175, sky:0x2a2020, gnd:0x6a5a4a, rock:0xc8a878},
+ {to:185, sky:0x2a0a0a, gnd:0x6a2a1a, rock:0xff8a3a},
+ {to:200, sky:0x02010a, gnd:0x2a1060, rock:0xffd6ff}
 ];
-const eraOf = s => ERAS.find(e => s <= e.to) || ERAS[ERAS.length - 1];
+const GERA = {};
+const eraOf = s => { if (s <= 200) return ERAS.find(e => s <= e.to) || ERAS[ERAS.length - 1]; const i = Math.floor((s - 201) / 40); if (GERA[i]) return GERA[i];
+  const h = ((i * 53 + 210) % 360) / 360, c = (hh, ss, ll) => new THREE.Color().setHSL(hh % 1, ss, ll).getHex(); return GERA[i] = {sky:c(h, .55, .06), gnd:c(h + .03, .4, .2 + (i % 3) * .03), rock:c(h + .08, .55, .62)}; };
 
 /* ---------------- Three setup ---------------- */
 const app = $('app');
@@ -309,7 +628,7 @@ const gtex = (() => {
   x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3; x.strokeRect(0, 0, 256, 256);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.encoding = THREE.sRGBEncoding; return t;
 })();
-const GSIZE = 6000;
+const GSIZE = 80000;
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(GSIZE, GSIZE), new THREE.MeshStandardMaterial({map:gtex, color:ERAS[0].gnd, roughness:1}));
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
@@ -674,7 +993,307 @@ function bCelestial(f) {
   });
   return lit(finish(g, an), 0xffe0a0, 7, y, .35);
 }
-const BUILD = {spore:bSpore, microbe:bMicrobe, amoeba:bAmoeba, trilobite:bTrilobite, jelly:bJelly, tadpole:bTadpole, fish:bFish, quad:bQuad, celestial:bCelestial};
+/* ---------------- Late-game archetypes (evolutions 21 to 100) ---------------- */
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+const box = (m, x, y, z) => { const s = new THREE.Mesh(BOX, m); s.scale.set(x, y, z); return s; };
+const zig = (n, a) => Array.from({length:n}, (_, i) => Math.sin(i * 12.9898 + a) * 43758.5453 % 1);
+
+function arthLeg(g, an, x, y, z, side, len, th, m, ph, yaw) {
+  const hip = grp(); hip.position.set(x, y, z);
+  const up = grp(); up.rotation.z = side * .6; hip.add(up);
+  const u = cyl(m, th, len); u.rotation.z = Math.PI / 2; u.position.set(side * len / 2, 0, 0); up.add(u);
+  const knee = grp(); knee.position.set(side * len, 0, 0); knee.rotation.z = -side * 1.5; up.add(knee);
+  const l = cyl(m, th * .8, len * 1.3); l.position.set(side * len * .65, 0, 0); l.rotation.z = Math.PI / 2; knee.add(l);
+  hip.rotation.y = yaw || 0; g.add(hip);
+  an.push((t, sp) => { hip.rotation.y = (yaw || 0) + Math.sin(t * 10 + ph) * .3 * (.12 + sp * .88); });
+}
+function bBug(f) {
+  const g = grp(), an = [], k = f.kind, m = smat(f.c1, f.pat, f.c2), m2 = mat(f.c2), dk = mat(0x18141a, {roughness:.5, metalness:.2});
+  let by = 1.0;
+  const legs = (n, z0, dz, len, th, x0, mm) => { for (let i = 0; i < n; i++) for (const s of [-1, 1]) arthLeg(g, an, s * x0, by, z0 - i * dz, s, len, th, mm || dk, i * 1.3 + (s > 0 ? 1.6 : 0), (i - (n - 1) / 2) * -.22 * s); };
+  const eyeP = (x, y, z, s, col) => { for (const sx of [-1, 1]) g.add(at(ell(glowM(col || 0x222222, .5), s, s, s), sx * x, y, z)); };
+  const antenna = (x, y, z, len) => { for (const sx of [-1, 1]) { const c = chain(g, 5, len / 5, .035, .015, dk, [sx * .3, .5, .8], 1, true); c[0].position.set(sx * x, y, z); an.push(wig(c, 'x', .3, 3, .5, .6)); } };
+  const mand = (y, z, s) => { for (const sx of [-1, 1]) g.add(aim(at(cone(dk, s * .12, s * .9), sx * s * .4, y, z), -sx * .5, -.3, 1)); };
+  const wingPair = (x, y, z, len, wid, col, op) => { for (const sx of [-1, 1]) { const pv = grp(); at(pv, sx * x, y, z); const w = ell(glass(col, op || .45), len, .012, wid); w.position.set(sx * len, 0, -wid * .5); w.material.side = THREE.DoubleSide; pv.add(w); g.add(pv); an.push((t, sp) => { pv.rotation.z = sx * (.15 + Math.sin(t * (14 + sp * 8)) * .5); }); } };
+  if (k === 'beetle') {
+    by = .95; g.add(at(ell(m, .8, .55, 1.0), 0, by, -.35));
+    for (const sx of [-1, 1]) g.add(at(ell(m, .45, .55, 1.0), sx * .4, by + .12, -.35));
+    g.add(at(ell(dk, .015, .5, 1), 0, by + .6, -.35)); g.add(at(ell(m2, .55, .4, .45), 0, by - .05, .7)); g.add(at(ell(m, .42, .36, .42), 0, by, 1.2));
+    g.add(aim(at(cone(dk, .13, 1.1), 0, by + .45, 1.6), 0, .75, 1)); g.add(aim(at(cone(dk, .08, .5), 0, by + .2, 1.75), 0, .3, 1));
+    mand(by - .12, 1.55, .6); eyeP(.3, by + .15, 1.4, .1, 0xffe08a); antenna(.2, by + .25, 1.45, .6); legs(3, .9, .55, .75, .07, .45);
+  } else if (k === 'mantis') {
+    by = 1.4; g.add(at(ell(m, .38, .35, 1.4), 0, by, -.7)); g.add(at(ell(m, .3, .28, 1.0), 0, by + .1, .45));
+    g.add(at(ell(m2, .42, .3, .5), 0, by + .2, 1.0)); g.add(at(ell(m, .45, .38, .3), 0, by + .45, 1.25));
+    for (const sx of [-1, 1]) { g.add(at(ell(glowM(0x9fff6a, .6), .17, .17, .17), sx * .38, by + .55, 1.33)); g.add(aim(at(cone(dk, .02, .5), sx * .18, by + .8, 1.3), sx * .3, 1, .5)); }
+    const arms = [];
+    for (const sx of [-1, 1]) { const pv = grp(); at(pv, sx * .3, by + .15, .9); const a = cyl(m, .07, .9); a.rotation.x = Math.PI / 2; a.position.set(0, 0, .4); pv.add(a); const b = grp(); b.position.z = .9; const fa = cyl(m, .06, .7); fa.rotation.x = Math.PI / 2; fa.rotation.z = 0; fa.position.set(0, -.25, .1); b.rotation.x = 2.2; b.add(fa); for (let i = 0; i < 5; i++) b.add(aim(at(cone(dk, .03, .14), 0, -.35 - .02 * i, .12 + i * .1), 0, -1, .2)); pv.add(b); g.add(pv); arms.push([pv, sx]); }
+    wingPair(.28, by + .35, .1, 1.0, .9, 0x9fff9a, .35);
+    an.push((t) => arms.forEach(([p, sx]) => { p.rotation.x = Math.sin(t * 2 + sx) * .1; }));
+    legs(2, -.2, .9, .7, .06, .3);
+  } else if (k === 'scorpion') {
+    by = .75; g.add(at(ell(m, .8, .4, 1.1), 0, by, 0)); g.add(at(ell(m2, .6, .33, .5), 0, by + .1, .9));
+    for (let i = 0; i < 4; i++) g.add(at(ell(m2, .66 - i * .06, .09, .33), 0, by + .38 - i * .01, .5 - i * .38));
+    eyeP(.2, by + .38, 1.0, .09, 0xff4a4a);
+    for (const sx of [-1, 1]) { const arm = chain(g, 3, .45, .12, .09, m, [sx * .4, 0, 1], 1, true); arm[0].position.set(sx * .45, by, 1.0); const claw = grp(); claw.position.set(0, 0, .4); arm[2].add(claw); const c1 = cone(m2, .22, .8); c1.rotation.x = Math.PI / 2; c1.scale.y *= .3; c1.position.set(sx * -.1, 0, .4); claw.add(c1); const c2 = cone(m2, .16, .6); c2.rotation.x = Math.PI / 2; c2.position.set(sx * .2, 0, .35); claw.add(c2); an.push(wig(arm, 'y', .2, 2, .6, .7)); }
+    const tl = chain(g, 8, .4, .22, .09, m, [0, .55, -.6], 1, true); tl[0].position.set(0, by + .1, -.9); tl.forEach((q, i) => { if (i) q.rotation.x = -.38; });
+    const st = cone(dk, .1, .5); st.rotation.x = Math.PI / 2 + .2; st.position.set(0, -.1, .25); tl[7].add(st); an.push(wig(tl, 'z', .08, 3, .3, .8));
+    legs(4, .5, .4, .6, .06, .5);
+  } else if (k === 'tarantula') {
+    by = 1.0; g.add(at(ell(m, .85, .7, .95), 0, by + .05, -.8)); g.add(at(ell(m2, .6, .5, .6), 0, by, .3));
+    for (let i = 0; i < 8; i++) { const a = rand(0, TAU); g.add(at(ell(mat(0xd9a05a), .08, .04, .08), Math.sin(a) * .5, by + .62, -.8 + Math.cos(a) * .5)); }
+    for (let i = 0; i < 6; i++) g.add(at(ell(glowM(0xff3a3a, .6), .06, .06, .06), (i % 3 - 1) * .14, by + .3 + (i > 2 ? .1 : 0), .8));
+    for (const sx of [-1, 1]) g.add(aim(at(cone(dk, .08, .45), sx * .18, by - .1, .85), sx * .1, -1, .4));
+    legs(4, .55, .38, 1.1, .08, .45, mat(0x3a2418));
+    for (const sx of [-1, 1]) { const p = cyl(dk, .06, .5); p.rotation.x = Math.PI / 2; at(p, sx * .3, by - .05, 1.0); g.add(p); }
+  } else if (k === 'dragonfly') {
+    by = 1.8; g.add(at(ell(m, .17, .17, 1.9), 0, by, -1.0)); for (let i = 0; i < 7; i++) g.add(at(ell(i % 2 ? m2 : dk, .2, .2, .12), 0, by, -.3 - i * .32));
+    g.add(at(ell(m, .3, .3, .5), 0, by + .08, .55)); g.add(at(ell(m2, .35, .3, .3), 0, by, 1.0));
+    for (const sx of [-1, 1]) g.add(at(ell(glowM(f.c2, .5), .26, .3, .26), sx * .26, by + .08, 1.12)); eyeP(.0, by, 1.3, .0);
+    wingPair(.2, by + .2, .45, 1.9, .55, f.c2, .4); wingPair(.2, by + .2, .0, 1.8, .5, f.c2, .4);
+    legs(3, .4, .22, .35, .025, .15);
+  } else if (k === 'centipede') {
+    by = .55; const segs = 13, pv = [];
+    let p = g; for (let i = 0; i < segs; i++) { const pvt = grp(); if (i) pvt.position.z = -.62; else pvt.position.set(0, by, 2.0); p.add(pvt); const r = .5 - Math.abs(i - 3) * .02; pvt.add(ell(i % 2 ? m : m2, r, r * .75, .38)); for (const sx of [-1, 1]) { const l = cyl(dk, .035, .8); l.rotation.z = sx * 1.1; l.position.set(sx * r, -.18, 0); pvt.add(l); } pv.push(pvt); p = pvt; }
+    const hd = grp(); hd.position.set(0, by, 2.55); g.add(hd); hd.add(ell(m2, .5, .4, .5)); for (const sx of [-1, 1]) { hd.add(aim(at(cone(dk, .1, .8), sx * .25, -.2, .5), -sx * .6, -.4, 1)); hd.add(at(ell(glowM(0xff4a4a, .5), .09, .09, .09), sx * .24, .15, .42)); const an2 = chain(hd, 6, .22, .035, .015, dk, [sx * .3, .3, 1], 1, true); an2[0].position.set(sx * .2, .25, .4); an.push(wig(an2, 'x', .3, 3, .5, .6)); }
+    an.push(wig(pv, 'y', .35, 6, .8, .35)); g.position.z = -.6;
+  } else if (k === 'crab') {
+    by = .75; g.add(at(ell(m, 1.2, .45, .9), 0, by, 0)); g.add(at(ell(m2, 1.0, .3, .7), 0, by - .15, 0));
+    for (let i = 0; i < 6; i++) g.add(at(ell(m2, .08, .08, .08), (i - 2.5) * .3, by + .38, .2 + (i % 2) * .15));
+    for (const sx of [-1, 1]) { const st = cyl(m2, .04, .35); at(st, sx * .4, by + .45, .7); g.add(st); g.add(at(ell(EYEW, .12, .12, .12), sx * .4, by + .65, .72)); g.add(at(ell(EYEP, .06, .06, .06), sx * .4, by + .65, .82));
+      const arm = chain(g, 3, .5, .15, .12, m, [sx * .6, 0, 1], 1, true); arm[0].position.set(sx * .85, by, .5); const cl = grp(); cl.position.set(0, 0, .55); arm[2].add(cl); const c1 = ell(m, .38, .16, .55); c1.position.set(0, .12, .2); cl.add(c1); const c2 = ell(m, .3, .12, .5); c2.position.set(sx * -.05, -.1, .15); cl.add(c2); an.push(wig(arm, 'y', .2, 2.5, .6, .6)); }
+    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) arthLeg(g, an, s * 1.0, by - .1, .3 - i * .3, s, .5, .05, m, i * 1.4 + (s > 0 ? 1.4 : 0), 0);
+  } else { // hornet
+    by = 1.5; for (let i = 0; i < 6; i++) g.add(at(ell(i % 2 ? dk : mat(0xffc82a), .5 - i * .03, .45 - i * .03, .3), 0, by - i * .06, -.4 - i * .42)); g.add(aim(at(cone(dk, .08, .55), 0, by - .35, -3.0), 0, -.2, -1));
+    g.add(at(ell(m, .5, .45, .55), 0, by + .05, .35)); g.add(at(ell(mat(0xffc82a), .42, .4, .4), 0, by + .05, .95));
+    for (const sx of [-1, 1]) { g.add(at(ell(glowM(0x222222, .4), .2, .24, .2), sx * .27, by + .12, 1.0)); g.add(aim(at(cone(dk, .06, .4), sx * .12, by - .15, 1.2), sx * .2, -.5, 1)); }
+    antenna(.12, by + .3, 1.1, .6); wingPair(.25, by + .35, .3, 1.5, .6, 0xdfe9ff, .4); legs(3, .5, .3, .5, .04, .22);
+  }
+  an.push(t => { g.position.y = Math.sin(t * 3) * .03; });
+  return lit(finish(g, an), f.glow || f.c1, 4, 1, .12);
+}
+
+function bOcto(f) {
+  const g = grp(), an = [], v = f.variant, mm = smat(f.c1, 'cells', f.c2, {roughness:.45}), m2 = mat(f.c2), k = v === 'kraken';
+  const y = 1.6, tents = [];
+  const addT = (n, rad, dirOut, len, r0, step, spike) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + .2, pv = chain(g, len, step, r0, .03, mm, [Math.sin(a) * dirOut, -.35, Math.cos(a) * dirOut + .1], 1, true); pv[0].position.set(Math.sin(a) * rad, y - .6, Math.cos(a) * rad);
+    if (spike) { const c = cone(mat(0xe8f4ff), .07, .3); at(c, 0, 0, .1); pv[len - 1].add(c); } for (let j = 1; j < len - 1; j += 2) pv[j].add(at(ell(m2, .06, .06, .06), 0, .1, 0)); tents.push([pv, i]); } };
+  if (v === 'squid') {
+    g.add(at(ell(mm, .5, .5, 1.5), 0, y, -.55)); for (const sx of [-1, 1]) { const fin = ell(mm, .75, .06, .5); fin.position.set(sx * .55, y, -1.5); fin.rotation.y = sx * .5; g.add(fin); }
+    g.add(at(ell(mm, .42, .4, .45), 0, y - .05, .85)); eyes(g, .5, y + .02, .9, .17); addT(8, .3, .3, 6, .1, .32); for (let i = 0; i < 2; i++) { const pv = chain(g, 8, .4, .08, .05, mm, [(i - .5) * .25, -.15, 1], 1, true); pv[0].position.set((i - .5) * .3, y - .15, 1.1); tents.push([pv, i + 8]); g.add(at(ell(m2, .14, .08, .28), 0, 0, 0)); pv[7].add(at(ell(m2, .14, .09, .26), 0, 0, .1)); }
+  } else if (v === 'nautilus') {
+    for (let i = 0; i < 9; i++) { const a = i * .55, r = .35 + i * .09; const sp = at(ell(smat(f.c2, 'stripes', f.c1, {roughness:.35}), r, r, r * .95), 0, y + .2 + Math.sin(a) * (1.0 - i * .07), -.5 - Math.cos(a) * (1.0 - i * .07) - .2); g.add(sp); }
+    g.add(at(ell(mm, .6, .5, .6), 0, y - .1, .55)); g.add(at(ell(m2, .5, .22, .3), 0, y + .25, .85)); eyes(g, .42, y, .75, .13); addT(16, .3, .25, 5, .07, .26);
+  } else {
+    const R = k ? 1.15 : .95; g.add(at(ell(mm, R, R * 1.05, R * 1.1), 0, y + .1, -.1));
+    g.add(at(ell(mm, R * .72, R * .62, R * .6), 0, y - .35, R * .75)); eyes(g, R * .62, y + .0, R * .7, k ? .28 : .22, k ? glowM(0x8fe9ff, .9) : null);
+    for (const sx of [-1, 1]) g.add(at(ell(mm, .24, .08, .24), sx * R * .66, y + .26, R * .62));
+    if (k) { for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, c = cone(mat(0xdfe8ff), .08, .45 + (i % 2) * .25); aim(c, Math.sin(a) * .6, 1, Math.cos(a) * .6 - .2); at(c, Math.sin(a) * .7, y + 1.0, Math.cos(a) * .6 - .15); g.add(c); } for (let i = 0; i < 12; i++) { const a = rand(0, TAU), e = rand(.2, 1.2); g.add(at(ell(mat(0x9aa8c0), .09, .07, .09), Math.sin(a) * Math.cos(e) * R, y + .1 + Math.sin(e) * R, -.1 + Math.cos(a) * Math.cos(e) * R)); } }
+    addT(8, R * .55, k ? .6 : .45, k ? 11 : 9, k ? .3 : .24, k ? .44 : .36, k);
+  }
+  an.push((t, sp) => { g.position.y = Math.sin(t * 2) * .12; tents.forEach(([pv, i]) => pv.forEach((q, j) => { q.rotation.x = Math.sin(t * 2.2 - j * .55 + i) * .22; q.rotation.z = Math.cos(t * 1.8 - j * .5 + i * 1.7) * .22; })); });
+  return lit(finish(g, an), k ? 0x8fe9ff : f.c1, 5, 1.5, .14);
+}
+
+function bWhale(f) {
+  const g = grp(), an = [], v = f.variant, m1 = smat(f.c1, v === 'narwhal' ? 'spots' : null, f.c2), m2 = mat(f.c2), y = 1.3;
+  g.add(at(ell(m1, 1.0, 1.0, 2.3), 0, y, 0)); g.add(at(ell(m2, .92, .6, 2.15), 0, y - .35, .05)); g.add(at(ell(m1, .85, .8, .9), 0, y + .02, 1.9));
+  g.add(at(ell(DARK, .7, .03, .9), 0, y - .35, 2.35));
+  if (v === 'whale') for (let i = 0; i < 9; i++) g.add(at(ell(mat(0x7fa2c0), .88 - i * .01, .015, .1), 0, y - .52, 1.8 - i * .3));
+  if (v === 'orca') { for (const sx of [-1, 1]) g.add(at(ell(m2, .1, .13, .42), sx * .85, y + .35, 1.6)); g.add(at(ell(m2, .75, .1, .5), 0, y + .9, -.2)); }
+  for (const sx of [-1, 1]) g.add(at(ell(EYEW, .09, .09, .09), sx * .78, y + .1, 1.85)), g.add(at(ell(EYEP, .05, .05, .05), sx * .84, y + .1, 1.87));
+  if (v === 'narwhal') { const t = cone(BONE, .09, 2.8); t.rotation.x = Math.PI / 2; t.position.set(0, y + .05, 3.8); g.add(t); for (let i = 0; i < 12; i++) g.add(at(ell(mat(0xcfc4a4), .105, .105, .03), 0, y + .05, 2.6 + i * .2)); }
+  const dh = v === 'orca' ? 1.3 : v === 'whale' ? .35 : .5; const dor = cone(m1, .26, dh); aim(dor, 0, 1, -.4); dor.scale.x *= .5; at(dor, 0, y + 1.0 + dh * .25, -.4); g.add(dor);
+  const fl = [];
+  for (const sx of [-1, 1]) { const pv = grp(); at(pv, sx * .85, y - .45, 1.0); const fn = ell(m1, 1.0, .06, .42); fn.position.x = sx * .85; fn.rotation.y = -sx * .35; pv.add(fn); g.add(pv); fl.push([pv, sx]); }
+  const tl = chain(g, 5, .6, .75, .22, m1, [0, 0, -1], .9, true); tl[0].position.set(0, y, -1.9);
+  const fk = grp(); at(fk, 0, 0, -.35); tl[4].add(fk); for (const sx of [-1, 1]) { const fw = ell(m1, .85, .05, .4); fw.position.set(sx * .8, 0, 0); fw.rotation.y = -sx * .5; fk.add(fw); }
+  if (v === 'whale') { for (let i = 0; i < 5; i++) g.add(at(ell(mat(0xe8f6ff, {transparent:true, opacity:.5}), .06, .3 + i * .1, .06), 0, y + 1.3 + i * .15, 1.2)); }
+  an.push(wig(tl, 'x', .22, 3, .55, .3)); an.push((t) => { g.position.y = Math.sin(t * 1.5) * .1; fl.forEach(([p, sx]) => { p.rotation.z = sx * (.2 + Math.sin(t * 2) * .12); }); });
+  return finish(g, an);
+}
+
+function bBird(f) {
+  const g = grp(), an = [], k = f.kind, E = f.glow ? .85 : 0, m = mat(f.c1, {roughness:.55, metalness:k === 'raven' ? .35 : .05, emissive:E ? f.c1 : 0x000000, emissiveIntensity:E * .6}), m2 = mat(f.c2, {roughness:.55, emissive:E ? f.c2 : 0x000000, emissiveIntensity:E * .7}), ac = mat(f.beakC || 0xf0b020);
+  const big = f.span || 1, y = 1.7, lion = k === 'griffin';
+  g.add(at(ell(m, lion ? .6 : .55, lion ? .55 : .62, lion ? 1.35 : .9), 0, y, lion ? -.2 : 0)); g.add(at(ell(m2, .5, .45, lion ? 1.1 : .75), 0, y - .22, .05));
+  const nk = f.neck || .25; const head = grp(); at(head, 0, y + .45 + nk * .5, .75 + nk * .3); g.add(head);
+  if (nk > .3) g.add(aim(at(cyl(m, .2, nk + .5), 0, y + .6, .62), 0, 1, .4));
+  const hm = (k === 'eagle' || k === 'griffin') ? m2 : m;
+  head.add(ell(hm, .38, .36, .4));
+  const bk = f.beak || [.12, .5, 0]; const b = cone(ac, bk[0], bk[1]); b.rotation.x = Math.PI / 2; b.position.set(0, -.05, .4 + bk[1] / 2); head.add(b); if (bk[2]) { const h2 = cone(ac, bk[0] * .8, bk[1] * .4); h2.rotation.x = Math.PI / 2 + .9; h2.position.set(0, -.18, .4 + bk[1] * .9); head.add(h2); }
+  if (f.disc) for (const sx of [-1, 1]) { const d = ell(m2, .2, .22, .06); d.position.set(sx * .17, .02, .33); head.add(d); }
+  const eyeCol = f.eyeC ? glowM(f.eyeC, .8) : EYEW, es = f.disc ? .15 : .09;
+  eyes(head, f.disc ? .17 : .27, .08, f.disc ? .36 : .28, es, eyeCol);
+  if (f.tufts) for (const sx of [-1, 1]) g.add(aim(at(cone(m, .06, .4), sx * .2, y + .95 + nk * .5, .7), sx * .3, 1, 0));
+  if (f.crest) for (let i = 0; i < f.crest; i++) { const st = grp(); st.position.set((i - (f.crest - 1) / 2) * .06, .3, .0); head.add(st); const c = cyl(dk2(), .012, .5); c.position.y = .25; st.add(c); st.add(at(ell(glowM(0x2ad0b0, .8), .07, .07, .07), 0, .5, 0)); st.rotation.set(-.4, 0, (i - (f.crest - 1) / 2) * .3); }
+  if (f.mane) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, c = cone(m2, .09, .5); aim(c, Math.sin(a), Math.cos(a) * .5, -.7); at(c, Math.sin(a) * .35, Math.cos(a) * .3, -.25); head.add(c); }
+  const legs = [];
+  for (const sx of [-1, 1]) {
+    const pv = grp(); at(pv, sx * .3, y - .45, lion ? -.9 : -.05); const L = lion ? .95 : .7; pv.add(at(cyl(lion ? m : ac, .09, L), 0, -L / 2, 0)); for (let j = -1; j <= 1; j++) { const c = cone(BONE, .035, .22); aim(c, j * .25, -.3, 1); at(c, j * .08, -L, .18); pv.add(c); } g.add(pv); legs.push([pv, sx]);
+    if (lion) { const pf = grp(); at(pf, sx * .3, y - .45, .45); pf.add(at(cyl(ac, .09, .8), 0, -.4, 0)); for (let j = -1; j <= 1; j++) { const c = cone(BONE, .04, .28); aim(c, j * .25, -.3, 1); at(c, j * .08, -.8, .2); pf.add(c); } g.add(pf); }
+  }
+  const nT = f.fan || 7, tail = grp(); at(tail, 0, y + .05, lion ? -1.5 : -.75); g.add(tail);
+  for (let i = 0; i < nT; i++) { const a = (i - (nT - 1) / 2) / Math.max(1, nT - 1); const L = f.tailL || 1.1; const c = cone(i % 2 ? m : m2, f.peacock ? .05 : .13, L); aim(c, a * (f.peacock ? 3.2 : 1.1), (f.peacock ? .5 + (1 - Math.abs(a) * 1.3) * .6 : -.1), -1); at(c, 0, 0, 0); c.position.copy(new THREE.Vector3(a * (f.peacock ? 3.2 : 1.1), f.peacock ? .5 : -.1, -1).normalize().multiplyScalar(L * .5)); tail.add(c);
+    if (f.peacock) { const e = at(ell(glowM(i % 3 ? 0x2a6af0 : 0x2ae0a0, .8), .12, .14, .05), 0, 0, 0); e.position.copy(new THREE.Vector3(a * 3.2, .5 + (1 - Math.abs(a) * 1.3) * .6, -1).normalize().multiplyScalar(L)); e.lookAt(e.position.clone().multiplyScalar(2)); tail.add(e); } }
+  if (lion) { const tc = chain(g, 5, .25, .09, .05, m, [0, 0, -1], 1, true); tc[0].position.set(0, y + .1, -1.9); tc[4].add(at(ell(m2, .12, .14, .2), 0, 0, -.15)); an.push(wig(tc, 'y', .4, 3, .5, .7)); }
+  const wings = [];
+  for (const sx of [-1, 1]) {
+    const pv = grp(); at(pv, sx * .5, y + .1, .1); const rows = f.rows || 3;
+    for (let r = 0; r < rows; r++) for (let i = 0; i < 8; i++) { const L = (1.0 + i * .12 - r * .1) * big, c = cone(r === 0 ? m2 : m, .1 + r * .02, L); c.scale.z *= .4; aim(c, sx * 1, 0, -.35 - i * .08 - r * .15); const dir = new THREE.Vector3(sx * 1, 0, -.35 - i * .08 - r * .15).normalize(); c.position.copy(dir.multiplyScalar(L * .5)).add(new THREE.Vector3(sx * i * .08 * big, -r * .04, -i * .04 - r * .06)); pv.add(c); }
+    const cov = ell(m, .85 * big, .06, .45); cov.position.set(sx * .85 * big, 0, -.05); pv.add(cov);
+    if (f.bolts) for (let i = 0; i < 4; i++) { const bz = grp(); bz.position.set(sx * (.6 + i * .5) * big, .05, -.3 - i * .05); for (let j = 0; j < 3; j++) { const sg = box(glowM(0xbff4ff, 1), .05, .05, .3); sg.position.set(0, 0, -.15 - j * .25); sg.rotation.y = (j % 2 ? .6 : -.6); bz.add(sg); } pv.add(bz); }
+    g.add(pv); wings.push([pv, sx]);
+  }
+  an.push((t, sp) => { const fl = f.folded ? .12 : .5 + sp * .3; wings.forEach(([p, sx]) => { p.rotation.z = sx * (f.folded ? -.2 : .2) * -1 + Math.sin(t * (f.folded ? 2 : 5 + sp * 3)) * fl * sx * -1; }); g.position.y = Math.sin(t * 2) * .12 + (f.hover ? .5 : 0); tail.rotation.x = Math.sin(t * 2.3) * .1; });
+  return lit(finish(g, an), f.glow ? f.c2 : f.c1, f.glow ? 6 : 3, y, f.glow ? .35 : 0);
+}
+const dk2 = () => mat(0x241a14);
+
+function bWyrm(f) {
+  const g = grp(), an = [], n = f.n || 16, R = f.R || .5, m = smat(f.c1, f.pat || 'scales', f.c2), m2 = mat(f.c2), y = f.y || .9;
+  const head = grp(); at(head, 0, y + .2, 1.2); g.add(head);
+  head.add(ell(m, R * .9, R * .75, R * 1.1)); head.add(at(ell(m, R * .6, R * .35, R * .8), 0, -R * .2, R * .95)); head.add(at(ell(m2, R * .5, R * .12, R * .8), 0, -R * .5, R * .9));
+  for (const sx of [-1, 1]) { head.add(at(ell(f.glow ? EYEG : EYEW, .11, .11, .11), sx * R * .65, R * .25, R * .55)); head.add(at(ell(EYEP, .05, .05, .05), sx * R * .65, R * .25, R * .55 + .09)); for (let i = 0; i < 2; i++) { const c = cone(TOOTH, .04, .28); c.rotation.x = Math.PI; at(c, sx * R * .3, -R * .35, R * (1.2 + i * .35)); head.add(c); } }
+  if (f.horns) for (const sx of [-1, 1]) { const c = cone(BONE, .08, R * 1.5); aim(c, sx * .3, .5, -1); at(c, sx * R * .4, R * .6, -R * .1); head.add(c); }
+  if (f.crest) for (let i = 0; i < 7; i++) { const c = cone(m2, .06, R * (.9 - i * .06)); aim(c, 0, 1, -.5 - i * .15); at(c, 0, R * .65, R * .5 - i * R * .25); head.add(c); }
+  const tg = ell(mat(0xe83a5a), .04, .02, .3); tg.position.set(0, -R * .35, R * 1.9); head.add(tg);
+  const pv = []; let p = g;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), r = R * Math.pow(Math.sin(Math.PI * (.18 + .82 * (1 - t) * 1.0)), .6) * (1 - t * .8) + .06, piv = grp();
+    if (i === 0) piv.position.set(0, y, 1.0); else piv.position.z = -R * .85;
+    if (f.curl) piv.rotation.y = f.curl; p.add(piv); piv.add(ell(m, r, r, R * .62)); piv.add(at(ell(m2, r * .8, r * .55, R * .6), 0, -r * .35, 0));
+    if (f.dorsal && i < n - 2) { const c = cone(f.dcol ? mat(f.dcol) : m2, r * .22, r * (f.dorsal)); c.scale.z *= .35; at(c, 0, r * .95, 0); aim(c, 0, 1, -.3); piv.add(c); }
+    if (f.finS && i % 2 === 1 && i < n - 3) for (const sx of [-1, 1]) { const fn = ell(mat(f.c2, {transparent:true, opacity:.7}), r * 1.4, .03, R * .5); fn.position.set(sx * r * 1.2, -r * .3, 0); fn.rotation.z = sx * .3; piv.add(fn); }
+    if (f.feather) for (const sx of [-1, 1]) for (let j = 0; j < 2; j++) { const c = cone(i % 2 ? m2 : mat(0x2ad0a0), r * .12, r * 1.6); aim(c, sx * 1, .4 - j * .5, -.5); at(c, sx * r * .8, r * .3 - j * r * .5, 0); piv.add(c); }
+    pv.push(piv); p = piv;
+  }
+  if (f.hood) { for (const sx of [-1, 1]) { const h = ell(m2, R * 1.1, R * 1.3, .1); h.position.set(sx * R * .35, R * .3, -R * .3); h.rotation.y = sx * .5; head.add(h); } }
+  if (f.wings) for (const sx of [-1, 1]) { const w = grp(); at(w, sx * R * .7, y + R * .5, .4); const mem = ell(mat(f.wc || f.c2, {side:THREE.DoubleSide, roughness:.7}), 1.9, .03, 1.1); mem.position.set(sx * 1.4, 0, -.3); w.add(mem); const bn = cyl(m, .05, 2.4); bn.rotation.z = Math.PI / 2; bn.position.set(sx * 1.2, 0, .15); w.add(bn); g.add(w); an.push((t) => { w.rotation.z = sx * (.2 + Math.sin(t * 3) * .5); }); }
+  if (f.legs) for (const idx of f.legs) { const pq = pv[idx]; for (const sx of [-1, 1]) { const l = cyl(m, .1, .9); l.position.set(sx * R * .8, -.45, 0); pq.add(l); const ft = ell(m2, .15, .07, .28); ft.position.set(sx * R * .8, -.9, .1); pq.add(ft); } }
+  const sw = [head, ...pv];
+  an.push((t, sp) => { pv.forEach((q, i) => { q.rotation.y = (f.curl || 0) + Math.sin(t * 3 - i * .55) * .3 * (.5 + sp * .5); }); head.rotation.y = Math.sin(t * 3 + .5) * .15; g.position.y = Math.sin(t * 1.5) * .08 + (f.float || 0); });
+  return lit(finish(g, an), f.glow ? 0xffb050 : f.c2, 4.5, y, f.glow ? .22 : .1);
+}
+
+function bGolem(f) {
+  const g = grp(), an = [], v = f.variant, ice = v === 'ice', mt = v === 'iron' || v === 'clock' || v === 'mech';
+  const m = ice ? glass(f.c1, .78) : mat(f.c1, {roughness:mt ? .35 : .95, metalness:mt ? .75 : .02, flatShading:!mt}), m2 = mat(f.c2, {roughness:.5, metalness:mt ? .6 : 0, flatShading:!mt}), gl = glowM(f.glowC || 0xffb030, 1);
+  const lg = [], ar = [];
+  if (v === 'mech') {
+    const by = 2.2; g.add(at(box(m, 1.6, .7, 2.2), 0, by, 0)); g.add(at(box(m2, 1.2, .4, 1.4), 0, by + .5, -.2)); const dome = at(new THREE.Mesh(new THREE.SphereGeometry(.6, 18, 10, 0, TAU, 0, Math.PI / 2), glass(0x8fe9ff, .6)), 0, by + .7, .6); g.add(dome); g.add(at(ell(gl, .22, .22, .22), 0, by + .85, .6));
+    for (const sx of [-1, 1]) { const c = cyl(mat(0x2a2f3a, {metalness:.8, roughness:.3}), .16, 2.0); c.rotation.x = Math.PI / 2; at(c, sx * .95, by + .2, 1.3); g.add(c); g.add(at(ell(gl, .12, .12, .12), sx * .95, by + .2, 2.35)); g.add(at(box(m2, .35, .4, .6), sx * .95, by + .2, .5)); }
+    for (let i = 0; i < 2; i++) for (const s of [-1, 1]) arthLeg(g, an, s * .8, by - .2, .7 - i * 1.4, s, 1.1, .16, m2, i * 1.6 + (s > 0 ? 1.6 : 0), 0);
+    g.add(aim(at(cone(m2, .06, 1.2), -.5, by + .9, -.8), 0, 1, -.2));
+  } else {
+    const hip = 1.6, ty = 2.6; g.add(at(box(m, 1.5, 1.5, 1.0), 0, ty, 0)); g.add(at(box(m2, 1.1, .6, 1.05), 0, ty - .3, .02));
+    const head = at(box(m, .8, .7, .75), 0, ty + 1.15, .1); g.add(head);
+    for (const sx of [-1, 1]) head.add(at(box(gl, .22, .1, .06), sx * .2, .05, .4)); head.add(at(box(m2, .85, .12, .15), 0, .2, .37));
+    for (const sx of [-1, 1]) {
+      const pv = grp(); at(pv, sx * 1.15, ty + .6, 0); const sh = new THREE.Mesh(DODE, m2); sh.scale.set(.55, .5, .55); pv.add(sh); pv.add(at(box(m, .5, 1.2, .5), 0, -.7, 0)); pv.add(at(box(m2, .8, .8, .8), 0, -1.5, 0)); if (v === 'iron' || v === 'clock') pv.add(at(ell(gl, .12, .12, .12), 0, -1.5, .42)); g.add(pv); ar.push([pv, sx]);
+      const lp = grp(); at(lp, sx * .45, hip, 0); lp.add(at(box(m, .6, 1.1, .6), 0, -.45, 0)); lp.add(at(box(m2, .75, .35, 1.0), 0, -1.1, .15)); g.add(lp); lg.push([lp, sx]);
+    }
+    if (v === 'stone') { for (let i = 0; i < 9; i++) g.add(at(ell(mat(0x4f8a3a), .2, .1, .2), rand(-.7, .7), ty + rand(-.4, .9), rand(-.4, .5) + .45)); }
+    if (v === 'ice' || v === 'crystal' || v === 'obsidian') { const cm = glowM(f.glowC || 0xbfe9ff, .7); for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(OCTA, cm); c.scale.set(.18, .5 + (i % 3) * .25, .18); const a = i / 9 * TAU; c.position.set(Math.sin(a) * .6, ty + .9 + (i % 2) * .3, -.55 + Math.cos(a) * .25); c.rotation.set(rand(-.4, .4), a, rand(-.4, .4)); g.add(c); } }
+    if (v === 'crystal') for (const sx of [-1, 1]) g.add(at(new THREE.Mesh(OCTA, glowM(f.glowC, .9)), sx * 1.3, ty + 1.2, 0)), g.children[g.children.length - 1].scale.set(.3, .75, .3);
+    if (v === 'lava') { for (let i = 0; i < 12; i++) g.add(at(box(gl, .06, .5 + (i % 3) * .3, .06), (i % 5 - 2) * .3, ty + (i % 2) * .4 - .2, .52)); for (let i = 0; i < 7; i++) { const c = cone(glowM(0xff8a1a, .9), .12, .55); at(c, (i - 3) * .15, ty + 1.7, .0); g.add(c); an.push((t) => { c.scale.y = .55 + Math.sin(t * 8 + i) * .2; }); } }
+    if (v === 'iron') { g.add(at(ell(gl, .35, .35, .15), 0, ty, .56)); for (let i = 0; i < 8; i++) g.add(at(ell(mat(0x9aa3ad, {metalness:.9, roughness:.3}), .06, .06, .06), (i % 4 - 1.5) * .35, ty + (i < 4 ? .6 : -.5), .54)); }
+    if (v === 'clock') { const gm = mat(0xd9a63a, {metalness:.9, roughness:.3}); const gears = []; for (const [gx, gy, gz, R, s] of [[0, ty, .55, .6, 1], [0, ty + .1, -.55, .5, -1], [-1.2, ty + 1, 0, .35, -1], [1.2, ty + 1, 0, .35, 1]]) { const gr = grp(); gr.position.set(gx, gy, gz); const ring = new THREE.Mesh(new THREE.TorusGeometry(R, R * .12, 6, 20), gm); gr.add(ring); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, t = box(gm, R * .25, R * .25, R * .2); t.position.set(Math.cos(a) * R * 1.1, Math.sin(a) * R * 1.1, 0); t.rotation.z = a; gr.add(t); } for (let i = 0; i < 3; i++) { const sp = box(gm, R * 1.8, R * .1, R * .1); sp.rotation.z = i * Math.PI / 3; gr.add(sp); } g.add(gr); gears.push([gr, s]); } g.add(at(ell(gl, .12, .12, .12), 0, ty + 1.15, .45)); an.push(t => gears.forEach(([gr, s]) => { gr.rotation.z = t * s; })); }
+    if (v === 'obsidian') { for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.7 - i * .1, .03, 6, 24), glowM(0xb06aff, 1)); t.position.set(0, ty - .4 + i * .5, .52); t.scale.y = .8; g.add(t); } }
+    an.push((t, sp) => { lg.forEach(([p, sx]) => { p.rotation.x = Math.sin(t * 5 + (sx > 0 ? 0 : Math.PI)) * .5 * (.1 + sp * .9); }); ar.forEach(([p, sx]) => { p.rotation.x = Math.sin(t * 5 + (sx > 0 ? Math.PI : 0)) * .5 * (.12 + sp * .8) + Math.sin(t * 1.5) * .05; }); g.position.y = Math.abs(Math.sin(t * 5)) * .08 * sp; });
+  }
+  return lit(finish(g, an), f.glowC || f.c1, v === 'lava' ? 6 : 4, 2.4, v === 'lava' || v === 'crystal' ? .22 : .0);
+}
+
+function bElem(f) {
+  const g = grp(), an = [], k = f.kind, c1 = f.c1, c2 = f.c2, y = 1.8, Em = (c, i) => glowM(c, i == null ? .9 : i), flick = [];
+  const orbit = (n, rad, mk, sp) => { const o = []; for (let i = 0; i < n; i++) { const s = mk(i); g.add(s); o.push([s, i]); } an.push(t => o.forEach(([s, i]) => { const a = t * sp + i * TAU / n; s.position.set(Math.sin(a) * rad, y + Math.sin(t * 1.3 + i * 2) * .5, Math.cos(a) * rad); s.rotation.y = t; })); };
+  if (k === 'fire') {
+    g.add(at(ell(Em(0xff7a1a, .9), .9, .9, .9), 0, y, 0)); g.add(at(ell(Em(0xfff0b0, 1), .55, .55, .55), 0, y, .1));
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, L = 1.1 + (i % 3) * .5, c = cone(Em(i % 2 ? 0xff5a1a : 0xffb02a, .9), .3, L); at(c, Math.sin(a) * .55, y + .6 + L * .35, Math.cos(a) * .55); aim(c, Math.sin(a) * .2, 1, Math.cos(a) * .2); g.add(c); flick.push([c, L, i]); }
+    orbit(8, 1.5, () => at(ell(Em(0xffd24a, 1), .08, .08, .08), 0, y, 0), 1.2); eyes(g, .3, y + .1, .78, .15, Em(0xffffff, 1));
+  } else if (k === 'water') {
+    g.add(at(ell(glass(c1, .62), 1.1, 1.15, 1.1), 0, y, 0)); g.add(at(ell(Em(0xcff4ff, .5), .5, .5, .5), 0, y, 0));
+    for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.95 + i * .25, .05, 6, 36), glass(0xdff9ff, .5)); t.rotation.x = Math.PI / 2; t.position.y = .1 + i * .08; g.add(t); flick.push([t, 1, i + 20]); }
+    orbit(9, 1.6, i => at(ell(glass(0xcff4ff, .7), .13 + (i % 3) * .05, .16, .13), 0, y, 0), -1.1); eyes(g, .35, y + .1, .94, .17);
+  } else if (k === 'wind') {
+    for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.5 + i * .22, .07, 6, 30), new THREE.MeshBasicMaterial({color:i % 2 ? 0xdff6ff : 0x9fe0ff, transparent:true, opacity:.55})); t.rotation.x = Math.PI / 2; t.position.y = .3 + i * .5; g.add(t); flick.push([t, 1, 40 + i]); }
+    eyes(g, .3, y + 1.1, 1.0, .15, Em(0xffffff, .8)); orbit(8, 1.8, () => { const l = ell(mat(0x8fd06a), .2, .02, .12); return l; }, 1.6);
+  } else if (k === 'earth') {
+    g.add(at(new THREE.Mesh(DODE, mat(c1, {flatShading:true, roughness:1})), 0, y, 0)); g.children[0].scale.setScalar(.95); eyes(g, .3, y + .15, .85, .14, Em(0x8aff5a, .9));
+    for (const sx of [-1, 1]) { const f2 = new THREE.Mesh(DODE, mat(c2, {flatShading:true, roughness:1})); f2.scale.setScalar(.5); g.add(f2); flick.push([f2, 1, 60 + sx]); f2.position.set(sx * 1.5, y - .3, .3); }
+    orbit(10, 1.8, i => { const r = new THREE.Mesh(DODE, mat(i % 2 ? c1 : c2, {flatShading:true, roughness:1})); r.scale.setScalar(.15 + (i % 3) * .08); return r; }, .7);
+  } else if (k === 'lightning') {
+    g.add(at(new THREE.Mesh(ICO, mat(0x1a2a4a, {emissive:0x4a8aff, emissiveIntensity:.8, flatShading:true})), 0, y, 0)); g.children[0].scale.setScalar(.8); g.add(at(ell(Em(0xffffff, 1), .42, .42, .42), 0, y, 0)); eyes(g, .26, y + .1, .72, .12, Em(0xffffff, 1));
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, bz = grp(); bz.position.y = y; bz.rotation.y = a; bz.rotation.z = (i % 2 ? .4 : -.4); let p = bz; for (let j = 0; j < 4; j++) { const sg = box(Em(i % 2 ? 0xffffff : 0xbfe4ff, 1), .07, .07, .55); sg.position.z = .45 + j * .5; sg.rotation.y = (j % 2 ? .55 : -.55); bz.add(sg); } g.add(bz); flick.push([bz, 1, 80 + i]); }
+  } else if (k === 'shadow') {
+    const cl = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.6, 18, 1, true), mat(0x1a0f30, {transparent:true, opacity:.82, side:THREE.DoubleSide, emissive:0x2a1050, emissiveIntensity:.5})); cl.position.y = y - .2; g.add(cl); g.add(at(ell(mat(0x120a22), .6, .6, .6), 0, y + 1.0, .1));
+    for (const sx of [-1, 1]) g.add(at(ell(Em(0xe0c8ff, 1), .14, .08, .08), sx * .22, y + 1.05, .62));
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, pv = chain(g, 6, .3, .12, .03, mat(0x2a1a4a, {transparent:true, opacity:.7}), [Math.sin(a) * .3, -.9, Math.cos(a) * .3], 1, true); pv[0].position.set(Math.sin(a) * .9, y - 1.3, Math.cos(a) * .9); flick.push([pv, 1, 100 + i]); }
+    orbit(6, 1.6, () => at(ell(Em(0xb08aff, .9), .09, .09, .09), 0, y, 0), 1.3);
+  } else if (k === 'radiant') {
+    g.add(at(ell(Em(0xfff4c0, 1), .75, .75, .75), 0, y, 0)); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, long = i % 2 === 0, c = cone(Em(long ? 0xffe27a : 0xffffff, .9), .06, long ? 1.8 : 1.1); const d = [Math.sin(a), Math.cos(a * 3) * .4, Math.cos(a)]; aim(c, d[0], d[1], d[2]); at(c, d[0] * 1.2, y + d[1] * 1.2, d[2] * 1.2); c.position.y += y; c.position.y -= y; c.position.y += 0; c.position.set(d[0] * 1.3, y + d[1] * 1.3, d[2] * 1.3); g.add(c); }
+    const hl = new THREE.Mesh(new THREE.TorusGeometry(1.1, .05, 8, 40), new THREE.MeshBasicMaterial({color:0xfff0b0})); hl.position.y = y + 1.3; hl.rotation.x = Math.PI / 2 - .3; g.add(hl); for (const sx of [-1, 1]) { const w = ell(glass(0xffffff, .5), 1.1, .06, .5); w.position.set(sx * 1.3, y + .2, -.3); w.rotation.z = sx * -.4; g.add(w); flick.push([w, 1, 120 + sx]); } eyes(g, .26, y + .1, .68, .13, EYEP.clone ? mat(0x4a3a10) : EYEW);
+  } else { // storm
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.add(at(ell(mat(i % 2 ? 0x8a94a8 : 0xa8b2c4, {roughness:1}), .65, .5, .65), Math.sin(a) * .7, y + 1 + (i % 3) * .12, Math.cos(a) * .6)); } g.add(at(ell(mat(0x4a5266, {roughness:1}), 1.1, .6, 1.0), 0, y + .7, 0));
+    eyes(g, .3, y + .75, .85, .14, Em(0xfff0a0, .9));
+    for (let i = 0; i < 4; i++) { const b = cone(Em(0xfff7a0, 1), .13, 1.3 + i * .2); b.rotation.x = Math.PI; at(b, (i - 1.5) * .45, y - .1, (i % 2 - .5) * .4); g.add(b); flick.push([b, 1.3 + i * .2, 140 + i]); }
+    const rain = []; for (let i = 0; i < 24; i++) { const d = box(mat(0x9ad0ff, {transparent:true, opacity:.7}), .025, .3, .025); d.position.set(rand(-1.2, 1.2), rand(0, 2.2), rand(-1.2, 1.2)); g.add(d); rain.push(d); } an.push((t, sp, dt) => rain.forEach((d, i) => { d.position.y -= .045 + (i % 4) * .008; if (d.position.y < 0) d.position.y = 2.4; }));
+  }
+  an.push((t, sp) => { g.position.y = Math.sin(t * 1.6) * .15; flick.forEach(([o, L, i]) => { if (Array.isArray(o)) o.forEach((q, j) => { q.rotation.x = Math.sin(t * 2 - j * .6 + i) * .25; q.rotation.z = Math.cos(t * 1.7 - j * .5 + i) * .25; }); else if (i >= 140) o.visible = Math.sin(t * 9 + i * 3) > -.3; else if (i >= 120) o.rotation.z = (i % 2 ? -1 : 1) * (.4 + Math.sin(t * 3) * .3); else if (i >= 80) o.visible = Math.sin(t * 11 + i * 5) > -.5; else if (i >= 60) o.position.y = y - .3 + Math.sin(t * 2 + i) * .3; else if (i >= 40) o.rotation.z = t * (i % 2 ? 1 : -1) * (1.2 + i * .03); else if (i >= 20) o.scale.setScalar(1 + Math.sin(t * 2 + i) * .06); else o.scale.set(1, .8 + Math.sin(t * 9 + i * 2) * .25, 1); }); });
+  return lit(finish(g, an), f.glow || c1, 5.5, y, .3);
+}
+
+function bCosmic(f) {
+  const g = grp(), an = [], k = f.kind, c1 = f.c1, c2 = f.c2, y = 2.1, Em = (c, i) => glowM(c, i == null ? .9 : i), spin = [];
+  const face = (z, s) => eyes(g, s * .3, y + s * .1, z, s * .14, Em(0xffffff, .7));
+  const ring = (R, col, tilt, sp, tube, op) => { const r = grp(); r.position.y = y; const t = new THREE.Mesh(new THREE.TorusGeometry(R, tube || .04, 8, 60), new THREE.MeshBasicMaterial({color:col, transparent:op != null, opacity:op == null ? 1 : op})); r.add(t); r.rotation.set(tilt[0], tilt[1], tilt[2]); g.add(r); spin.push([r, sp]); return r; };
+  const stars = (n, rad, col) => { const a = []; for (let i = 0; i < n; i++) { const s = ell(Em(col || 0xffffff, 1), .06, .06, .06); g.add(s); a.push(s); } an.push(t => a.forEach((s, i) => { const th = t * (.3 + (i % 3) * .1) + i * 2.4, ph = i * 1.7; s.position.set(Math.sin(th) * Math.cos(ph) * rad, y + Math.sin(ph) * rad * .6, Math.cos(th) * Math.cos(ph) * rad); })); };
+  if (k === 'comet') {
+    g.add(at(new THREE.Mesh(ICO, mat(0xcfe4f0, {flatShading:true, emissive:0x6aa0c0, emissiveIntensity:.4})), 0, y, .5)); g.children[0].scale.setScalar(.8); face(1.1, .8);
+    for (let i = 0; i < 14; i++) g.add(at(ell(glass(i % 2 ? 0x8fe9ff : 0xffffff, .5 - i * .025), .6 - i * .035, .6 - i * .035, .9), 0, y + i * .05, -.6 - i * .75)); stars(6, 1.6);
+  } else if (k === 'moon') {
+    const mm = mat(0xc9ccd6, {flatShading:true, roughness:1}); const mo = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 2), mm); mo.position.y = y; g.add(mo); for (let i = 0; i < 12; i++) { const a = rand(0, TAU), e = rand(-1, 1), r = Math.sqrt(1 - e * e); g.add(at(ell(mat(0x9a9eaa, {flatShading:true}), .22 + (i % 3) * .06, .22 + (i % 3) * .06, .08), Math.sin(a) * r * 1.18, y + e * 1.18, Math.cos(a) * r * 1.18)); g.children[g.children.length - 1].lookAt(g.children[g.children.length - 1].position.clone().multiplyScalar(2).add(new THREE.Vector3(0, y, 0))); } face(1.1, 1.1); stars(8, 2.2, 0xdff0ff);
+  } else if (k === 'sun') {
+    g.add(at(ell(Em(0xffb02a, 1), 1.05, 1.05, 1.05), 0, y, 0)); const co = grp(); co.position.y = y; g.add(co); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, c = cone(Em(i % 2 ? 0xff7a1a : 0xffd24a, .9), .12, .7 + (i % 3) * .3); const d = [Math.sin(a), Math.cos(a * 4) * .5, Math.cos(a)]; aim(c, d[0], d[1], d[2]); c.position.set(d[0] * 1.35, d[1] * 1.35, d[2] * 1.35); co.add(c); spin.push([c, 0]); } an.push(t => co.children.forEach((c, i) => { c.scale.y = .8 + Math.sin(t * 6 + i) * .3; })); face(1.0, 1);
+  } else if (k === 'nebula') {
+    const cols = [0xff5ac0, 0x6a5aff, 0x3ad0ff, 0xffa05a, 0xb05aff]; const cl = []; for (let i = 0; i < 16; i++) { const s = ell(glass(cols[i % 5], .35), .55 + (i % 3) * .2, .5, .55 + (i % 4) * .15); s.position.set(rand(-1, 1), y + rand(-.7, .7), rand(-1, 1)); g.add(s); cl.push([s, i]); } an.push(t => cl.forEach(([s, i]) => { s.scale.setScalar(1 + Math.sin(t * 1.5 + i) * .1); })); face(1.0, 1); stars(14, 1.9);
+  } else if (k === 'pulsar') {
+    g.add(at(ell(Em(0xffffff, 1), .55, .55, .55), 0, y, 0)); face(.5, .6); const bm = grp(); bm.position.y = y; g.add(bm); for (const s of [-1, 1]) { const b = cone(new THREE.MeshBasicMaterial({color:0x8fe9ff, transparent:true, opacity:.55, blending:THREE.AdditiveBlending, depthWrite:false}), .35, 4.2); b.position.y = s * 2.2; if (s < 0) b.rotation.x = Math.PI; bm.add(b); } bm.rotation.z = .5; spin.push([bm, 2.5]); ring(1.2, 0xa8f0ff, [Math.PI / 2, 0, 0], 1, .03, .8);
+  } else if (k === 'aurora') {
+    g.add(at(ell(Em(0xcfffe8, 1), .45, .45, .45), 0, y, 0)); for (let i = 0; i < 5; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(1 + i * .28, .08, 6, 40, Math.PI * 1.2), new THREE.MeshBasicMaterial({color:[0x3affb0, 0x8a6aff, 0x3ad0ff, 0xff6ad0, 0x6affc0][i], transparent:true, opacity:.6, blending:THREE.AdditiveBlending, depthWrite:false})); const r = grp(); r.position.y = y; r.add(t); r.rotation.set(i * .6, i, 0); g.add(r); spin.push([r, .3 + i * .1]); } face(.5, .6);
+  } else if (k === 'blackhole') {
+    g.add(at(new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({color:0x000000})), 0, y, 0)); g.children[0].scale.setScalar(1.0); const d1 = ring(1.7, 0xff9a2a, [Math.PI / 2.2, 0, 0], .8, .28, .85), d2 = ring(1.4, 0xffe9a8, [Math.PI / 2.2, 0, 0], 1.1, .12, .9); ring(2.2, 0xb06aff, [Math.PI / 2.2, 0, 0], -.5, .06, .5); for (const s of [-1, 1]) g.add(at(ell(Em(0xffffff, 1), .13, .08, .06), s * .3, y + .1, .95)); stars(10, 2.6, 0xffc08a);
+  } else if (k === 'galaxy') {
+    const N = 520, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), c = new THREE.Color(); for (let i = 0; i < N; i++) { const arm = i % 3, t = Math.random(), r = .2 + t * 2.4, a = t * 5 + arm * TAU / 3 + rand(-.25, .25); pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = rand(-.1, .1) * (1.2 - t); pos[i * 3 + 2] = Math.sin(a) * r; c.setHSL(.6 + t * .2 + rand(-.03, .03), .8, .6 + (1 - t) * .3); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gm.setAttribute('color', new THREE.BufferAttribute(col, 3)); const pt = new THREE.Points(gm, new THREE.PointsMaterial({size:.12, vertexColors:true, transparent:true, opacity:.95})); const gr = grp(); gr.position.y = y; gr.rotation.x = .5; gr.add(pt); g.add(gr); spin.push([gr, .25]); g.add(at(ell(Em(0xfff2c0, 1), .45, .45, .45), 0, y, 0)); face(.5, .6);
+  } else if (k === 'quasar') {
+    g.add(at(ell(Em(0xffffff, 1), .7, .7, .7), 0, y, 0)); face(.6, .7); for (const s of [-1, 1]) { const j = cone(new THREE.MeshBasicMaterial({color:s > 0 ? 0xff7ad0 : 0x7ad0ff, transparent:true, opacity:.6, blending:THREE.AdditiveBlending, depthWrite:false}), .3, 4.5); j.position.y = y + s * 2.4; if (s < 0) j.rotation.x = Math.PI; g.add(j); } [0xff5a5a, 0xffd25a, 0x5aff9a, 0x5ab0ff, 0xb05aff].forEach((cc, i) => ring(1.1 + i * .22, cc, [Math.PI / 2 + (i - 2) * .05, 0, 0], .5 + i * .2, .035, .9));
+  } else if (k === 'eclipse') {
+    g.add(at(new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({color:0x050508})), 0, y, 0)); g.children[0].scale.setScalar(1.05); const cr = new THREE.Mesh(new THREE.TorusGeometry(1.2, .1, 10, 60), new THREE.MeshBasicMaterial({color:0xffe9a8})); cr.position.y = y; g.add(cr); spin.push([cr, 0]); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU, c = cone(Em(0xffd27a, .9), .05, .6 + (i % 3) * .3); aim(c, Math.sin(a), Math.cos(a), 0); c.position.set(Math.sin(a) * 1.5, y + Math.cos(a) * 1.5, 0); g.add(c); } for (const s of [-1, 1]) g.add(at(ell(Em(0xffe9a8, 1), .13, .07, .06), s * .3, y + .1, .95));
+  } else if (k === 'constellation') {
+    g.add(at(ell(Em(0xcfe4ff, .9), .35, .35, .35), 0, y, 0)); face(.4, .5); const pts = []; for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, r = 1.4 + (i % 2) * .7; const p = new THREE.Vector3(Math.sin(a) * r, y + Math.cos(a * 2) * .9, Math.cos(a) * r); pts.push(p); const s = ell(Em(0xffffff, 1), .1 + (i % 3) * .03, .1, .1); s.position.copy(p); g.add(s); spin.push([s, 0]); }
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 3) % pts.length], len = a.distanceTo(b), c = cyl(new THREE.MeshBasicMaterial({color:0xcfe4ff, transparent:true, opacity:.45}), .015, len); c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(UP, b.clone().sub(a).normalize()); g.add(c); }
+  } else if (k === 'starforge') {
+    g.add(at(ell(Em(0xff6a1a, 1), .8, .8, .8), 0, y, 0)); g.add(at(ell(Em(0xffe9a8, 1), .45, .45, .45), 0, y, 0)); face(.7, .8); ring(1.5, 0xd9a63a, [Math.PI / 2, 0, 0], .7, .09); ring(1.9, 0xffb02a, [.5, 0, .4], -.9, .06);
+    const ham = grp(); ham.position.y = y; g.add(ham); ham.add(at(cyl(mat(0x6a5a4a), .06, 1.6), 0, .4, 1.6)); ham.add(at(box(mat(0x4a4a5a, {metalness:.8}), .5, .35, .4), 0, 1.25, 1.6)); spin.push([ham, 1.4]);
+    const sp = []; for (let i = 0; i < 16; i++) { const s = ell(Em(0xffd24a, 1), .05, .05, .05); g.add(s); sp.push(s); } an.push(t => sp.forEach((s, i) => { const u = (t * 1.5 + i * .37) % 1; const a = i * 1.7; s.position.set(Math.sin(a) * (1 + u * 1.6), y + u * 1.2 - u * u * 1.4, Math.cos(a) * (1 + u * 1.6)); s.scale.setScalar(.05 * (1 - u)); }));
+  } else if (k === 'chronos') {
+    const cf = grp(); cf.position.y = y; g.add(cf); cf.add(new THREE.Mesh(new THREE.TorusGeometry(1.2, .09, 8, 48), mat(0xd9a63a, {metalness:.9, roughness:.3}))); cf.add(at(ell(glass(0x6a8aff, .35), 1.15, 1.15, .1), 0, 0, 0)); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, t = box(mat(0xffe9a8, {emissive:0xffd27a, emissiveIntensity:.7}), .07, i % 3 ? .12 : .22, .06); t.position.set(Math.sin(a) * 1.0, Math.cos(a) * 1.0, .05); t.rotation.z = -a; cf.add(t); }
+    const hh = grp(), mh = grp(); cf.add(hh, mh); hh.add(at(box(Em(0xffe9a8, 1), .07, .6, .05), 0, .3, .1)); mh.add(at(box(Em(0xffffff, 1), .05, .9, .05), 0, .45, .12)); an.push(t => { hh.rotation.z = -t * .3; mh.rotation.z = -t * 3; }); for (const s of [-1, 1]) cf.add(at(ell(Em(0xffffff, .8), .11, .11, .06), s * .35, .3, .13)); stars(8, 1.9, 0xffe9a8);
+  } else if (k === 'void') {
+    g.add(at(new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({color:0x030208})), 0, y, 0)); g.children[0].scale.setScalar(1.0); const wf = new THREE.Mesh(ICO, new THREE.MeshBasicMaterial({color:0xb06aff, wireframe:true})); wf.position.y = y; wf.scale.setScalar(1.4); g.add(wf); spin.push([wf, .5]); for (const s of [-1, 1]) g.add(at(ell(Em(0xffffff, 1), .16, .08, .06), s * .32, y + .1, .96)); const sh = []; for (let i = 0; i < 8; i++) { const o = new THREE.Mesh(OCTA, new THREE.MeshBasicMaterial({color:0x6a3aff, wireframe:true})); o.scale.set(.16, .3, .16); g.add(o); sh.push(o); } an.push(t => sh.forEach((o, i) => { const a = t * .8 + i * TAU / 8; o.position.set(Math.sin(a) * 2, y + Math.sin(t + i) * .6, Math.cos(a) * 2); o.rotation.y = t * 2; }));
+  } else if (k === 'genesis') {
+    g.add(at(ell(glass(0xffe9a8, .6), .85, 1.1, .85), 0, y, 0)); g.add(at(ell(Em(0xffffff, 1), .4, .5, .4), 0, y, 0)); face(.6, .7); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, pv = chain(g, 5, .22, .06, .02, mat(0x4ad06a), [Math.sin(a) * .5, 1, Math.cos(a) * .5], 1, true); pv[0].position.set(Math.sin(a) * .35, y + .85, Math.cos(a) * .35); pv[4].add(at(ell(mat(0x8aff7a), .14, .08, .14), 0, .05, 0)); spin.push([pv[0], 0]); }
+    const pl = []; [[0x5a9aff, .22], [0xff8a5a, .16], [0x8aff9a, .12]].forEach(([cc, s], i) => { const p = ell(mat(cc, {roughness:.5}), s, s, s); g.add(p); pl.push([p, i]); }); an.push(t => pl.forEach(([p, i]) => { const a = t * (.6 + i * .3) + i * 2; p.position.set(Math.sin(a) * (1.5 + i * .4), y + Math.sin(a * 2) * .3, Math.cos(a) * (1.5 + i * .4)); })); ring(1.6, 0xffe9a8, [.3, 0, .2], .4, .03, .6);
+  } else { // infinity
+    const tk = new THREE.Mesh(new THREE.TorusKnotGeometry(1.1, .13, 140, 12, 2, 3), mat(0xffffff, {emissive:0xff7ad0, emissiveIntensity:.9, metalness:.3, roughness:.3})); tk.position.y = y; g.add(tk); const tk2 = new THREE.Mesh(new THREE.TorusKnotGeometry(1.6, .06, 140, 8, 3, 2), new THREE.MeshBasicMaterial({color:0x7ad0ff})); tk2.position.y = y; g.add(tk2); spin.push([tk, .5], [tk2, -.35]);
+    g.add(at(ell(Em(0xffffff, 1), .4, .4, .4), 0, y, 0)); face(.5, .6); stars(14, 2.4, 0xffe9a8);
+  }
+  an.push((t, sp) => { g.position.y = Math.sin(t * 1.4) * .15; spin.forEach(([o, s]) => { if (s) o.rotation.y = t * s; }); });
+  return lit(finish(g, an), f.glow || c2, 6.5, y, .3);
+}
+
+const BUILD = {bug:bBug, octo:bOcto, whale:bWhale, bird:bBird, wyrm:bWyrm, golem:bGolem, elem:bElem, cosmic:bCosmic, spore:bSpore, microbe:bMicrobe, amoeba:bAmoeba, trilobite:bTrilobite, jelly:bJelly, tadpole:bTadpole, fish:bFish, quad:bQuad, celestial:bCelestial};
 const buildForm = i => BUILD[FORMS[i].t](FORMS[i]);
 
 /* ---------------- Food and hunters ---------------- */
@@ -685,6 +1304,15 @@ const haloMat = k => HMAT[k] || (HMAT[k] = new THREE.SpriteMaterial({map:glowTex
 function makeFood(k) {
   const K = KINDS[k], g = grp(), m = fmat(k);
   if (K.shape === 'orb') g.add(ell(m, 1, 1, 1));
+  else if (K.shape === 'wisp') { g.add(ell(glowM(K.col, 1), .6, .6, .6)); g.add(ell(glass(K.col, .35), 1, 1, 1)); g.userData.spin = true; }
+  else if (K.shape === 'gem') { const o = new THREE.Mesh(ICO, m); o.scale.set(.8, 1.1, .8); g.add(o); g.userData.spin = true; }
+  else if (K.shape === 'rock') { const o = new THREE.Mesh(DODE, mat(K.col, {flatShading:true, roughness:1})); o.scale.set(1, .8, .9); g.add(o); g.userData.spin = true; }
+  else if (K.shape === 'crystal') { for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(OCTA, m); o.scale.set(.4, 1.1 - i * .12, .4); o.position.set(Math.sin(i * 1.6) * .5, 0, Math.cos(i * 1.6) * .5); g.add(o); } g.userData.spin = true; }
+  else if (K.shape === 'star') { for (let i = 0; i < 3; i++) { const o = new THREE.Mesh(OCTA, m); o.scale.set(.35, 1.2, .35); o.rotation.z = i * 1.05; g.add(o); } g.userData.spin = true; }
+  else if (K.shape === 'ring') { g.add(ell(m, .55, .55, .55)); const t = new THREE.Mesh(new THREE.TorusGeometry(1, .08, 8, 32), m); t.rotation.x = 1.2; g.add(t); g.userData.spin = true; }
+  else if (K.shape === 'jelly') { g.add(at(ell(glass(K.col, .7), 1, .8, 1), 0, 1, 0)); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.add(at(cone(m, .08, 1).rotateX(Math.PI), Math.sin(a) * .5, .35, Math.cos(a) * .5)); } }
+  else if (K.shape === 'fish') { g.add(at(ell(m, .55 * K.w, .5, 1.1 * K.l), 0, .7, 0)); g.add(at(cone(m, .45, .6).rotateX(-Math.PI / 2), 0, .7, -1.25 * K.l)); g.add(at(cone(m, .08, .5), 0, 1.15, -.1)); eyes(g, .28 * K.w, .8, .8 * K.l, .12); }
+  else if (K.shape === 'bird') { g.add(at(ell(m, .55, .5, .8), 0, .9, 0)); g.add(at(ell(m, .35, .32, .35), 0, 1.3, .7)); g.add(at(cone(mat(0xf0b020), .09, .35).rotateX(Math.PI / 2), 0, 1.28, 1.15)); for (const sx of [-1, 1]) g.add(at(ell(m, .9, .06, .45), sx * .7, 1.0, -.1)); eyes(g, .15, 1.38, .9, .08); }
   else if (K.shape === 'octa') { const o = new THREE.Mesh(OCTA, m); g.add(o); g.userData.spin = true; }
   else {
     g.add(at(ell(m, .75 * K.w, .62, 1.05 * K.l), 0, .85, 0));
@@ -692,13 +1320,15 @@ function makeFood(k) {
     g.add(at(cone(m, .2, .6).rotateX(-Math.PI / 2), 0, .85, -1.1 * K.l));
     if (K.legs) for (const sx of [-1, 1]) for (const z of [.5, -.5]) g.add(at(cyl(m, .07, .55), sx * .5 * K.w, .28, z * K.l));
     if (K.ears) for (const sx of [-1, 1]) g.add(aim(at(cone(m, .1, .5), sx * .25, 1.45, .6 * K.l), sx * .2, 1, -.1));
+    if (K.neck) g.add(aim(at(cyl(m, .2, K.neck + .4), 0, 1.2 + K.neck * .4, .9 * K.l), 0, 1, .5));
+    if (K.wings) for (const sx of [-1, 1]) g.add(at(ell(mat(0x2a8a50), .9, .05, .5), sx * .8, 1.3, 0));
     if (K.antlers) for (const sx of [-1, 1]) { g.add(aim(at(cone(BONE, .05, .75), sx * .35, 1.7, .55 * K.l), sx * .5, 1, 0)); g.add(aim(at(cone(BONE, .04, .4), sx * .6, 1.85, .55 * K.l), sx, .8, .3)); }
   }
   const crit = K.shape === 'critter', h = new THREE.Sprite(haloMat(k)); h.scale.setScalar(crit ? 3.4 : 4); h.position.y = crit ? .85 : 0; g.add(h);
   return g;
 }
 const PM = {bodyH:mat(0x4a0710, {emissive:0x1a0002, emissiveIntensity:.3}), bodyS:mat(0x2aa5ad), spikeH:mat(0x1a0508), spikeS:mat(0x16666c), eyeH:mat(0xffe34a, {emissive:0xffd000, emissiveIntensity:.9}), eyeS:mat(0xffffff)};
-function makePredator() {
+function makeBrute() {
   const g = grp(), parts = [], legs = [];
   const add = (mesh, h, s) => { mesh.material = h; parts.push([mesh, h, s]); g.add(mesh); return mesh; };
   add(at(ell(PM.bodyH, 1, .8, 1.4), 0, 1.05, 0), PM.bodyH, PM.bodyS);
@@ -715,6 +1345,92 @@ function makePredator() {
   g.userData.parts = parts; g.userData.legs = legs; g.userData.tail = tl; g.userData.scale = 1 / 1.9;
   return g;
 }
+// ---- Hunter types ----
+function hkit() {
+  const g = grp(), parts = [], legs = [], U = g.userData; U.parts = parts; U.legs = legs; U.tail = []; U.spdM = 1; U.hover = 0; U.scale = 1 / 1.9;
+  const add = (mesh, h, s) => { mesh.material = h; parts.push([mesh, h || PM.bodyH, s || PM.bodyS]); g.add(mesh); return mesh; };
+  const body = (x, y, z, a, b, c) => add(at(ell(PM.bodyH, a, b, c), x, y, z), PM.bodyH, PM.bodyS);
+  const spike = (x, y, z, r, h, dx, dy, dz) => add(aim(at(cone(PM.spikeH, r, h), x, y, z), dx, dy, dz), PM.spikeH, PM.spikeS);
+  const eye = (x, y, z, s) => { add(at(ell(PM.eyeH, s, s, s), x, y, z), PM.eyeH, PM.eyeS); g.add(at(ell(EYEP, s * .5, s * .5, s * .5), x, y, z + s * .8)); };
+  const tooth = (x, y, z, s) => { const c = cone(TOOTH, s * .5, s * 1.4); c.rotation.x = Math.PI; g.add(at(c, x, y, z)); };
+  const leg = (x, y, z, len, th, ph, m) => { const pv = grp(); pv.position.set(x, y, z); pv.add(at(cyl(m || PM.spikeH, th, len), 0, -len / 2, 0)); g.add(pv); legs.push([pv, ph]); parts.push([pv.children[0], m || PM.spikeH, PM.spikeS]); return pv; };
+  return {g, U, add, body, spike, eye, tooth, leg, parts};
+}
+const HUNT = {
+  brute: {min:0, fn: () => makeBrute()},
+  eel: {min:0, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 1.0, 1.4, .5, .42, .6); k.eye(.3, 1.2, 1.7, .13); k.eye(-.3, 1.2, 1.7, .13);
+    for (const s of [-1, 1]) k.tooth(s * .2, .8, 1.85, .1);
+    const tl = chain(g, 12, .42, .5, .08, PM.bodyH, [0, 0, -1], 1, true); tl[0].position.set(0, 1.0, 1.0); tl.forEach(p => k.parts.push([p.children[0], PM.bodyH, PM.bodyS]));
+    U.tail = tl; U.spdM = 1.15; U.scale = 1 / 2.3; U.anim = t => tl.forEach((q, j) => { q.rotation.y = Math.sin(t * 5 - j * .6) * .35; }); U.tail = []; return g; }},
+  crab: {min:6, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, .8, 0, 1.3, .5, .95); k.eye(.4, 1.35, .7, .14); k.eye(-.4, 1.35, .7, .14);
+    for (const s of [-1, 1]) { k.body(s * 1.3, .85, 1.0, .35, .3, .75); k.spike(s * 1.3, .85, 1.7, .16, .6, s * .3, 0, 1); k.spike(s * .95, .85, 1.7, .12, .5, -s * .3, 0, 1); for (let i = 0; i < 3; i++) k.leg(s * 1.0, .6, .5 - i * .5, .6, .08, i % 2 ? s : -s); }
+    U.spdM = .9; U.scale = 1 / 1.9; return g; }},
+  spider: {min:12, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 1.1, -.5, .75, .65, 1.0); k.body(0, 1.15, .7, .5, .45, .5);
+    for (const s of [-1, 1]) { k.eye(s * .2, 1.4, 1.1, .11); k.eye(s * .45, 1.25, 1.05, .09); k.spike(s * .15, .85, 1.2, .06, .5, s * .2, -.7, 1); for (let i = 0; i < 4; i++) { const pv = k.leg(s * .5, 1.1, .6 - i * .5, 1.5, .06, (i % 2 ? 1 : -1) * s); pv.rotation.z = s * -.6; } }
+    U.spdM = 1.1; U.scale = 1 / 2.0; return g; }},
+  wasp: {min:18, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 1.4, -.9, .5, .5, .95); k.body(0, 1.4, .1, .45, .4, .5); k.body(0, 1.5, .85, .4, .38, .4);
+    k.spike(0, 1.3, -1.9, .1, .8, 0, -.2, -1); k.eye(.2, 1.6, 1.15, .12); k.eye(-.2, 1.6, 1.15, .12); const wings = [];
+    for (const s of [-1, 1]) { const w = at(ell(glass(0xcfeaff, .5), .9, .03, .35), s * .8, 1.9, 0); g.add(w); wings.push([w, s]); }
+    U.hover = 1.0; U.spdM = 1.5; U.scale = 1 / 1.9; U.anim = t => wings.forEach(([w, s]) => { w.rotation.z = s * Math.sin(t * 40) * .5; }); return g; }},
+  jaws: {min:22, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 1.1, 0, .9, .8, 1.5); k.body(0, 1.0, 1.4, .8, .6, .9);
+    for (let i = 0; i < 7; i++) { const z = 1.0 + i * .22, x = (i % 2 ? 1 : -1) * .5; k.tooth(x * .7, .65, z, .14); k.tooth(x * .7, 1.2, z, .14); }
+    k.spike(0, 1.95, -.3, .15, .9, 0, 1, -.5); k.eye(.45, 1.5, 1.2, .15); k.eye(-.45, 1.5, 1.2, .15);
+    const tl = chain(g, 4, .5, .5, .1, PM.bodyH, [0, 0, -1], 1, true); tl[0].position.set(0, 1.0, -1.4); tl.forEach(p => k.parts.push([p.children[0], PM.bodyH, PM.bodyS])); U.tail = tl;
+    U.hover = .5; U.spdM = 1.2; U.scale = 1 / 2.1; return g; }},
+  raptor: {min:30, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 1.6, 0, .6, .75, 1.0); k.body(0, 2.3, 1.0, .45, .4, .6); k.eye(.28, 2.4, 1.35, .11); k.eye(-.28, 2.4, 1.35, .11);
+    for (const s of [-1, 1]) { k.leg(s * .45, 1.2, -.1, 1.2, .16, s); k.tooth(s * .2, 2.1, 1.5, .1); k.spike(s * .55, 1.9, .7, .07, .5, s * .3, -.5, 1); }
+    for (let i = 0; i < 5; i++) k.spike(0, 2.2 - i * .12, .3 - i * .45, .1, .45, 0, 1, -.4);
+    const tl = chain(g, 5, .5, .35, .08, PM.bodyH, [0, 0, -1], 1, true); tl[0].position.set(0, 1.6, -.9); tl.forEach(p => k.parts.push([p.children[0], PM.bodyH, PM.bodyS])); U.tail = tl;
+    U.spdM = 1.45; U.scale = 1 / 2.4; return g; }},
+  wyrm: {min:40, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 1.2, 1.5, .55, .5, .75); k.eye(.3, 1.4, 1.9, .12); k.eye(-.3, 1.4, 1.9, .12);
+    for (let i = 0; i < 3; i++) k.spike(0, 1.7 - i * .05, 1.2 - i * .3, .1, .6, 0, 1, -.6); for (const s of [-1, 1]) { k.spike(s * .3, 1.6, 1.0, .08, .7, s * .4, .6, -1); k.tooth(s * .2, .95, 2.05, .1); }
+    const tl = chain(g, 14, .42, .5, .09, PM.bodyH, [0, 0, -1], 1, true); tl[0].position.set(0, 1.2, 1.1); tl.forEach((p, i) => { k.parts.push([p.children[0], PM.bodyH, PM.bodyS]); if (i % 2 === 0 && i < 10) { const c = aim(at(cone(PM.spikeH, .1, .45), 0, .5, 0), 0, 1, -.3); c.material = PM.spikeH; p.add(c); k.parts.push([c, PM.spikeH, PM.spikeS]); } });
+    U.anim = t => tl.forEach((q, j) => { q.rotation.y = Math.sin(t * 3.5 - j * .5) * .3; }); U.spdM = 1.1; U.scale = 1 / 2.6; return g; }},
+  harpy: {min:55, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 1.6, 0, .55, .6, .9); k.body(0, 2.1, .85, .38, .36, .4); k.eye(.2, 2.2, 1.15, .1); k.eye(-.2, 2.2, 1.15, .1); k.spike(0, 2.05, 1.3, .1, .45, 0, -.2, 1);
+    const wings = []; for (const s of [-1, 1]) { const pv = grp(); pv.position.set(s * .5, 1.9, 0); for (let i = 0; i < 5; i++) { const c = aim(cone(PM.spikeH, .1, 1.2 - i * .08), s, 0, -.2 - i * .25); c.position.copy(new THREE.Vector3(s, 0, -.2 - i * .25).normalize().multiplyScalar(.7)); c.material = PM.spikeH; k.parts.push([c, PM.spikeH, PM.spikeS]); pv.add(c); } g.add(pv); wings.push([pv, s]); }
+    for (const s of [-1, 1]) k.leg(s * .25, 1.1, 0, .7, .06, s);
+    U.hover = 1.0; U.spdM = 1.35; U.scale = 1 / 2.4; U.anim = t => wings.forEach(([w, s]) => { w.rotation.z = s * Math.sin(t * 9) * .55; }); return g; }},
+  golem: {min:70, fn() {
+    const k = hkit(), {g, U} = k; const b = (x, y, z, a, h, c) => { const m = at(box(PM.bodyH, a, h, c), x, y, z); k.add(m, PM.bodyH, PM.bodyS); return m; };
+    b(0, 1.9, 0, 1.2, 1.3, .8); b(0, 3.0, .1, .6, .5, .5); k.eye(.2, 3.05, .45, .1); k.eye(-.2, 3.05, .45, .1);
+    for (const s of [-1, 1]) { b(s * 1.0, 2.0, 0, .45, 1.3, .45); k.leg(s * .4, 1.2, 0, 1.2, .25, s); k.spike(s * .55, 2.6, 0, .15, .6, s * .3, 1, 0); }
+    U.spdM = .8; U.scale = 1 / 3.2; return g; }},
+  wraith: {min:90, fn() {
+    const k = hkit(), {g, U} = k; k.add(at(cone(PM.bodyH, .9, 2.4), 0, 1.5, 0), PM.bodyH, PM.bodyS); k.body(0, 2.8, .1, .45, .5, .45); k.eye(.18, 2.85, .5, .1); k.eye(-.18, 2.85, .5, .1);
+    for (const s of [-1, 1]) { const a = aim(at(cone(PM.spikeH, .12, 1.4), s * .8, 2.2, .5), s * .8, -.3, 1); k.add(a, PM.spikeH, PM.spikeS); }
+    U.hover = .8; U.spdM = 1.25; U.scale = 1 / 3.0; U.anim = t => { g.rotation.z = Math.sin(t * 2) * .06; }; return g; }},
+  eye: {min:110, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 1.8, 0, 1, 1, 1); k.add(at(ell(PM.eyeH, .55, .55, .3), 0, 1.8, .85), PM.eyeH, PM.eyeS); g.add(at(ell(EYEP, .25, .25, .15), 0, 1.8, 1.1));
+    const rings = []; for (let i = 0; i < 2; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1.5 + i * .3, .05, 6, 32), PM.spikeH); r.position.y = 1.8; k.parts.push([r, PM.spikeH, PM.spikeS]); g.add(r); rings.push(r); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; k.spike(Math.sin(a), 1.8 + Math.cos(a), 0, .1, .6, Math.sin(a), Math.cos(a), 0); }
+    U.hover = 1; U.spdM = 1.2; U.scale = 1 / 3.0; U.anim = t => rings.forEach((r, i) => { r.rotation.set(t * (1 + i * .5), t * .7 * (i ? -1 : 1), 0); }); return g; }},
+  hydra: {min:130, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 1.2, -.2, .9, .75, 1.3); const necks = [];
+    for (let h = -1; h <= 1; h++) { const tl = chain(g, 4, .45, .3, .22, PM.bodyH, [h * .3, .8, .6], 1, true); tl[0].position.set(h * .5, 1.5, .9); tl.forEach(p => k.parts.push([p.children[0], PM.bodyH, PM.bodyS])); const hd = ell(PM.bodyH, .38, .3, .5); hd.position.set(0, 0, .45); k.parts.push([hd, PM.bodyH, PM.bodyS]); tl[3].add(hd); const e = ell(PM.eyeH, .08, .08, .08); e.position.set(.2, .1, .6); tl[3].add(e); k.parts.push([e, PM.eyeH, PM.eyeS]); necks.push([tl, h]); }
+    for (const s of [-1, 1]) { k.leg(s * .7, .9, .7, .9, .2, s); k.leg(s * .7, .9, -.8, .9, .2, -s); }
+    const tl2 = chain(g, 5, .5, .4, .08, PM.bodyH, [0, 0, -1], 1, true); tl2[0].position.set(0, 1.1, -1.4); tl2.forEach(p => k.parts.push([p.children[0], PM.bodyH, PM.bodyS])); U.tail = tl2;
+    U.spdM = 1.0; U.scale = 1 / 3.0; U.anim = t => necks.forEach(([tl, h], n) => tl.forEach((q, j) => { q.rotation.y = Math.sin(t * 2 + n * 2 - j * .5) * .35; q.rotation.x = Math.sin(t * 1.7 + n) * .08 - .1; })); return g; }},
+  maw: {min:160, fn() {
+    const k = hkit(), {g, U} = k; k.body(0, 2.0, 0, 1.2, 1.2, 1.2); const dk = at(ell(DARK, .95, .95, .5), 0, 2.0, 1.0); g.add(dk);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; k.tooth(Math.sin(a) * .85, 2.0 + Math.cos(a) * .85, 1.1, .14); const t = g.children[g.children.length - 1]; t.rotation.set(Math.PI / 2 + Math.cos(a) * .6, 0, -Math.sin(a) * .6); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; k.spike(Math.sin(a) * 1.1, 2.0 + Math.cos(a) * 1.1, -.2, .14, .8, Math.sin(a), Math.cos(a), -.3); }
+    k.eye(.7, 2.8, .5, .14); k.eye(-.7, 2.8, .5, .14);
+    U.hover = 1; U.spdM = 1.3; U.scale = 1 / 3.2; U.anim = t => { g.rotation.z = Math.sin(t * 1.5) * .1; }; return g; }}
+};
+const HKEYS = Object.keys(HUNT);
+function pickHunter() {
+  const ok = HKEYS.filter(k => HUNT[k].min <= S.stage); const w = ok.map((k, i) => 1 + (HUNT[k].min > S.stage - 40 ? 1.5 : 0));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < ok.length; i++) { r -= w[i]; if (r <= 0) return ok[i]; } return ok[0];
+}
+function makePredator(type) { const m = HUNT[type || 'brute'].fn(); m.userData.type = type || 'brute'; return m; }
 function setMood(p, edible) {
   if (p.edible === edible) return; p.edible = edible;
   for (const [m, h, s] of p.mesh.userData.parts) m.material = edible ? s : h;
@@ -723,10 +1439,10 @@ function setMood(p, edible) {
 /* ---------------- Game state ---------------- */
 const S = {state:'menu', stage:0, score:0, best:0, invul:0, dashT:0, dashCD:0, shake:0, pop:0, flash:0, won:false, t:0, camYaw:0.4, zoom:1, danger:0};
 try { S.best = +localStorage.getItem('primordial_best') || 0; } catch (e) {}
-S.skin = null; // appearance override: a form index you've unlocked, or null to match your evolution
-try { const v = localStorage.getItem('primordial_skin'); if (v !== null && v !== '' && isFinite(+v)) S.skin = clamp(Math.round(+v), 0, MAXEVO); } catch (e) {}
-const shownIdx = () => (S.skin != null && S.skin <= Math.max(S.stage, S.best)) ? S.skin : S.stage;
-function saveSkin() { try { localStorage.setItem('primordial_skin', S.skin == null ? '' : S.skin); } catch (e) {} }
+S.skin = null; // old look-only setting from an earlier build; looks now always match your evolution
+try { localStorage.removeItem('primordial_skin'); } catch (e) {}
+const shownIdx = () => S.stage;
+function saveSkin() {}
 const P = {pos:new THREE.Vector3(), vel:new THREE.Vector3(), kb:new THREE.Vector3(), head:0, pr:prOf(0), holder:new THREE.Group(), model:null, speedN:0, chomp:0};
 scene.add(P.holder);
 const glowTex = (() => {
@@ -741,11 +1457,11 @@ function setModel() {
   if (P.model) P.holder.remove(P.model);
   P.model = buildForm(shownIdx()); P.holder.add(P.model);
 }
-const viewR = () => 14 * P.pr + 20;
+const viewR = () => 5 * P.pr + 9;
 const foods = [], preds = [], scenery = [];
 
 function pickKind() {
-  const c = S.stage / 2.2; let tot = 0; const w = [];
+  const c = Math.min(NK - 1, kcOf(S.stage)); let tot = 0; const w = [];
   for (let k = 0; k < KINDS.length; k++) { const d = Math.abs(k - c), x = d > 2.2 ? 0 : Math.max(.15, 1.7 - d); w.push(x); tot += x; }
   let r = Math.random() * tot; for (let k = 0; k < w.length; k++) { r -= w[k]; if (r <= 0) return k; } return 0;
 }
@@ -755,14 +1471,14 @@ function ringPos(lo, hi, even) {
 }
 function spawnFood(f, first) {
   if (f.mesh) scene.remove(f.mesh);
-  const k = pickKind(), r = kindR(k), R = viewR(), lo = P.pr * 2.5 + 3, [x, z] = first ? ringPos(lo, R, true) : ringPos(R * .85, R * 1.1);
-  f.kind = k; f.r = r; f.mesh = makeFood(k); f.mesh.scale.setScalar(r); f.x = x; f.z = z; f.h = rand(0, TAU); f.ph = rand(0, TAU); f.moving = 0; f.wt = 0;
+  const k = pickKind(), r = kindR(k) * Math.max(1, prOf(S.stage) / prOf(200)), R = viewR(), lo = P.pr * 2.5 + 3, [x, z] = first ? ringPos(lo, R, true) : ringPos(R * .85, R * 1.1);
+  f.vm = Math.max(1, Math.pow(S.stage / 200, 1.35)); f.kind = k; f.r = r; f.mesh = makeFood(k); f.mesh.scale.setScalar(r); f.x = x; f.z = z; f.h = rand(0, TAU); f.ph = rand(0, TAU); f.moving = 0; f.wt = 0;
   f.mesh.position.set(x, 0, z); scene.add(f.mesh);
 }
 function spawnPred(p, first) {
   if (p.mesh) scene.remove(p.mesh);
   const R = viewR(), [x, z] = first ? ringPos(R * .5, R, false) : ringPos(R * .9, R * 1.1);
-  p.r = P.pr * rand(1.5, 2.3); p.mesh = makePredator(); p.mesh.scale.setScalar(p.r * p.mesh.userData.scale);
+  p.r = P.pr * rand(1.5, 2.3); p.type = pickHunter(); p.mesh = makePredator(p.type); p.mesh.scale.setScalar(p.r * p.mesh.userData.scale);
   p.x = x; p.z = z; p.h = rand(0, TAU); p.edible = null; p.wt = 0; p.mesh.position.set(x, 0, z); p.sh = new THREE.Mesh(shadow.geometry, shadow.material); p.sh.rotation.x = -Math.PI / 2; p.sh.position.y = .03; scene.add(p.sh);
   scene.add(p.mesh);
 }
@@ -847,7 +1563,7 @@ function tone(f, d, type, vol, when, slide) {
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
   g.gain.setValueAtTime(vol || .07, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02);
 }
-const sfxEat = k => tone(300 + k * 45 + rand(0, 40), .11, 'triangle', .08, 0, 260);
+const sfxEat = k => tone(300 + Math.min(k, 14) * 45 + rand(0, 40), .11, 'triangle', .08, 0, 260);
 const sfxEvolve = () => [392, 494, 587, 784, 988].forEach((f, i) => tone(f, .35, 'triangle', .09, i * .09));
 const sfxHurt = () => tone(220, .3, 'sawtooth', .09, 0, -150);
 const sfxDash = () => tone(180, .25, 'sine', .07, 0, 420);
@@ -855,11 +1571,11 @@ const sfxDash = () => tone(180, .25, 'sine', .07, 0, 420);
 /* ---------------- HUD ---------------- */
 const el = {evo:$('evoNum'), score:$('score'), name:$('formName'), fill:$('fill'), next:$('nextName'), need:$('need'), dash:$('dashFill'), hurt:$('hurt')};
 let hudKey = '';
-const PIPS = []; for (let i = 0; i < MAXEVO; i++) { const p = document.createElement('i'); $('pips').appendChild(p); PIPS.push(p); }
+const NPIP = 100, PIPS = []; for (let i = 0; i < NPIP; i++) { const p = document.createElement('i'); $('pips').appendChild(p); PIPS.push(p); }
 function hud() {
   const s = S.stage, max = s >= MAXEVO, lo = T[s], hi = max ? lo : T[s + 1];
   const key = s + '|' + S.score; if (key === hudKey) return; hudKey = key;
-  PIPS.forEach((p, i) => { p.className = i < s ? 'on' : i === s ? 'cur' : ''; });
+  const pc = Math.min(NPIP, Math.floor(s * NPIP / MAXEVO)); PIPS.forEach((p, i) => { p.className = i < pc ? 'on' : i === pc ? 'cur' : ''; });
   el.evo.textContent = `Evolution ${s} / ${MAXEVO}`; el.score.textContent = `${S.score} pts`; el.name.textContent = FORMS[s].name;
   el.fill.style.width = (max ? 100 : clamp((S.score - lo) / (hi - lo), 0, 1) * 100) + '%';
   el.next.textContent = max ? 'Final form reached' : `Next: ${FORMS[s + 1].name}`; el.need.textContent = max ? 'MAX' : `${S.score - lo} / ${hi - lo}`;
@@ -887,7 +1603,7 @@ function preview(i, locked) {
     const wrap = new THREE.Group(), m = buildForm(i); m.scale.setScalar(1.5 / m.userData.hext); m.userData.update(1.1, .25); wrap.add(m); wrap.rotation.y = .75; PV.scene.add(wrap);
     PV.scene.overrideMaterial = locked ? PV.sil : null;
     wrap.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(wrap), sp = new THREE.Sphere(); box.getBoundingSphere(sp);
-    const dist = sp.radius / Math.sin(THREE.MathUtils.degToRad(16)) * 1.02;
+    const sz = box.getSize(new THREE.Vector3()), need = Math.max(sz.y, sz.x / 1.3) / 2, dist = Math.min(sp.radius / Math.sin(THREE.MathUtils.degToRad(16)) * 1.02, need / Math.tan(THREE.MathUtils.degToRad(16)) * 1.15 + sz.z * .35);
     PV.cam.position.set(sp.center.x, sp.center.y + sp.radius * .55, sp.center.z + dist); PV.cam.lookAt(sp.center);
     PV.r.render(PV.scene, PV.cam); const url = PV.r.domElement.toDataURL('image/png'); PV.scene.remove(wrap); PV.scene.overrideMaterial = null;
     return PV.cache[key] = url;
@@ -897,26 +1613,29 @@ function wearForm(i) {
   if (i > Math.max(S.stage, S.best)) return;
   // Choosing a form jumps straight to that evolution: your size, stats and points all change to match.
   S.skin = null; saveSkin(); S.stage = i; S.score = T[i]; hudKey = ''; setModel(); if (S.state !== 'play') P.pr = prOf(i);
-  S.pop = 1; S.shake = .6; S.flash = .4; if (S.state !== 'play') S.snap = true; S.invul = Math.max(S.invul, 1);
+  if (S.state === 'play') fillWorld(); S.pop = 1; S.shake = .6; S.flash = .4; if (S.state !== 'play') S.snap = true; S.invul = Math.max(S.invul, 1);
   burst(P.pos.x, P.pr * 1.1, P.pos.z, 0xffe9a8, 70, P.pr * 7, P.pr * .4, 1.1); ring.visible = true; ringT = 1; ring.position.set(P.pos.x, .1, P.pos.z);
   sfxEvolve(); buildDex();
   if (S.state === 'play') { const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); showBanner(FORMS[i].name, FORMS[i].desc); $('dex').hidden = true; }
 }
+let STR = null;
+function statRange() { if (STR) return STR; STR = {}; for (const k of ['spd', 'mag', 'bite', 'dash']) { const v = FORMS.map(f => f.stats[k]); STR[k] = [Math.min(...v), Math.max(...v)]; } return STR; }
 function statBars(st) {
   const w = document.createElement('div'); w.className = 'stats';
-  [['Speed', st.spd / 1.5], ['Grab', st.mag / 2], ['Bite', st.bite / 1.8], ['Dash', st.dash / 3.2]].forEach(([n, v]) => {
+  [['Speed', 'spd'], ['Grab', 'mag'], ['Bite', 'bite'], ['Dash', 'dash']].map(([n, k]) => [n, .12 + .88 * (st[k] - statRange()[k][0]) / (statRange()[k][1] - statRange()[k][0] || 1)]).forEach(([n, v]) => {
     const r = document.createElement('div'), l = document.createElement('em'), bar = document.createElement('u'), f = document.createElement('i');
     l.textContent = n; f.style.width = Math.round(clamp(v, .1, 1) * 100) + '%'; bar.appendChild(f); r.append(l, bar); w.appendChild(r);
   });
   return w;
 }
 function buildDex() {
-  const g = $('dexGrid'); g.textContent = '';
+  const g = $('dexGrid'); g.textContent = ''; const jobs = []; const tok = ++dexTok;
   const seen = Math.max(S.stage, S.best), shown = shownIdx();
-  FORMS.forEach((f, i) => {
+  const lim = Math.min(FORMS.length - 1, seen + 12), io = ('IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); jobs.push(e.target); } }), {root:$('dex'), rootMargin:'300px'}) : null;
+  FORMS.slice(0, lim + 1).forEach((f, i) => {
     const ok = i <= seen, d = document.createElement('button'); d.type = 'button'; d.disabled = !ok;
     d.className = 'dc' + (ok ? '' : ' lock') + (i === shown ? ' cur' : '');
-    const img = document.createElement('img'); img.alt = ok ? f.name : 'Locked form'; img.src = preview(i, !ok);
+    const img = document.createElement('img'); img.alt = ok ? f.name : 'Locked form'; img.dataset.i = i; img.dataset.lk = ok ? '' : '1'; if (io) io.observe(img); else jobs.push(img);
     const a = document.createElement('small'); a.textContent = i === 0 ? 'Start' : `Evolution ${i}`;
     const b = document.createElement('b'); b.textContent = ok ? f.name : '???';
     const c = document.createElement('span'); c.textContent = ok ? f.desc : `Reach ${T[i]} points.`;
@@ -926,7 +1645,11 @@ function buildDex() {
     if (ok) d.addEventListener('click', () => wearForm(i));
     g.appendChild(d);
   });
+  if (lim < FORMS.length - 1) { const m = document.createElement('p'); m.className = 'dexNote'; m.style.gridColumn = '1/-1'; m.textContent = `${FORMS.length - 1 - lim} more forms are still hidden. Keep evolving to discover them.`; g.appendChild(m); }
+  const run = () => { if (tok !== dexTok) return; for (let n = 0; n < 3 && jobs.length; n++) { const im = jobs.shift(); im.src = preview(+im.dataset.i, !!im.dataset.lk); } requestAnimationFrame(run); };
+  run();
 }
+let dexTok = 0;
 
 /* ---------------- Gameplay ---------------- */
 const speedOf = (r, spd) => 7 * Math.pow(r, .85) * spd;
@@ -941,13 +1664,13 @@ function evolve() {
   if (S.stage === MAXEVO && !S.won) { S.won = true; setTimeout(() => { if (S.state === 'play') $('win').hidden = false; }, 3200); }
 }
 function eatFood(f) {
-  const K = KINDS[f.kind]; S.score += K.val; P.chomp = 1;
+  const K = KINDS[f.kind], val = Math.round(K.val * (f.vm || 1)); S.score += val; P.chomp = 1;
   tmpV.set(f.x, f.r * 1.2, f.z); burst(f.x, f.r, f.z, K.col, 10, f.r * 6 + 2, Math.max(.15, f.r * .35), .6);
-  pop('+' + K.val, tmpV.set(f.x, P.pr * 1.8, f.z)); sfxEat(f.kind);
+  pop('+' + val, tmpV.set(f.x, P.pr * 1.8, f.z)); sfxEat(f.kind);
   spawnFood(f, false);
 }
 function eatPred(p) {
-  const v = Math.round(4 * KINDS[Math.min(9, Math.floor(S.stage / 2.2))].val + 6); S.score += v; P.chomp = 1; S.shake = .4;
+  const v = Math.round((4 * KINDS[Math.min(NK - 1, Math.floor(kcOf(S.stage)))].val + 6) * Math.max(1, Math.pow(S.stage / 200, 1.35))); S.score += v; P.chomp = 1; S.shake = .4;
   burst(p.x, p.r, p.z, 0x3fd0d8, 40, p.r * 5, p.r * .25, .9); pop('+' + v + ' hunter!', tmpV.set(p.x, P.pr * 2.2, p.z), 'big'); sfxEat(9); spawnPred(p, false);
 }
 function hurt(p) {
@@ -1021,14 +1744,13 @@ function update(dt, t) {
   shadow.position.set(P.pos.x, .03, P.pos.z); shadow.scale.setScalar(P.pr * 1.15);
 
   // foods
-  const pr = P.pr, eatR = pr * .85 * st.bite;
+  const pr = P.pr, eatR = pr * .85 * st.bite * (1 + (st.mag - 1) * .06);
   for (const f of foods) {
     const dx = f.x - P.pos.x, dz = f.z - P.pos.z, d = Math.hypot(dx, dz), K = KINDS[f.kind];
-    if (d > R * 1.25 || (f.kind < Math.floor(S.stage / 2.2) - 2 && d > R * .45)) { spawnFood(f, false); continue; }
-    if (f.kind < 2) {
+    if (d > R * 1.25 || (f.kind < Math.floor(Math.min(NK - 1, kcOf(S.stage))) - 2 && d > R * .45)) { spawnFood(f, false); continue; }
+    if (K.float) {
       f.mesh.position.set(f.x, f.r * 1.6 + Math.sin(t * 2 + f.ph) * f.r * .35, f.z);
       if (f.mesh.userData.spin) f.mesh.rotation.y += dt * 1.5;
-      if (play && d < pr * 2.6 * st.mag + f.r) { const pull = spd * 1.1 * dt / Math.max(d, .01); f.x -= dx * Math.min(1, pull); f.z -= dz * Math.min(1, pull); }
     } else {
       f.wt -= dt; if (f.wt <= 0) { f.h += rand(-1.2, 1.2); f.wt = rand(.6, 2); f.moving = Math.random() < .6 ? 1 : 0; }
       let fl = play && d < pr * 5 + f.r * 3, hd = f.h, v = f.moving * f.r * 2.2;
@@ -1040,21 +1762,21 @@ function update(dt, t) {
     if (play && Math.hypot(f.x - P.pos.x, f.z - P.pos.z) < eatR + f.r) eatFood(f);
   }
   // preds
-  const maxP = Math.min(4, 1 + Math.floor(S.stage / 3)); let danger = 0;
+  const maxP = Math.min(S.stage > 80 ? 6 : 4, 1 + Math.floor(S.stage / 3)); let danger = 0;
   while (preds.length < maxP) { const p = {mesh:null}; preds.push(p); spawnPred(p, true); }
   for (let i = preds.length - 1; i >= 0; i--) {
     const p = preds[i], dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = Math.hypot(dx, dz);
     const harmful = p.r > pr * 1.05, edible = pr > p.r * 1.1; setMood(p, edible);
     if (d > R * 1.3 || (i >= maxP)) { if (i >= maxP) { scene.remove(p.mesh, p.sh); preds.splice(i, 1); } else spawnPred(p, false); continue; }
     let hd = p.h, v = speedOf(p.r, 1) * .14;
-    if (play && harmful && d < pr * 12 + 14) { hd = Math.atan2(-dx, -dz); v = speedOf(p.r, 1) * .4; if (S.invul > 0) v *= .4; }
-    else if (play && edible && d < pr * 10) { hd = Math.atan2(dx, dz); v = speedOf(p.r, 1) * .6; }
+    if (play && harmful && d < pr * 12 + 14) { hd = Math.atan2(-dx, -dz); v = speedOf(p.r, 1) * .4 * (p.mesh.userData.spdM || 1); if (S.invul > 0) v *= .4; }
+    else if (play && edible && d < pr * 10) { hd = Math.atan2(dx, dz); v = speedOf(p.r, 1) * .6 * (p.mesh.userData.spdM || 1); }
     else { p.wt -= dt; if (p.wt <= 0) { p.h += rand(-1.5, 1.5); p.wt = rand(1, 3); } hd = p.h; }
     p.h = hd; p.x += Math.sin(hd) * v * dt; p.z += Math.cos(hd) * v * dt;
     let dh = hd - p.mesh.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); p.mesh.rotation.y += dh * Math.min(1, 6 * dt);
-    p.mesh.position.set(p.x, 0, p.z); p.sh.position.set(p.x, .03, p.z); p.sh.scale.setScalar(p.r * 1.1);
+    p.mesh.position.set(p.x, (p.mesh.userData.hover || 0) * p.r * p.mesh.userData.scale + (p.mesh.userData.hover ? Math.sin(t * 2 + p.x) * p.r * .08 : 0), p.z); p.sh.position.set(p.x, .03, p.z); p.sh.scale.setScalar(p.r * 1.1);
     const mv = v > .5 ? 1 : .2; for (const [pv, ph] of p.mesh.userData.legs) pv.rotation.x = Math.sin(t * 8 + (ph > 0 ? 0 : Math.PI)) * .5 * mv;
-    p.mesh.userData.tail.forEach((q, j) => { q.rotation.y = Math.sin(t * 4 - j * .7) * .35; });
+    p.mesh.userData.tail.forEach((q, j) => { q.rotation.y = Math.sin(t * 4 - j * .7) * .35; }); if (p.mesh.userData.anim) p.mesh.userData.anim(t, mv);
     if (play) {
       if (harmful) danger = Math.max(danger, clamp(1 - d / (pr * 7 + p.r * 2), 0, 1));
       if (harmful && S.invul <= 0 && d < pr * .75 + p.r * .8) hurt(p);
@@ -1073,8 +1795,8 @@ function update(dt, t) {
   _c.setHex(era.gnd); ground.material.color.lerp(_c, 1 - Math.exp(-1.5 * dt));
   _c.setHex(era.rock); SM.forEach((m, i) => { m.color.lerp(_c, 1 - Math.exp(-1.5 * dt)); if (i === 2) m.emissive.copy(m.color).multiplyScalar(.25); });
   // ground follow
-  const cell = Math.max(6, P.pr * 5), rep = GSIZE / cell;
-  ground.position.set(P.pos.x, 0, P.pos.z); gtex.repeat.set(rep, rep); gtex.offset.set(P.pos.x / cell, -P.pos.z / cell);
+  const cell = Math.max(6, P.pr * 5), gsc = Math.max(1, viewR() * 3 / GSIZE), rep = GSIZE * gsc / cell;
+  ground.scale.setScalar(gsc); ground.position.set(P.pos.x, 0, P.pos.z); gtex.repeat.set(rep, rep); gtex.offset.set(P.pos.x / cell, -P.pos.z / cell);
   // ring
   if (ringT > 0) { ringT = Math.max(0, ringT - dt * .9); const k = 1 - ringT; ring.scale.setScalar(Math.max(.01, P.pr * (1 + k * 14))); ring.material.opacity = ringT * .8; if (ringT === 0) ring.visible = false; }
   // camera
@@ -1084,7 +1806,7 @@ function update(dt, t) {
   S.shake = Math.max(0, S.shake - dt * 1.6);
   const sh = S.shake * S.shake * P.pr * .35; camera.position.x += rand(-sh, sh); camera.position.y += rand(-sh, sh);
   camera.lookAt(P.pos.x, P.pr * .7, P.pos.z);
-  scene.fog.near = D * 1.3; scene.fog.far = R * 1.5; camera.far = R * 4;
+  scene.fog.near = D * 1.3; scene.fog.far = R * 1.5; camera.far = R * 4; camera.near = Math.max(.1, P.pr * .04);
   camera.updateProjectionMatrix();
   // HUD
   if (play && S.stage < MAXEVO && S.score >= T[S.stage + 1]) evolve();
@@ -1189,7 +1911,7 @@ function resetRun() {
   [...preds].forEach(p => { scene.remove(p.mesh); p.sh && scene.remove(p.sh); }); preds.length = 0;
   setModel(); fillWorld(); buildDex();
 }
-function setMenuBest() { $('best').textContent = S.best > 0 ? `Furthest form so far: ${FORMS[S.best].name} (evolution ${S.best})` : ''; }
+function setMenuBest() { $('best').textContent = 'Build 7 · ' + (S.best > 0 ? `Furthest form so far: ${FORMS[S.best].name} (evolution ${S.best})` : 'Pick any reached form in Forms to jump to it'); }
 function toggleMute() { muted = !muted; $('muteBtn').textContent = muted ? 'Sound off' : 'Sound on'; }
 $('muteBtn').addEventListener('click', toggleMute);
 $('nameIn').value = NET.name;
@@ -1216,7 +1938,7 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-window.__dbg = {S, P, setStage(n) { S.stage = clamp(n, 0, MAXEVO); S.score = T[S.stage]; setModel(); hudKey = ''; P.pr = prOf(S.stage); }, preds, foods};
+window.__dbg = {HUNT, makePredator, HKEYS, setMood, makeFood, KINDS, scene, buildForm, preview, FORMS, S, P, setStage(n) { S.stage = clamp(n, 0, MAXEVO); S.score = T[S.stage]; setModel(); hudKey = ''; P.pr = prOf(S.stage); }, preds, foods};
 })();
 </script>
 
