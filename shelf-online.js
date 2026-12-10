@@ -120,6 +120,7 @@
         onConnection: function (fn) {
           if (typeof fn !== 'function') return function () {};
           connCbs.push(fn);
+          setTimeout(function () { call(fn, joined); }, 0);              // report the current state straight away
           return function () { connCbs = connCbs.filter(function (f) { return f !== fn; }); };
         },
         on: function (ev, fn) {

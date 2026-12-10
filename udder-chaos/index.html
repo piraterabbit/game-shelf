@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Udder Chaos: cow hide and seek</title>
+<meta name="claude:search" content="A 3D farmyard hide and seek game, solo or online with friends using a game code. Play as a cow hiding in a herd whose every cow copies your coat, or as a farmer with a tranquiliser dart gun who loses one of three lives for every innocent cow darted. Includes a skin shop for cow coats, farmer outfits and dart guns, paid for with coins won in rounds. Prop-hunt style party game with a barn, hay bales, pond and tractor.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, sunny, barnyard party game
+   IDEA: a county-fair poster pinned over a realistic low-poly 3D pasture
+   PICTURE: the farm itself, full-bleed 3D, herd wandering behind every screen
+   COLOUR and TYPE: sky blue field, barn red, hay yellow, dark bark ink; Lilita One signage + Nunito
+   LAYOUT: centred fair-poster menu over the scene, HUD chips pinned to corners */
+:root{color-scheme:light;--ink:#2a1a12;--barn:#a63a2b;--hay:#ffc93c;--paper:#fffdf8;--grass:#3e8a2e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfdde2;font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink)}
+#stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.ov.on{display:flex}
+#shop,#end{background:rgba(30,40,15,.5)}
+h1,h2,.btn,.chip{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:clamp(48px,9vw,104px);line-height:1;color:#fff;margin:0;text-shadow:0 6px 0 var(--barn),0 12px 24px rgba(0,0,0,.25);text-align:center}
+h2{font-size:28px;line-height:1.1;margin:0 0 8px}
+.mwrap{width:min(940px,100%);display:flex;flex-direction:column;align-items:center;gap:18px;margin:auto}
+.sub{margin:0;color:#fff;font-weight:800;font-size:18px;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.45);max-width:560px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px;width:100%}
+.role{background:var(--paper);border-radius:20px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.12),0 18px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:10px}
+.role p{margin:0;flex:1}
+.role.cow{border-top:10px solid var(--hay)}.role.farm{border-top:10px solid var(--barn)}
+.btn{font-size:20px;padding:12px 22px;min-height:48px;border:0;border-radius:14px;background:var(--hay);color:var(--ink);box-shadow:0 5px 0 #c9951a;cursor:pointer}
+.btn.red{background:var(--barn);color:#fff;box-shadow:0 5px 0 #8a2119}
+.btn.ghost{background:#fff;box-shadow:0 5px 0 #c9c2b4}
+.btn.sm{font-size:16px;padding:8px 14px;min-height:44px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn:disabled{opacity:.6;cursor:default;transform:none}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
+.coins{background:#fff;border-radius:999px;padding:6px 16px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.coins b{color:#b07800;font-family:'Lilita One';font-weight:400;font-size:20px}
+.keys{margin:0;color:#fff;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6);text-align:center;font-size:14px}
+.mrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.panel{background:var(--paper);border-radius:22px;padding:22px;width:min(900px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.panel.small{width:min(440px,100%);text-align:center}
+.ph{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ph h2{flex:1;margin:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.tabs button{font:700 15px Nunito,sans-serif;border:2px solid #e3dccd;background:#fff;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.note{margin:4px 0 14px;font-size:14px;color:#6b5a4c}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{border:2px solid #ece5d6;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.card.eq{border-color:var(--grass);background:#f3fbef}
+.card img{width:100%;aspect-ratio:4/3;border-radius:10px;background:linear-gradient(#9fc0d8,#dfe7e6 60%,#76904a 60%)}
+.card b{font-weight:800;font-size:15px;line-height:1.25}
+.earn{font:28px 'Lilita One';color:#b07800;margin:6px 0 16px}
+#endM{margin:4px 0}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud .top{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:rgba(255,253,248,.94);border-radius:12px;padding:6px 12px;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap}
+.chip small{font:700 13px Nunito,sans-serif;color:#6b5a4c}
+.grow{flex:1}
+#quit{pointer-events:auto}
+.hrt{color:#e0303a;font-size:20px;margin-left:2px}.hrt.off{color:#b9b0a4;opacity:.6}
+#sus{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));background:rgba(255,253,248,.94);border-radius:14px;padding:8px 12px 10px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+#sus .lab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;gap:8px}
+.bar{height:12px;background:#e6dfd2;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5cb85c,#ffc93c 55%,#e0303a);border-radius:99px;transition:width .15s}
+#eye{font-size:13px;font-weight:700;color:#6b5a4c;margin-top:3px}
+#eye.seen{color:var(--barn)}
+#cross{position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%)}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#cross:before{left:19px;top:8px;width:2px;height:24px}#cross:after{top:19px;left:8px;height:2px;width:24px}
+#cross svg{position:absolute;inset:0}
+#warn{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:var(--barn);color:#fff;font:20px 'Lilita One';padding:6px 16px;border-radius:12px;display:none;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:translateX(-50%) scale(1.07)}}
+#help{position:absolute;left:10px;bottom:18px;max-width:300px;font-size:13px;background:rgba(42,26,18,.78);color:#fff;border-radius:12px;padding:8px 12px}
+#lockHint{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:rgba(42,26,18,.8);color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;font-size:14px}
+#toast{position:fixed;left:50%;top:108px;transform:translateX(-50%);background:#fff;border-radius:14px;padding:10px 18px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .3s;pointer-events:none;max-width:min(520px,92vw);text-align:center}
+#toast.on{opacity:1}
+#flash{position:fixed;inset:0;background:radial-gradient(transparent 40%,rgba(224,48,58,.55));opacity:0;pointer-events:none;transition:opacity .5s}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px;text-align:left}
+.field input,#mpCode{font:700 16px Nunito,sans-serif;padding:10px 12px;border:2px solid #e3dccd;border-radius:12px;min-height:44px;width:100%;background:#fff;color:var(--ink)}
+#mpCode{width:8em;text-transform:uppercase;letter-spacing:.2em;text-align:center}
+.mpp{display:flex;flex-direction:column;gap:14px;text-align:left}
+.mpp .mrow{justify-content:flex-start}
+.codebig{font:44px 'Lilita One';letter-spacing:.12em;color:var(--barn);line-height:1}
+.rb{font:700 16px Nunito,sans-serif;border:2px solid #e3dccd;background:#fff;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer;color:var(--ink)}
+.rb[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#mpList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#mpList li{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #ece5d6;border-radius:12px;padding:8px 12px;font-weight:700}
+#mpList li span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;background:#eee6d6}
+.tag.f{background:#f4d5cf;color:#7d2a1f}.tag.c{background:#fbeec4;color:#6b5200}
+#mpOpen{display:flex;flex-direction:column;gap:6px}
+#mpOpen button{text-align:left}
+#blind{position:fixed;inset:0;background:#14100c;color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;font:28px 'Lilita One';text-align:center;padding:20px}
+#blind small{font:700 16px Nunito,sans-serif;opacity:.8}
+@media(max-width:760px){#help{display:none}.chip{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#warn{animation:none}}
+</style></head><body>
+<div id="stage"></div>
+
+<div id="hud" hidden>
+ <div class="top">
+  <div class="chip" id="hMode">Hiding</div>
+  <div class="chip" id="hTime">2:00</div>
+  <div class="chip"><small id="hLivesL">Farmer</small> <span id="hLives"></span></div>
+  <div class="grow"></div>
+  <div class="chip"><span id="hCoins">0</span> <small>coins</small></div>
+  <button class="btn sm ghost" id="quit">Menu</button>
+ </div>
+ <div id="sus"><div class="lab"><span>Farmer's suspicion of you</span><span id="susT">Calm</span></div><div class="bar"><i id="susB"></i></div><div id="eye">Out of sight</div></div>
+ <div id="cross"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#ffc93c" stroke-width="3" stroke-dasharray="100.5" id="ring" stroke-dashoffset="100.5" transform="rotate(-90 20 20)"/></svg></div>
+ <div id="warn">The farmer is aiming at you!</div>
+ <div id="help"></div>
+ <div id="lockHint">Click the field to steer with your mouse. Drag or arrow keys work too.</div>
+</div>
+<div id="blind"><span id="blindT">The cows are hiding</span><small>Your eyes are shut. You can move and shoot when the count ends.</small></div>
+<div id="toast"></div><div id="flash"></div>
+<div id="mp" class="ov"><div class="panel small mpp">
+ <div class="ph"><h2>Play online</h2><button class="btn sm ghost" id="mpX">Close</button></div>
+ <p class="note" id="mpStat">Connecting…</p>
+ <div id="mpA" class="mpp">
+  <label class="field">Your name<input id="mpName" maxlength="16" autocomplete="nickname"></label>
+  <div class="mrow"><button class="btn" id="mpCreate">Create a game</button></div>
+  <div class="mrow"><input id="mpCode" maxlength="4" placeholder="CODE" aria-label="Game code"><button class="btn ghost" id="mpJoin">Join with code</button></div>
+  <div id="mpOpen"></div>
+ </div>
+ <div id="mpB" class="mpp" hidden>
+  <div><small class="note">Game code, tell your friends</small><div class="codebig" id="mpCodeB"></div></div>
+  <p class="note">Roles are drawn at random when the round starts: about one farmer for every four players, everyone else hides as a cow.</p>
+  <ul id="mpList"></ul>
+  <p class="note" id="mpMsg"></p>
+  <div class="mrow"><button class="btn red" id="mpStart">Start round</button><button class="btn ghost" id="mpLeave">Leave game</button></div>
+ </div>
+</div></div>
+
+<div id="menu" class="ov on"><div class="mwrap">
+ <div class="coins"><b id="mCoins">100</b> coins</div>
+ <h1>Udder Chaos</h1>
+ <p class="sub">Barnyard hide and seek. One cow is a player in disguise, and every other cow copies its coat.</p>
+ <div class="roles">
+  <section class="role cow"><h2>Hide as the cow</h2><p>The herd copies your coat. Wander, graze and scatter when the farmer comes close, just like the others. Running while watched or standing still too long gives you away. Survive two minutes, or watch the farmer waste all 3 lives on innocent cows.</p><button class="btn" id="goHide">Play hider</button></section>
+  <section class="role farm"><h2>Seek as the farmer</h2><p>One of 16 identical cows is the hider. Look for the cow that freezes when you stare and sneaks off when you turn away, and listen for its higher moo. Every innocent cow you tranquilise costs one of your 3 lives.</p><button class="btn red" id="goSeek">Play seeker</button></section>
+ </div>
+ <div class="mrow"><button class="btn red" id="goOnline">Play online with friends</button><button class="btn ghost" id="goShop">Skin shop</button></div>
+ <p class="keys">WASD move · Shift run · Mouse look · Click to fire · E graze · Space moo · Best with keyboard and mouse</p>
+</div></div>
+
+<div id="shop" class="ov"><div class="panel">
+ <div class="ph"><h2>Skin shop</h2><div class="coins"><b id="sCoins">0</b> coins</div><button class="btn sm" id="shopX">Done</button></div>
+ <div class="tabs" role="tablist"><button data-t="cow" role="tab">Cow coats</button><button data-t="farmer" role="tab">Farmer outfits</button><button data-t="gun" role="tab">Dart guns</button></div>
+ <p class="note" id="sNote"></p>
+ <div id="grid"></div>
+</div></div>
+
+<div id="end" class="ov"><div class="panel small">
+ <h2 id="endT">You win!</h2><p id="endM"></p><p class="earn" id="endC"></p>
+ <div class="mrow"><button class="btn" id="again">Play again</button><button class="btn ghost" id="toMenu">Menu</button></div>
+</div></div>
+
+<script src="../shelf-online.js" data-channel="udder-chaos"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+let rnd=Math.random;const R=(a,b)=>a+rnd()*(b-a);
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const angDiff=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+const turn=(a,b,s)=>{const d=angDiff(a,b);return a+Math.max(-s,Math.min(s,d))};
+const txt=(el,v)=>{if(el._v!==v){el._v=v;el.textContent=v}};
+
+const COW=[
+ {id:'holstein',name:'Classic Holstein',price:0,base:'#f6f3ec',spot:'#1d1d1d'},
+ {id:'jersey',name:'Jersey Caramel',price:80,base:'#c58a4e',spot:'#8d5a2b'},
+ {id:'strawberry',name:'Strawberry Milk',price:150,base:'#ffd6e0',spot:'#ff6f91',muzzle:'#ff9db5'},
+ {id:'highland',name:'Shaggy Highland',price:200,base:'#b4612f',spot:'#7e3d17',pat:'shag'},
+ {id:'zebra',name:'Zebra Disguise',price:300,base:'#f4f4f4',spot:'#151515',pat:'stripes'},
+ {id:'golden',name:'Golden Calf',price:500,base:'#f3c641',spot:'#c8901a',metal:.55,rough:.35},
+ {id:'galaxy',name:'Galaxy Moo',price:750,base:'#22175a',spot:'#7b5cff',pat:'galaxy',muzzle:'#c7b8ff'}];
+const FARM=[
+ {id:'classic',name:'Classic Farmer',price:0,shirt:'#c0392b',overalls:'#2f5fa7',hat:'#e8c872',skin:'#f1c6a0'},
+ {id:'cowboy',name:'Dusty Cowboy',price:100,shirt:'#e6d6b4',overalls:'#6b4226',hat:'#4a2e1a',skin:'#d9a27a'},
+ {id:'pumpkin',name:'Pumpkin Patch',price:150,shirt:'#2e7d32',overalls:'#ef6c00',hat:'#5d4037',skin:'#f1c6a0'},
+ {id:'night',name:'Midnight Rancher',price:250,shirt:'#2a2a2e',overalls:'#121214',hat:'#3a3a40',skin:'#8d5a3b'},
+ {id:'astro',name:'Space Rancher',price:400,shirt:'#f2f2f2',overalls:'#ff7a1a',hat:'#e9eef5',skin:'#f1c6a0'},
+ {id:'royal',name:'Barn King',price:600,shirt:'#6a2c91',overalls:'#3d1a5c',hat:'#f4c430',skin:'#c68a64'}];
+const GUN=[
+ {id:'oak',name:'Oak Dart Rifle',price:0,body:'#8b5a2b',metal:'#5b6470'},
+ {id:'chrome',name:'Chrome Plated',price:120,body:'#cfd6de',metal:'#eef2f6',shine:1},
+ {id:'camo',name:'Hedgerow Camo',price:180,body:'#4f6b34',metal:'#2d3328',pat:'camo'},
+ {id:'neon',name:'Neon Rave',price:350,body:'#ff3fa4',metal:'#22e6ff',glow:1},
+ {id:'gold',name:'Solid Gold',price:600,body:'#f2c230',metal:'#ffe07a',shine:1}];
+const CATS={cow:COW,farmer:FARM,gun:GUN};
+const KEY='udderchaos.v1';
+let save={coins:100,owned:{cow:['holstein'],farmer:['classic'],gun:['oak']},eq:{cow:'holstein',farmer:'classic',gun:'oak'}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.owned&&s.eq)save=s}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const item=(cat,id)=>CATS[cat].find(i=>i.id===id)||CATS[cat][0];
+
+/* ---------- renderer ---------- */
+const host=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#cfdde2');scene.fog=new THREE.Fog('#cfdde2',60,190);
+const camera=new THREE.PerspectiveCamera(70,1,.05,400);scene.add(camera);
+scene.add(new THREE.HemisphereLight('#c4dcec','#4b5a2c',.7));
+const sun=new THREE.DirectionalLight('#ffdfb0',1.7);sun.position.set(55,42,20);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,far:200});scene.add(sun);
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(host);resize();
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9,flatShading:true},o));
+const hash=(x,y,z)=>{const v=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return v-Math.floor(v)};
+function jitter(geo,a){const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setXYZ(i,x+(hash(x,y,z)-.5)*a,y+(hash(y,z,x)-.5)*a,z+(hash(z,x,y)-.5)*a)}geo.computeVertexNormals();return geo}
+function mesh(geo,m,x=0,y=0,z=0,p){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;if(p)p.add(o);return o}
+const ico=(r,d,m,x,y,z,p,j=0)=>mesh(jitter(new THREE.IcosahedronGeometry(r,d),j),m,x,y,z,p);
+function box(w,h,d,m,x=0,y=0,z=0,p){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;if(p)p.add(o);return o}
+function cyl(rt,rb,h,m,x=0,y=0,z=0,p,seg=7){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;if(p)p.add(o);return o}
+function canvasTex(draw,n=256){const c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'),n);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+
+/* ---------- world ---------- */
+const solids=[],obs=[];
+const addC=(x,z,r)=>obs.push({c:1,x,z,r});
+const addB=(x,z,w,d)=>obs.push({c:0,x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});
+function free(x,z,r){if(Math.abs(x)>56||Math.abs(z)>56)return false;for(const o of obs){if(o.c){if(Math.hypot(x-o.x,z-o.z)<o.r+r)return false}else if(x>o.x0-r&&x<o.x1+r&&z>o.z0-r&&z<o.z1+r)return false}return true}
+function collide(e,r){
+ for(const o of obs){
+  if(o.c){const dx=e.x-o.x,dz=e.z-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>1e-4){e.x=o.x+dx/d*m;e.z=o.z+dz/d*m}}
+  else{const cx=Math.max(o.x0,Math.min(e.x,o.x1)),cz=Math.max(o.z0,Math.min(e.z,o.z1)),dx=e.x-cx,dz=e.z-cz,d=Math.hypot(dx,dz);
+   if(d<r){if(d>1e-4){e.x=cx+dx/d*r;e.z=cz+dz/d*r}else{const l=e.x-o.x0,rr=o.x1-e.x,t=e.z-o.z0,b=o.z1-e.z,m=Math.min(l,rr,t,b);if(m===l)e.x=o.x0-r;else if(m===rr)e.x=o.x1+r;else if(m===t)e.z=o.z0-r;else e.z=o.z1+r}}}
+ }
+ e.x=Math.max(-57,Math.min(57,e.x));e.z=Math.max(-57,Math.min(57,e.z));
+}
+(function world(){rnd=mulberry(90210);
+ const sky=new THREE.SphereGeometry(260,24,12),sc=[],top=new THREE.Color('#5d93c9'),hor=new THREE.Color('#d6e2e4');
+ for(let i=0;i<sky.attributes.position.count;i++){const c=hor.clone().lerp(top,Math.max(0,sky.attributes.position.getY(i)/260)**.6).convertSRGBToLinear();sc.push(c.r,c.g,c.b)}
+ sky.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));scene.add(new THREE.Mesh(sky,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false})));
+ let gg=new THREE.PlaneGeometry(300,300,110,110);gg.rotateX(-Math.PI/2);
+ const gp=gg.attributes.position;for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i),e=Math.max(0,Math.max(Math.abs(x),Math.abs(z))-62);gp.setY(i,(hash(x,0,z)-.5)*.22+Math.min(e,45)*.3+(hash(z,1,x)-.5)*Math.min(e,30)*.12)}
+ gg=gg.toNonIndexed();gg.computeVertexNormals();const gc=[],pal=['#5f7f31','#56762c','#6a8736','#4f6d28','#738c3b'].map(c=>new THREE.Color(c).convertSRGBToLinear());
+ for(let i=0;i<gg.attributes.position.count;i+=3){const c=pal[Math.floor(hash(gg.attributes.position.getX(i),2,gg.attributes.position.getZ(i))*pal.length)];for(let k=0;k<3;k++)gc.push(c.r,c.g,c.b)}
+ gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));
+ const ground=new THREE.Mesh(gg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}));ground.receiveShadow=true;scene.add(ground);
+ const wood=M('#76583c');
+ for(let i=-59;i<=59;i+=4){box(.25,1.4,.25,wood,i,.7,-59,scene);box(.25,1.4,.25,wood,i,.7,59,scene);box(.25,1.4,.25,wood,-59,.7,i,scene);box(.25,1.4,.25,wood,59,.7,i,scene)}
+ for(const y of [.55,1.1]){box(118,.14,.1,wood,0,y,-59,scene);box(118,.14,.1,wood,0,y,59,scene);box(.1,.14,118,wood,-59,y,0,scene);box(.1,.14,118,wood,59,y,0,scene)}
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2+R(-.1,.1),d=R(95,130),h=ico(R(18,32),2,M(pick(['#5d7b37','#667f3c','#526f31','#6e8048'])),Math.sin(a)*d,-2,Math.cos(a)*d,scene,4);h.scale.y=.35;h.castShadow=false}
+ const cl=M('#f4f1ea',{roughness:1});for(let i=0;i<9;i++){const g=new THREE.Group();for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(R(3,6),0),cl);s.position.set(k*4-6,R(-1,1),R(-2,2));s.scale.y=.6;g.add(s)}g.position.set(R(-110,110),R(45,65),R(-110,110));scene.add(g)}
+ // barn
+ const bx=-30,bz=-26,red=M('#8e3a2c'),white=M('#e6dfd0');
+ solids.push(box(14,7,10,red,bx,3.5,bz,scene));
+ const sh=new THREE.Shape();sh.moveTo(-7.6,0);sh.lineTo(7.6,0);sh.lineTo(0,4.6);sh.lineTo(-7.6,0);
+ const rg=new THREE.ExtrudeGeometry(sh,{depth:10.8,bevelEnabled:false});rg.translate(0,0,-5.4);
+ const roof=new THREE.Mesh(rg,M('#4c4a47',{metalness:.3,roughness:.7}));roof.position.set(bx,7,bz);roof.castShadow=true;scene.add(roof);solids.push(roof);
+ box(5,5.4,.12,M('#6e2c22'),bx,2.7,bz+5.03,scene);
+ const t1=box(.35,7,.14,white,bx,2.7,bz+5.1,scene);t1.rotation.z=.75;const t2=box(.35,7,.14,white,bx,2.7,bz+5.1,scene);t2.rotation.z=-.75;
+ box(5.6,.35,.14,white,bx,5.5,bz+5.1,scene);box(.35,5.6,.14,white,bx-2.7,2.8,bz+5.1,scene);box(.35,5.6,.14,white,bx+2.7,2.8,bz+5.1,scene);
+ box(1.8,1.5,.1,M('#3a2a22'),bx,8.6,bz+5.42,scene);
+ addB(bx,bz,14.4,10.4);
+ // silo
+ const sx=-19,sz=-31;solids.push(cyl(2.4,2.4,12,M('#c9ccd1',{metalness:.3,roughness:.6}),sx,6,sz,scene,20));
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(2.45,20,10,0,Math.PI*2,0,Math.PI/2),M('#9aa1aa',{metalness:.4,roughness:.5}));dome.position.set(sx,12,sz);dome.castShadow=true;scene.add(dome);
+ addC(sx,sz,2.6);
+ // pond
+ const pond=new THREE.Mesh(new THREE.CircleGeometry(7.5,40),M('#3b6f80',{roughness:.08,metalness:.2,flatShading:false}));pond.rotation.x=-Math.PI/2;pond.position.set(24,.04,22);scene.add(pond);
+ const sand=new THREE.Mesh(new THREE.CircleGeometry(8.4,40),M('#a89470'));sand.rotation.x=-Math.PI/2;sand.position.set(24,.02,22);sand.receiveShadow=true;scene.add(sand);
+ for(let i=0;i<14;i++){const a=R(0,6.28);box(.08,R(.8,1.5),.08,M('#4d7d2a'),24+Math.sin(a)*7.9,.6,22+Math.cos(a)*7.9,scene)}
+ addC(24,22,7.6);
+ // tractor
+ const tr=new THREE.Group();tr.position.set(10,0,-18);tr.rotation.y=.5;scene.add(tr);
+ const tg=M('#3d6e34'),tb=M('#1d1d1d'),ty=M('#ffc93c');
+ solids.push(box(1.9,1.2,3.2,tg,0,1.3,.2,tr),box(1.7,1.5,1.4,tg,0,2.55,-.7,tr));box(1.5,.08,1.6,tb,0,3.34,-.7,tr);
+ for(const s of [-1,1]){const w=cyl(.95,.95,.5,tb,s*1.25,.95,-.9,tr,18);w.rotation.z=Math.PI/2;const h=cyl(.4,.4,.52,ty,s*1.25,.95,-.9,tr);h.rotation.z=Math.PI/2;const f=cyl(.55,.55,.4,tb,s*1.05,.55,1.3,tr);f.rotation.z=Math.PI/2}
+ cyl(.08,.08,1.2,tb,.5,2.3,1.2,tr);
+ addC(10,-18,2.4);
+ // trees, bushes, hay
+ const place=(r,minC)=>{for(let k=0;k<80;k++){const x=R(-54,54),z=R(-54,54);if(free(x,z,r+1.5)&&Math.hypot(x,z)>minC)return{x,z}}return null};
+ for(let i=0;i<16;i++){const p=place(2,8);if(!p)continue;const t=cyl(.22,.38,3,M('#5a4330'),p.x,1.5,p.z,scene,6);solids.push(t);addC(p.x,p.z,.7);
+  if(i%2){for(let k=0;k<3;k++){const r=1.9-k*.5,c=mesh(jitter(new THREE.ConeGeometry(r,2.6,7),.15),M(pick(['#2f5232','#34583a','#2a4a2e'])),p.x,2.6+k*1.3,p.z,scene);solids.push(c)}}
+  else{const s2=R(1.7,2.4),f=ico(s2,1,M(pick(['#4c7034','#56783a','#466a30'])),p.x,2.5+s2*.8,p.z,scene,.5),f2=ico(s2*.7,1,M('#5a7d3d'),p.x+R(-.6,.6),2.7+s2*1.5,p.z+R(-.6,.6),scene,.4);solids.push(f,f2)}}
+ for(let i=0;i<10;i++){const p=place(1.2,8);if(!p)continue;const r=R(.6,1.2),k=ico(r,0,M(pick(['#8b8780','#7c7870','#99948a'])),p.x,r*.5,p.z,scene,.3);k.rotation.set(R(0,3),R(0,3),0);solids.push(k);addC(p.x,p.z,r)}
+ const bushM=M('#45672f');
+ for(let i=0;i<16;i++){const p=place(1.4,6);if(!p)continue;const b=new THREE.Mesh(jitter(new THREE.IcosahedronGeometry(1.4,1),.35),bushM);b.scale.set(R(1,1.5),R(.8,1.1),R(1,1.5));b.position.set(p.x,1,p.z);b.castShadow=b.receiveShadow=true;scene.add(b);solids.push(b);addC(p.x,p.z,1.5*b.scale.x)}
+ const hay=canvasTex((g,n)=>{g.fillStyle='#c9a85a';g.fillRect(0,0,n,n);g.strokeStyle='#a8873f';for(let i=0;i<500;i++){const x=Math.random()*n,y=Math.random()*n;g.beginPath();g.moveTo(x,y);g.lineTo(x+R(-8,8),y+R(-3,3));g.stroke()}},128);
+ const hm=new THREE.MeshStandardMaterial({map:hay,roughness:1,flatShading:true});
+ for(let i=0;i<18;i++){const p=place(1.3,5);if(!p)continue;const h=cyl(1,1,1.6,hm,p.x,1,p.z,scene,9);h.rotation.z=Math.PI/2;h.rotation.y=R(0,3);solids.push(h);addC(p.x,p.z,1.2)}
+ rnd=Math.random;
+})();
+
+/* ---------- models ---------- */
+const texC={};
+function cowTex(s){
+ if(texC[s.id])return texC[s.id];
+ return texC[s.id]=canvasTex((g,n)=>{
+  if(s.pat==='galaxy'){const gr=g.createLinearGradient(0,0,n,n);gr.addColorStop(0,'#1a1145');gr.addColorStop(1,'#3b1d6e');g.fillStyle=gr}else g.fillStyle=s.base;
+  g.fillRect(0,0,n,n);g.fillStyle=s.spot;g.strokeStyle=s.spot;
+  if(s.pat==='stripes'){for(let i=0;i<9;i++){const y=i*30;g.beginPath();g.moveTo(0,y);for(let x=0;x<=n;x+=32)g.lineTo(x,y+Math.sin(x/40+i)*8);for(let x=n;x>=0;x-=32)g.lineTo(x,y+13+Math.sin(x/40+i)*8);g.fill()}}
+  else if(s.pat==='shag'){g.lineWidth=2;for(let i=0;i<1100;i++){const x=R(0,n),y=R(0,n);g.beginPath();g.moveTo(x,y);g.lineTo(x+R(-3,3),y+R(6,14));g.stroke()}}
+  else{for(let i=0;i<9;i++){const x=R(0,n),y=R(0,n),r=R(14,34);for(let k=0;k<6;k++){g.beginPath();g.arc(x+R(-r,r)*.6,y+R(-r,r)*.6,r*R(.4,.8),0,7);g.fill()}}
+   if(s.pat==='galaxy'){g.fillStyle='#fff';for(let i=0;i<140;i++){g.globalAlpha=R(.4,1);g.fillRect(R(0,n),R(0,n),R(1,3),R(1,3))}g.globalAlpha=1}}
+ });
+}
+function makeCow(s){
+ const g=new THREE.Group();
+ const hide=new THREE.MeshStandardMaterial({map:cowTex(s),roughness:s.rough||.85,metalness:s.metal||0,flatShading:true,emissive:s.pat==='galaxy'?'#140b33':'#000'});
+ const pink=M(s.muzzle||'#d99a98'),dark=M('#24201d'),horn=M('#d8ccb0');
+ const bd=cyl(.5,.47,1.5,hide,0,1.25,0,g,7);bd.rotation.x=Math.PI/2;bd.scale.set(1,1,1.1);
+ ico(.52,0,hide,0,1.3,.62,g,.05).scale.set(.95,1.05,.9);ico(.52,0,hide,0,1.3,-.66,g,.05).scale.set(1,1,.85);
+ ico(.2,0,pink,0,.83,-.4,g);
+ const nk=cyl(.24,.36,.6,hide,0,1.5,1,g,6);nk.rotation.x=1;
+ const legs=[];for(const [x,z] of [[-.27,.62],[.27,.62],[-.27,-.66],[.27,-.66]]){const p=new THREE.Group();p.position.set(x,1,z);g.add(p);cyl(.13,.08,.9,hide,0,-.45,0,p,5);cyl(.09,.1,.12,dark,0,-.92,0,p,5);legs.push(p)}
+ const head=new THREE.Group();head.position.set(0,1.58,1.12);g.add(head);
+ const sk=cyl(.19,.27,.6,hide,0,0,.28,head,6);sk.rotation.x=Math.PI/2;
+ const mz=cyl(.17,.2,.2,pink,0,-.04,.64,head,6);mz.rotation.x=Math.PI/2;
+ box(.05,.07,.07,dark,-.21,.08,.3,head);box(.05,.07,.07,dark,.21,.08,.3,head);
+ for(const sx of [-1,1]){const e=mesh(new THREE.ConeGeometry(.09,.3,4),hide,sx*.34,.12,.12,head);e.rotation.z=sx*Math.PI/2;e.scale.set(1,1,.5);
+  const h=mesh(new THREE.ConeGeometry(.045,.24,5),horn,sx*.2,.3,.1,head);h.rotation.z=-sx*.7}
+ const tail=new THREE.Group();tail.position.set(0,1.62,-1.08);g.add(tail);cyl(.03,.03,.8,hide,0,-.4,0,tail,4);ico(.08,0,dark,0,-.85,0,tail);
+ g.userData={legs,head,tail};return g;
+}
+function gunMats(s){
+ const map=s.pat==='camo'?canvasTex((g,n)=>{g.fillStyle=s.body;g.fillRect(0,0,n,n);for(let i=0;i<40;i++){g.fillStyle=pick(['#2f4220','#7a8a4a','#3d2b1a']);g.beginPath();g.ellipse(R(0,n),R(0,n),R(8,22),R(5,14),R(0,3),0,7);g.fill()}},128):null;
+ return[new THREE.MeshStandardMaterial({color:map?'#fff':s.body,map,roughness:s.shine?.25:.7,metalness:s.shine?.85:.05,emissive:s.glow?s.body:'#000',emissiveIntensity:s.glow?.55:0}),
+  new THREE.MeshStandardMaterial({color:s.metal,roughness:.3,metalness:.75,emissive:s.glow?s.metal:'#000',emissiveIntensity:s.glow?.7:0})];
+}
+function makeGun(s){
+ const g=new THREE.Group(),[b,m]=gunMats(s),tip=M('#ff8a1f',{emissive:'#ff5a00',emissiveIntensity:.5});
+ box(.1,.14,.42,b,0,0,0,g);box(.09,.16,.3,b,0,-.03,-.34,g);box(.06,.13,.07,m,0,-.12,-.04,g);
+ const bar=cyl(.03,.03,.55,m,0,.02,.45,g);bar.rotation.x=Math.PI/2;
+ const sc=cyl(.035,.035,.24,m,0,.11,.02,g);sc.rotation.x=Math.PI/2;
+ const t=cyl(0,.025,.08,tip,0,.02,.76,g);t.rotation.x=Math.PI/2;
+ return g;
+}
+function makeFarmer(fs,gs){
+ const g=new THREE.Group(),sh=M(fs.shirt),ov=M(fs.overalls),sk=M(fs.skin),hat=M(fs.hat),dk=M('#2b2018');
+ const legs=[];for(const x of [-.14,.14]){const p=new THREE.Group();p.position.set(x,.92,0);g.add(p);cyl(.13,.11,.84,ov,0,-.42,0,p,6);box(.2,.12,.32,dk,0,-.86,.05,p);legs.push(p)}
+ cyl(.27,.26,.32,ov,0,1.02,0,g,7);cyl(.29,.26,.62,sh,0,1.45,0,g,7);box(.4,.4,.06,ov,0,1.3,.24,g);
+ box(.07,.38,.04,ov,-.17,1.6,.25,g);box(.07,.38,.04,ov,.17,1.6,.25,g);
+ cyl(.1,.12,.12,sk,0,1.8,0,g,6);
+ const hd=ico(.22,1,sk,0,1.99,0,g,.02);hd.scale.set(.95,1.08,1);
+ ico(.05,0,sk,0,1.96,.22,g);box(.05,.05,.03,dk,-.08,2.03,.2,g);box(.05,.05,.03,dk,.08,2.03,.2,g);box(.2,.05,.04,M('#5b3f28'),0,1.9,.21,g);
+ cyl(.46,.46,.04,hat,0,2.2,0,g,10);cyl(.22,.26,.24,hat,0,2.33,0,g,8);
+ const arms=[];for(const x of [-.36,.36]){const p=new THREE.Group();p.position.set(x,1.7,0);p.rotation.x=-1.35;p.rotation.z=x>0?.35:-.35;g.add(p);cyl(.085,.07,.6,sh,0,-.3,0,p,5);ico(.075,0,sk,0,-.64,0,p);arms.push(p)}
+ const gun=makeGun(gs);gun.position.set(.05,1.66,.55);g.add(gun);
+ g.userData={legs,arms,gun};return g;
+}
+
+/* ---------- audio ---------- */
+let ac=null;
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
+function moo(p=1,v=1){
+ if(!ac||v<.04)return;const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
+ o.type='sawtooth';f.type='lowpass';f.frequency.value=650*p;l.frequency.value=5;lg.gain.value=4*p;l.connect(lg);lg.connect(o.frequency);
+ o.frequency.setValueAtTime(150*p,t);o.frequency.linearRampToValueAtTime(118*p,t+.3);o.frequency.linearRampToValueAtTime(96*p,t+1.05);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22*v,t+.12);g.gain.linearRampToValueAtTime(.16*v,t+.8);g.gain.linearRampToValueAtTime(0,t+1.15);
+ o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);l.start(t);o.stop(t+1.2);l.stop(t+1.2);
+}
+function zap(v=1){
+ if(!ac||v<.04)return;const t=ac.currentTime,n=ac.sampleRate*.25,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1800;g.gain.value=.5*v;s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t);
+}
+const cowView=()=>G.mode==='hide'||(G.mode==='mp'&&G.role==='cow');
+const farmView=()=>G.mode==='seek'||(G.mode==='mp'&&G.role==='farmer');
+const vol=(x,z)=>{const l=farmView()?G.P:G.me;return l?Math.max(0,1-Math.hypot(x-l.x,z-l.z)/45):0};
+
+/* ---------- round state ---------- */
+let G={mode:'menu',cows:[],objs:[],fx:[],meshes:[]};
+let yaw=0,pitch=0;const keys={};
+const rc=new THREE.Raycaster(),V=new THREE.Vector3(),V2=new THREE.Vector3();
+function blocked(a,b){V.set(a.x,a.y,a.z);V2.set(b.x-a.x,b.y-a.y,b.z-a.z);const d=V2.length();V2.normalize();rc.set(V,V2);rc.far=d;return rc.intersectObjects(solids,false).length>0}
+function spot(r,avoid){
+ for(let i=0;i<300;i++){const x=R(-54,54),z=R(-54,54);if(!free(x,z,r))continue;if(G.cows.some(c=>Math.hypot(c.x-x,c.z-z)<2.6))continue;if(avoid&&Math.hypot(avoid.x-x,avoid.z-z)<avoid.d)continue;return{x,z}}
+ return{x:R(-8,8),z:R(-8,8)};
+}
+function addCow(skin,kind){
+ const g=makeCow(skin),p=spot(1.2),c={g,kind,x:p.x,z:p.z,yaw:R(0,6.28),state:'idle',t:R(0,4),tx:p.x,tz:p.z,alive:true,spd:0,ph:R(0,6),tp:R(0,6),spook:0,susp:0,still:0,near:0,dead:0,mooT:R(8,40),los:false,vis:false};
+ g.traverse(o=>{if(o.isMesh){o.userData.cow=c;G.meshes.push(o)}});
+ scene.add(g);G.objs.push(g);G.cows.push(c);return c;
+}
+function newRound(mode){
+ for(const o of G.objs)if(o.parent)o.parent.remove(o);
+ const skin=mode==='seek'?pick(COW):item('cow',save.eq.cow);
+ const fs=item('farmer',save.eq.farmer),gs=item('gun',save.eq.gun);
+ G={mode,cows:[],objs:[],fx:[],meshes:[],time:mode==='seek'?150:120,lives:3,over:false,skin,losT:0,reload:0,kick:0,bob:0,mooCd:0};
+ const n=mode==='menu'?12:mode==='mp'?0:16;
+ for(let i=0;i<n;i++)addCow(skin,'npc');
+ if(mode==='hide'||mode==='menu'){
+  const f=makeFarmer(fs,gs);scene.add(f);G.objs.push(f);
+  const p=mode==='menu'?{x:4,z:6}:spot(1,{x:G.cows[0].x,z:G.cows[0].z,d:30});
+  G.F={g:f,x:p.x,z:p.z,yaw:R(0,6.28),state:'scan',t:3,dir:1,cd:10,spd:0,ph:0,stuck:0};
+ }
+ if(mode==='hide'){
+  G.me=G.cows[0];G.me.kind='player';yaw=G.me.yaw;pitch=-.2;
+  const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+  G.laser=new THREE.Line(lg,new THREE.LineBasicMaterial({color:'#ff2a2a'}));G.laser.visible=false;G.laser.frustumCulled=false;scene.add(G.laser);G.objs.push(G.laser);
+ }
+ if(mode==='seek'){
+  const h=pick(G.cows);h.kind='hider';h.dashT=R(6,12);h.mooT=R(8,14);h.dash=0;G.hider=h;
+  let p=null;for(let i=0;i<300&&!p;i++){const q=spot(.6);if(G.cows.every(c=>Math.hypot(c.x-q.x,c.z-q.z)>14))p=q}
+  G.P=p||{x:0,z:50};yaw=Math.atan2(-G.P.x,-G.P.z);pitch=-.05;
+  addVM(fs,gs);
+ }
+}
+function addVM(fs,gs){
+ const vm=new THREE.Group(),gun=makeGun(gs);gun.rotation.y=Math.PI;vm.add(gun);
+ box(.15,.15,.5,M(fs.shirt),.03,-.13,.32,vm);box(.12,.12,.12,M(fs.skin),.02,-.11,.06,vm);
+ vm.traverse(o=>{if(o.isMesh)o.castShadow=false});vm.scale.setScalar(.7);vm.position.set(.24,-.24,-.85);camera.add(vm);G.vm=vm;G.objs.push(vm);
+}
+
+/* ---------- movement + AI ---------- */
+function step(e,sp,dt,r=.9){const ox=e.x,oz=e.z;e.x+=Math.sin(e.yaw)*sp*dt;e.z+=Math.cos(e.yaw)*sp*dt;collide(e,r);const m=Math.hypot(e.x-ox,e.z-oz);e.spd=m/dt;e.stuck=m<sp*dt*.3?(e.stuck||0)+dt:0}
+function spook(c,src,t){const dx=c.x-src.x,dz=c.z-src.z,d=Math.hypot(dx,dz)||1,k=R(8,12);
+ c.tx=Math.max(-55,Math.min(55,c.x+dx/d*k+R(-3,3)));c.tz=Math.max(-55,Math.min(55,c.z+dz/d*k+R(-3,3)));c.spook=t||R(1,1.8);c.state='walk'}
+function wander(c){for(let i=0;i<12;i++){const a=R(0,6.28),r=R(4,14),x=c.x+Math.sin(a)*r,z=c.z+Math.cos(a)*r;if(free(x,z,1)){c.tx=x;c.tz=z;c.state='walk';return}}c.t=1}
+function aiCow(c,dt){
+ const th=G.mode==='hide'?G.F:G.mode==='seek'?G.P:G.mode==='mp'?nearFarmer(c):null;
+ if(th){const d=Math.hypot(c.x-th.x,c.z-th.z);if(d<3.5&&c.spook<=0)spook(c,th)}
+ if(c.kind==='npc'&&c.spook<=0&&Math.random()<dt/70)spook(c,{x:c.x+R(-1,1),z:c.z+R(-1,1)});
+ if(c.kind==='hider')hiderBrain(c,dt);
+ let sp=0;
+ if(c.spook>0){c.spook-=dt;sp=4.6;if(c.spook<=0){c.state='idle';c.t=R(1,3)}}
+ else if(c.state==='walk'){sp=c.dash>0?4.2:1.6;if(Math.hypot(c.tx-c.x,c.tz-c.z)<.8){c.state=Math.random()<.6?'graze':'idle';c.t=R(2,6);c.dash=0}}
+ else{c.t-=dt;if(c.t<=0)wander(c)}
+ if(sp>0){c.yaw=turn(c.yaw,Math.atan2(c.tx-c.x,c.tz-c.z),3.2*dt);step(c,sp,dt);if(c.stuck>1){c.state='idle';c.t=R(.5,1.5);c.spook=0;c.stuck=0}}else c.spd=0;
+ if(G.mode==='hide'||G.mode==='seek'){c.mooT-=dt;if(c.mooT<=0){c.mooT=c.kind==='hider'?R(12,20):R(18,45);moo(c.kind==='hider'?1.32:R(.82,1.02),vol(c.x,c.z)*.8)}}
+}
+function hiderBrain(c,dt){
+ const P=G.P,dx=c.x-P.x,dz=c.z-P.z,d=Math.hypot(dx,dz),a=Math.abs(angDiff(yaw,Math.atan2(dx,dz)));
+ const watched=d<45&&a<.3&&c.los;
+ if(d<6&&a<.6){if(!c.boltChk){c.boltChk=1;if(Math.random()<.5)spook(c,P,2.2)}}else if(d>10)c.boltChk=0;
+ c.dashT-=dt;if(c.dash>0)c.dash-=dt;
+ if(watched&&c.spook<=0){c.state='idle';c.t=Math.max(c.t,1);c.dash=0}
+ else if(c.dashT<=0&&!watched&&d>12){
+  for(let i=0;i<20;i++){const q={x:c.x+R(-25,25),z:c.z+R(-25,25)};if(free(q.x,q.z,1.2)&&Math.hypot(q.x-P.x,q.z-P.z)>22){c.tx=q.x;c.tz=q.z;c.state='walk';c.dash=3.5;break}}
+  c.dashT=R(12,20);
+ }
+}
+function controlCow(c,dt){
+ const ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iz=(keys.KeyW?1:0)-(keys.KeyS?1:0),run=keys.ShiftLeft||keys.ShiftRight;
+ if(ix||iz){const mx=Math.sin(yaw)*iz-Math.cos(yaw)*ix,mz=Math.cos(yaw)*iz+Math.sin(yaw)*ix;c.yaw=turn(c.yaw,Math.atan2(mx,mz),6*dt);step(c,run?4.8:1.7,dt)}else c.spd=0;
+ c.grazing=!!keys.KeyE&&!(ix||iz);
+}
+function controlFarmer(dt){
+ const P=G.P,ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iz=(keys.KeyW?1:0)-(keys.KeyS?1:0),sp=(keys.ShiftLeft||keys.ShiftRight)?7:4.4;
+ if(ix||iz){let mx=Math.sin(yaw)*iz-Math.cos(yaw)*ix,mz=Math.cos(yaw)*iz+Math.sin(yaw)*ix;const l=Math.hypot(mx,mz);P.x+=mx/l*sp*dt;P.z+=mz/l*sp*dt;collide(P,.45);G.bob+=sp*dt*1.6}
+ for(const c of G.cows){if(!c.alive)continue;const dx=P.x-c.x,dz=P.z-c.z,d=Math.hypot(dx,dz);if(d<1.3&&d>1e-3){P.x=c.x+dx/d*1.3;P.z=c.z+dz/d*1.3}}
+}
+function separate(){
+ const a=G.cows;for(let i=0;i<a.length;i++){const p=a[i];if(!p.alive)continue;for(let j=i+1;j<a.length;j++){const q=a[j];if(!q.alive)continue;
+  const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);if(d<1.7&&d>1e-3){const k=(1.7-d)/2/d;p.x-=dx*k;p.z-=dz*k;q.x+=dx*k;q.z+=dz*k}}}
+}
+function farmerAI(dt){
+ const F=G.F;G.losT-=dt;const doLos=G.losT<=0;if(doLos)G.losT=.25;
+ const eye={x:F.x,y:1.95,z:F.z};
+ for(const c of G.cows){if(!c.alive)continue;
+  const dx=c.x-F.x,dz=c.z-F.z,d=Math.hypot(dx,dz),cone=d<48&&Math.abs(angDiff(F.yaw,Math.atan2(dx,dz)))<1;
+  if(doLos)c.los=cone&&!blocked(eye,{x:c.x,y:1.3,z:c.z});
+  const vis=cone&&c.los;c.vis=vis;
+  c.still=c.spd<.3?c.still+dt:0;
+  let r=vis?-4:-9;
+  if(vis){if(c.spd>3&&d>6)r+=50;else if(c.spd>.3&&d<9)r+=6;if(c.still>11)r+=14}
+  if(d<4){c.near+=dt;if(c.near>1.2&&c.spd<1)r+=45}else c.near=0;
+  c.susp=Math.max(0,Math.min(100,c.susp+r*dt));
+ }
+ F.cd-=dt;
+ if(F.state==='aim'){
+  const T=F.tgt;F.yaw=turn(F.yaw,Math.atan2(T.x-F.x,T.z-F.z),5*dt);F.t-=dt;F.spd=0;
+  if(F.t>.4&&T.alive){F.ax=T.x;F.az=T.z}
+  const o=gunTip(F),pos=G.laser.geometry.attributes.position;pos.setXYZ(0,o.x,o.y,o.z);pos.setXYZ(1,F.ax,1.25,F.az);pos.needsUpdate=true;G.laser.visible=true;
+  if(F.t<=0){G.laser.visible=false;farmerFire(F,o)}
+  return;
+ }
+ if(F.cd<=0){let best=null;for(const c of G.cows)if(c.alive&&c.vis&&(!best||c.susp>best.susp))best=c;
+  if(best&&best.susp>=(F.cd<-12?30:70)){F.state='aim';F.tgt=best;F.t=1.3;F.ax=best.x;F.az=best.z;F.cd=R(4,7);return}}
+ if(F.state==='walk'){const dx=F.tx-F.x,dz=F.tz-F.z;F.yaw=turn(F.yaw,Math.atan2(dx,dz),3*dt);step(F,3.2,dt,.5);if(Math.hypot(dx,dz)<1.5||F.stuck>1.2){F.state='scan';F.t=R(2,4);F.dir=Math.random()<.5?-1:1}}
+ else{F.spd=0;F.yaw+=F.dir*.9*dt;F.t-=dt;
+  if(F.t<=0){const alive=G.cows.filter(c=>c.alive);let c=pick(alive);if(Math.random()<.5){const sus=alive.filter(k=>k.vis).sort((a,b)=>b.susp-a.susp)[0];if(sus)c=sus}
+   const dx=c.x-F.x,dz=c.z-F.z,d=Math.hypot(dx,dz)||1;F.tx=c.x-dx/d*6;F.tz=c.z-dz/d*6;F.state='walk';F.stuck=0}}
+}
+function gunTip(F){return new THREE.Vector3(F.x+Math.sin(F.yaw)*1.25-Math.cos(F.yaw)*.05,1.68,F.z+Math.cos(F.yaw)*1.25+Math.sin(F.yaw)*.05)}
+function farmerFire(F,o){
+ zap(vol(F.x,F.z));V2.set(F.ax-o.x,1.25-o.y,F.az-o.z).normalize();rc.set(o,V2);rc.far=70;
+ const hit=firstHit(rc.intersectObjects(G.meshes.concat(solids),false));
+ tracer(o,hit?hit.point:o.clone().add(V2.clone().multiplyScalar(70)));
+ F.state='scan';F.t=R(1.5,2.5);
+ const c=hit&&hit.object.userData.cow;if(!c)return;
+ kill(c);
+ if(c.kind==='player'){toast('Darted! The farmer spotted the odd one out.');end(false,'The farmer picked you out of the herd and landed the dart.')}
+ else{G.lives--;toast(G.lives>0?`The farmer darted an innocent cow. ${G.lives} ${G.lives===1?'life':'lives'} left.`:'Third innocent cow! The farmer gives up.');
+  if(G.lives<=0)end(true,'The farmer tranquilised three innocent cows and stormed off.')}
+}
+function firstHit(hits){for(const h of hits){const c=h.object.userData.cow;if(c&&!c.alive)continue;return h}return null}
+function kill(c){c.alive=false;c.spd=0;c.dead=0;moo(.62,vol(c.x,c.z))}
+function tracer(a,b){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a.clone(),b.clone()]),new THREE.LineBasicMaterial({color:'#ffb43c',transparent:true}));l.frustumCulled=false;scene.add(l);G.objs.push(l);G.fx.push({o:l,t:.35})}
+function shoot(){
+ if(!farmView()||G.over||G.reload>0||G.out||G.frozen)return;audio();G.reload=1.2;G.kick=1;zap(1);
+ rc.setFromCamera(new THREE.Vector2(0,0),camera);rc.far=90;
+ const hit=firstHit(rc.intersectObjects(G.meshes.concat(solids),false));
+ const from=new THREE.Vector3(.26,-.24,-1.2).applyMatrix4(camera.matrixWorld);
+ tracer(from,hit?hit.point:rc.ray.origin.clone().add(rc.ray.direction.clone().multiplyScalar(90)));
+ const c=hit&&hit.object.userData.cow;
+ if(G.mode==='mp'){const r=v=>[+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2)],to=hit?hit.point:rc.ray.origin.clone().add(rc.ray.direction.clone().multiplyScalar(90));
+  NET.sh={r:G.rid,n:(NET.sh.r===G.rid?NET.sh.n:0)+1,t:c?c.nid:null,a:r(from),b:r(to)};NET.force=1;return}
+ if(!c)return;
+ kill(c);
+ if(c.kind==='hider'){toast('Got the hider!');end(true,`You found the player hiding among ${G.cows.length-1} lookalike cows.`)}
+ else{G.lives--;flash();toast(G.lives>0?`That was an innocent cow. ${G.lives} ${G.lives===1?'life':'lives'} left.`:'Three innocent cows down.');
+  if(G.lives<=0)end(false,'Three innocent cows tranquilised. The hider wins this one.')}
+}
+
+/* ---------- visuals ---------- */
+function cowVis(c,dt,now){
+ const g=c.g,u=g.userData;g.position.set(c.x,0,c.z);g.rotation.y=c.yaw;
+ if(!c.alive){c.dead=Math.min(1,c.dead+dt*2.5);g.rotation.z=c.dead*Math.PI/2;g.position.y=c.dead*.48;return}
+ c.ph+=c.spd*dt*4.5;const sw=Math.sin(c.ph)*Math.min(.7,c.spd*.3);
+ u.legs[0].rotation.x=u.legs[3].rotation.x=sw;u.legs[1].rotation.x=u.legs[2].rotation.x=-sw;
+ const gz=(c.kind==='player'?c.grazing:c.kind==='puppet'||c.kind==='remote'?c.gz:c.state==='graze'&&c.spook<=0)?.8:0;
+ u.head.rotation.x+=(gz-u.head.rotation.x)*Math.min(1,dt*5);
+ u.tail.rotation.z=Math.sin(now*2.2+c.tp)*.28;
+}
+function farmerVis(F,dt){const g=F.g,u=g.userData;g.position.set(F.x,0,F.z);g.rotation.y=F.yaw;F.ph+=F.spd*dt*3.5;const s=Math.sin(F.ph)*Math.min(.6,F.spd*.2);u.legs[0].rotation.x=s;u.legs[1].rotation.x=-s}
+
+/* ---------- HUD + UI ---------- */
+let toastT=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+function flash(){const f=$('#flash');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition='opacity .6s';f.style.opacity=0})}
+const el={time:$('#hTime'),lives:$('#hLives'),susB:$('#susB'),susT:$('#susT'),eye:$('#eye'),warn:$('#warn'),ring:$('#ring'),coins:$('#hCoins')};
+function coinsUI(){for(const s of ['#mCoins','#sCoins','#hCoins'])$(s).textContent=save.coins}
+function hud(){
+ if(G.mode==='menu')return;
+ const t=Math.ceil(G.time);txt(el.time,Math.floor(t/60)+':'+String(t%60).padStart(2,'0'));
+ if(G.mode==='mp'&&G.role==='cow'){const st=NET.cur;if(st&&st.cows){const n=st.cows.filter(c=>!st.caught.includes(c)).length;txt($('#hLivesL'),'Hiders left');txt(el.lives,n+' of '+st.cows.length);el.lives._n=-2}}
+ else if(el.lives._n!==G.lives){el.lives._n=G.lives;el.lives.innerHTML=[0,1,2].map(i=>`<span class="hrt${i<G.lives?'':' off'}">♥</span>`).join('')}
+ if(G.mode==='hide'){const s=G.me.susp;el.susB.style.width=s+'%';txt(el.susT,s<25?'Calm':s<50?'Curious':s<70?'Suspicious':'Onto you');
+  txt(el.eye,G.me.vis?'The farmer can see you':'Out of the farmer\'s sight');el.eye.className=G.me.vis?'seen':'';
+  el.warn.style.display=G.F.state==='aim'&&G.F.tgt===G.me&&!G.over?'block':'none'}
+ else el.ring.setAttribute('stroke-dashoffset',(100.5*(1-G.reload/1.2)).toFixed(1));
+}
+function lockHint(){$('#lockHint').hidden=!!document.pointerLockElement||G.mode==='menu'||G.over||G.out}
+function tryLock(){try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function show(id,on){$(id).classList.toggle('on',on)}
+function start(mode){
+ audio();show('#menu',false);show('#end',false);show('#shop',false);newRound(mode);
+ $('#hud').hidden=false;$('#sus').hidden=mode!=='hide';$('#cross').hidden=mode!=='seek';el.warn.style.display='none';
+ txt($('#hMode'),mode==='hide'?'Hiding':'Seeking');txt($('#hLivesL'),mode==='hide'?'Farmer':'Your lives');el.lives._n=-1;
+ $('#help').textContent=mode==='hide'?'WASD move, Shift run, mouse to look, E graze, Space moo. Act like the herd: wander, graze, scatter when the farmer comes close. Never run while watched, never stand still too long.':'WASD move, Shift run, mouse to look, click to fire a tranquiliser dart. Darts reload in about a second. Watch for the cow that freezes when you stare at it.';
+ toast(mode==='hide'?`The herd has copied your ${G.skin.name} coat. Blend in!`:`All 16 cows wear the hider's ${G.skin.name} coat. One of them is a player.`);
+ coinsUI();tryLock();lockHint();
+}
+function end(win,msg){
+ if(G.over)return;G.over=true;$('#again').textContent='Play again';$('#again').disabled=false;$('#toMenu').textContent='Menu';
+ const coins=win?(G.mode==='hide'?75+(3-G.lives)*25:75+G.lives*25+Math.floor(G.time/3)):10;
+ save.coins+=coins;persist();coinsUI();
+ $('#endT').textContent=win?'You win!':'Caught out!';$('#endM').textContent=msg;$('#endC').textContent=`+${coins} coins`;
+ try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+ const m=G;setTimeout(()=>{if(G===m)show('#end',true)},1500);lockHint();
+}
+function toMenu(){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}newRound('menu');$('#hud').hidden=true;show('#end',false);show('#menu',true);coinsUI()}
+$('#goHide').onclick=()=>start('hide');$('#goSeek').onclick=()=>start('seek');
+$('#again').onclick=()=>{if(G.mode==='mp'){if(NET.host){NET.st={ph:'lobby'};NET.force=1}}else start(G.mode)};$('#toMenu').onclick=()=>{if(G.mode==='mp')mpLeave();else toMenu()};$('#quit').onclick=()=>{if(G.mode==='mp')mpLeave();else toMenu()};
+
+/* shop */
+let tab='cow';const thumbs={};let TR=null,TS,TC;
+const notes={cow:'Every NPC cow copies the hider\'s coat, so your whole herd wears it when you hide.',farmer:'Your outfit shows on the farmer when you play hider and on your sleeve when you seek.',gun:'Your dart gun appears in first person when you seek, and in the farmer\'s hands when you hide.'};
+function thumb(cat,it){
+ const k=cat+it.id+(cat==='farmer'?save.eq.gun:'');if(thumbs[k])return thumbs[k];
+ try{
+  if(!TR){TR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});TR.setSize(240,180);TR.outputEncoding=THREE.sRGBEncoding;TR.toneMapping=THREE.ACESFilmicToneMapping;TS=new THREE.Scene();TS.add(new THREE.HemisphereLight('#ffffff','#887766',1));const d=new THREE.DirectionalLight('#fff',.9);d.position.set(3,5,4);TS.add(d);TC=new THREE.PerspectiveCamera(35,4/3,.1,50)}
+  const m=cat==='cow'?makeCow(it):cat==='farmer'?makeFarmer(it,item('gun',save.eq.gun)):makeGun(it);
+  if(cat==='cow'){m.rotation.y=-.7;TC.position.set(0,1.9,5.2);TC.lookAt(0,1,0)}
+  else if(cat==='farmer'){m.rotation.y=.45;TC.position.set(0,1.5,5);TC.lookAt(0,1.2,0)}
+  else{m.scale.setScalar(3.2);m.rotation.set(.15,Math.PI/2,0);m.position.x=-.6;TC.position.set(0,.6,5.2);TC.lookAt(0,0,0)}
+  TS.add(m);TR.render(TS,TC);TS.remove(m);return thumbs[k]=TR.domElement.toDataURL();
+ }catch(e){return ''}
+}
+function renderShop(){
+ for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===tab);
+ $('#sNote').textContent=notes[tab];
+ $('#grid').innerHTML=CATS[tab].map(it=>{const own=save.owned[tab].includes(it.id),eq=save.eq[tab]===it.id;
+  return `<div class="card${eq?' eq':''}"><img src="${thumb(tab,it)}" alt="${it.name}"><b>${it.name}</b><button class="btn sm${own?' ghost':''}" data-id="${it.id}"${eq?' disabled':''}>${eq?'Equipped':own?'Equip':it.price+' coins'}</button></div>`}).join('');
+ coinsUI();
+}
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;renderShop()}};
+$('#grid').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const it=item(tab,b.dataset.id),own=save.owned[tab].includes(it.id);
+ if(!own){if(save.coins<it.price){toast(`You need ${it.price-save.coins} more coins for ${it.name}.`);return}save.coins-=it.price;save.owned[tab].push(it.id);toast(`Bought ${it.name}!`)}
+ save.eq[tab]=it.id;persist();renderShop()};
+$('#goShop').onclick=()=>{show('#shop',true);renderShop()};
+$('#shopX').onclick=()=>{show('#shop',false);newRound('menu')};
+
+/* ---------- input ---------- */
+const playing=()=>(G.mode==='hide'||G.mode==='seek'||G.mode==='mp')&&!G.over;
+addEventListener('keydown',e=>{keys[e.code]=true;if(!playing())return;
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ if(e.code==='Space'&&cowView()&&!G.out&&G.mooCd<=0&&!e.repeat){G.mooCd=1.5;audio();moo(1,1);NET.mo++}});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+document.addEventListener('pointerlockchange',lockHint);
+const cv=renderer.domElement;let down=null;
+function look(mx,my){yaw-=mx*.0024;pitch-=my*.0022;clampPitch()}
+function clampPitch(){pitch=cowView()?Math.max(-1,Math.min(.45,pitch)):Math.max(-1.35,Math.min(1.35,pitch))}
+cv.addEventListener('mousedown',e=>{if(!playing())return;audio();if(document.pointerLockElement===cv){if(e.button===0)shoot()}else{down={d:0};tryLock()}});
+addEventListener('mousemove',e=>{if(!playing())return;if(document.pointerLockElement===cv)look(e.movementX,e.movementY);else if(down&&(e.buttons&1)){look(e.movementX,e.movementY);down.d+=Math.abs(e.movementX)+Math.abs(e.movementY)}});
+addEventListener('mouseup',()=>{if(down&&down.d<6&&document.pointerLockElement!==cv)shoot();down=null});
+
+/* ---------- loop ---------- */
+
+/* ---------- online play (room capability) ---------- */
+const NET={room:null,ok:false,tried:false,code:null,host:false,role:'cow',name:'',st:null,cur:null,sh:{r:0,n:0},mo:0,force:0,acc:0,last:'',lastSh:{},lobby:true};
+try{NET.name=localStorage.getItem('udderchaos.name')||''}catch(e){}
+if(!NET.name)NET.name='Cow '+Math.floor(Math.random()*900+100);
+const num=(v,d=0)=>{v=+v;return isFinite(v)?v:d};
+const str=(v,n=16)=>typeof v==='string'?v.slice(0,n):'';
+const NPCN=14,HIDE_T=10,ROUND_T=150;
+function peersAll(){try{return NET.room?NET.room.peers():[]}catch(e){return[]}}
+function mePeer(){const p=peersAll().find(p=>p.sameTab);return p?p.peer:null}
+function gamePeers(){return peersAll().filter(p=>p.kind==='viewer'&&p.presence&&p.presence.g===NET.code&&NET.code)}
+function hostPeer(){return gamePeers().find(p=>p.presence.h===1)}
+function nameOf(id){const p=peersAll().find(q=>q.peer===id);return p?str(p.presence.nm)||'Someone':'Someone'}
+function nearFarmer(c){let best=null,bd=1e9;const list=[];if(G.role==='farmer'&&G.P)list.push(G.P);if(G.rf)for(const k in G.rf)list.push(G.rf[k]);for(const f of list){const d=Math.hypot(f.x-c.x,f.z-c.z);if(d<bd){bd=d;best=f}}return best}
+function follow(e,dt){if(e.nx===undefined)return;const ox=e.x,oz=e.z,k=Math.min(1,dt*8);e.x+=(e.nx-e.x)*k;e.z+=(e.nz-e.z)*k;e.yaw=turn(e.yaw,e.nyaw,7*dt);e.spd=e.spd*.8+Math.hypot(e.x-ox,e.z-oz)/dt*.2}
+(async()=>{
+ try{if(window.claude&&typeof window.claude.use==='function'){const r=await window.claude.use('room');
+  if(r){NET.room=r;r.onConnection(c=>{NET.ok=c;mpUI()},()=>{NET.ok=false;NET.dead=true;mpUI()});r.onPeers(()=>{if($('#mp').classList.contains('on'))mpUI()},()=>{})}}}catch(e){}
+ NET.tried=true;mpUI();
+})();
+function myPresence(){
+ const P={g:NET.code,nm:NET.name,h:NET.host?1:0,cs:save.eq.cow,fs:save.eq.farmer,gs:save.eq.gun,st:NET.host?NET.st:null,p:null,sh:NET.sh,mo:NET.mo};
+ if(G.mode==='mp'&&!G.out){if(G.role==='cow'&&G.me)P.p=[+G.me.x.toFixed(2),+G.me.z.toFixed(2),+G.me.yaw.toFixed(2),G.me.grazing?1:0];else if(G.P)P.p=[+G.P.x.toFixed(2),+G.P.z.toFixed(2),+yaw.toFixed(2),0]}
+ return P;
+}
+function sendPresence(){if(!NET.room||!NET.code)return;const P=myPresence(),j=JSON.stringify(P);if(j===NET.last&&!NET.force)return;NET.last=j;NET.force=0;NET.room.presence(P).catch(()=>{})}
+function netTick(dt){
+ if(!NET.room||!NET.code)return;
+ const me=mePeer(),hp=hostPeer();
+ const st=NET.host?NET.st:hp&&hp.presence.st;NET.cur=st;
+ if(!NET.host&&!hp&&G.mode==='mp'){toast('The host left the game.');mpLeave();return}
+ if(NET.host&&st&&st.ph==='play')hostSim(dt,st);
+ if(st&&st.ph==='play'&&me&&G.rid!==st.id&&(st.cows||[]).concat(st.farms||[]).includes(me))beginMP(st,me);
+ if(G.mode==='mp'&&st&&G.rid===st.id)applyState(st,me,dt);
+ if(G.mode==='mp'&&st&&st.ph==='lobby'){backToLobby()}
+ NET.acc+=dt;if(NET.acc>=.1||NET.force){NET.acc=0;sendPresence()}
+}
+function beginMP(st,me){
+ audio();show('#menu',false);show('#end',false);show('#shop',false);show('#mp',false);
+ newRound('mp');G.rid=st.id;G.role=st.farms.includes(me)?'farmer':'cow';G.rf={};G.rc={};G.npcs=[];G.seenSh={};G.seenMo={};G.time=num(st.t,ROUND_T);G.lives=3;G.out=false;G.frozen=false;
+ const sks=(st.sks&&st.sks.length?st.sks:['holstein']).map(id=>item('cow',id));
+ if(NET.host){for(let i=0;i<NPCN;i++){const c=addCow(sks[i%sks.length],'npc');c.nid='n'+i;G.npcs.push(c)}}
+ if(G.role==='cow'){G.me=addCow(item('cow',save.eq.cow),'player');G.me.nid=me;yaw=G.me.yaw;pitch=-.2}
+ else{const i=Math.max(0,st.farms.indexOf(me));G.P={x:-6+i*4,z:52};yaw=Math.PI;pitch=-.05;addVM(item('farmer',save.eq.farmer),item('gun',save.eq.gun))}
+ $('#hud').hidden=false;$('#sus').hidden=true;$('#cross').hidden=G.role!=='farmer';el.warn.style.display='none';
+ txt($('#hMode'),G.role==='cow'?'Online · Cow':'Online · Farmer');txt($('#hLivesL'),G.role==='cow'?'Hiders left':'Your lives');el.lives._n=-1;
+ $('#help').textContent=G.role==='cow'?'WASD move, Shift run, mouse to look, E graze, Space moo. The computer cows wear your coats. Blend in until time runs out.':'WASD move, Shift run, mouse to look, click to fire. Dart every player cow before time runs out. Each computer cow you hit costs one of your 3 lives.';
+ toast(G.role==='cow'?'You were drawn as a cow. Hide! The farmers open their eyes in 10 seconds.':'You were drawn as the farmer. Eyes shut while the cows hide…');
+ tryLock();lockHint();
+}
+function hostSim(dt,st){
+ st.t=Math.max(0,ROUND_T-(Date.now()-NET.t0)/1000);
+ const ps=peersAll(),me=mePeer(),here=id=>id===me||ps.some(p=>p.peer===id&&p.presence&&p.presence.g===NET.code);
+ for(const f of st.farms){const p=ps.find(q=>q.peer===f);const sh=f===me?NET.sh:p&&p.presence&&p.presence.sh;if(!sh||sh.r!==st.id||num(sh.n)<=(NET.lastSh[f]||0))continue;
+  NET.lastSh[f]=num(sh.n);if(!(st.lives[f]>0)||st.t>ROUND_T-HIDE_T)continue;const t=typeof sh.t==='string'?sh.t:'';
+  const m=/^n(\d+)$/.exec(t);if(m){const i=+m[1];if(i<NPCN&&!st.dead.includes(i)){st.dead.push(i);st.lives[f]--}}
+  else if(st.cows.includes(t)&&!st.caught.includes(t))st.caught.push(t)}
+ if(G.npcs&&G.npcs.length){NET.npcT=(NET.npcT||0)-dt;if(NET.npcT<=0){NET.npcT=.1;st.npc=G.npcs.map(c=>[Math.round(c.x*10),Math.round(c.z*10),Math.round(c.yaw*100),c.state==='graze'&&c.spook<=0?1:0])}}
+ const cowsLeft=st.cows.filter(c=>!st.caught.includes(c)&&here(c)),farmsLeft=st.farms.filter(f=>st.lives[f]>0&&here(f));
+ const fin=(w,m)=>{st.ph='end';st.win=w;st.msg=m;NET.force=1};
+ if(!cowsLeft.length)fin('farmers','Every player cow was found and darted.');
+ else if(!farmsLeft.length)fin('cows','The farmers ran out of lives darting innocent cows.');
+ else if(st.t<=0)fin('cows','Time is up. The herd kept its secrets.');
+}
+function applyState(st,me,dt){
+ G.time=num(st.t);
+ if(!NET.host&&Array.isArray(st.npc)){
+  if(!G.npcs.length&&st.npc.length){const sks=(st.sks||['holstein']).map(id=>item('cow',id));st.npc.slice(0,NPCN).forEach((n,i)=>{const c=addCow(sks[i%sks.length],'puppet');c.nid='n'+i;c.x=num(n[0])/10;c.z=num(n[1])/10;c.yaw=num(n[2])/100;G.npcs.push(c)})}
+  st.npc.forEach((n,i)=>{const c=G.npcs[i];if(c){c.nx=num(n[0])/10;c.nz=num(n[1])/10;c.nyaw=num(n[2])/100;c.gz=n[3]===1}})}
+ for(const i of st.dead||[]){const c=G.npcs[i];if(c&&c.alive)kill(c)}
+ for(const id of st.caught||[]){if(id===me&&G.me&&G.me.alive){kill(G.me);G.out=true;flash();toast('You were darted! Watching the rest of the round.');lockHint()}else if(G.rc[id]&&G.rc[id].alive)kill(G.rc[id])}
+ if(G.role==='farmer'){const l=num(st.lives&&st.lives[me],0);if(l<G.lives){flash();toast(l>0?`That was a computer cow. ${l} ${l===1?'life':'lives'} left.`:'Out of lives. Watching the rest of the round.')}G.lives=l;if(l<=0&&!G.out){G.out=true;lockHint()}}
+ G.frozen=G.role==='farmer'&&G.time>ROUND_T-HIDE_T&&st.ph==='play';
+ const bl=$('#blind');bl.style.display=G.frozen?'flex':'none';if(G.frozen)txt($('#blindT'),'The cows are hiding… '+Math.ceil(G.time-(ROUND_T-HIDE_T)));
+ for(const p of gamePeers()){
+  if(p.sameTab)continue;const pr=p.presence,id=p.peer;
+  if(Array.isArray(pr.p)&&(st.cows||[]).includes(id)){let c=G.rc[id];if(!c){c=addCow(item('cow',str(pr.cs)),'remote');c.nid=id;c.x=num(pr.p[0]);c.z=num(pr.p[1]);G.rc[id]=c}
+   c.nx=num(pr.p[0]);c.nz=num(pr.p[1]);c.nyaw=num(pr.p[2]);c.gz=pr.p[3]===1}
+  if(Array.isArray(pr.p)&&(st.farms||[]).includes(id)){let f=G.rf[id];if(!f){const g=makeFarmer(item('farmer',str(pr.fs)),item('gun',str(pr.gs)));scene.add(g);G.objs.push(g);f=G.rf[id]={g,x:num(pr.p[0]),z:num(pr.p[1]),yaw:0,spd:0,ph:0};}
+   f.nx=num(pr.p[0]);f.nz=num(pr.p[1]);f.nyaw=num(pr.p[2])}
+  const sh=pr.sh;if(sh&&sh.r===G.rid&&num(sh.n)>(G.seenSh[id]||0)){G.seenSh[id]=num(sh.n);if(Array.isArray(sh.a)&&Array.isArray(sh.b)){const a=new THREE.Vector3(...sh.a.slice(0,3).map(v=>num(v))),b=new THREE.Vector3(...sh.b.slice(0,3).map(v=>num(v)));tracer(a,b);zap(vol(a.x,a.z))}}
+  const mo=num(pr.mo);if(G.seenMo[id]===undefined)G.seenMo[id]=mo;else if(mo>G.seenMo[id]){G.seenMo[id]=mo;const c=G.rc[id];if(c)moo(1,vol(c.x,c.z))}
+ }
+ if(st.ph==='end'&&!G.over)endMP(st);
+}
+function endMP(st){
+ G.over=true;$('#blind').style.display='none';
+ const win=(st.win==='cows')===(G.role==='cow'),coins=win?100:15;
+ if(NET.paid!==G.rid){NET.paid=G.rid;save.coins+=coins;persist();coinsUI()}
+ $('#endT').textContent=(st.win==='cows'?'The cows win!':'The farmers win!');$('#endM').textContent=str(st.msg,120);$('#endC').textContent=`+${coins} coins`;
+ $('#again').textContent=NET.host?'Back to lobby':'Waiting for host';$('#again').disabled=!NET.host;$('#toMenu').textContent='Leave game';
+ try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+ const m=G;setTimeout(()=>{if(G===m)show('#end',true)},1500);lockHint();
+}
+function backToLobby(){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}$('#blind').style.display='none';newRound('menu');$('#hud').hidden=true;show('#end',false);show('#menu',false);show('#mp',true);mpUI()}
+function mpLeave(){
+ if(NET.room&&NET.code)NET.room.presence({g:null,st:null,h:null,p:null,sh:null}).catch(()=>{});
+ NET.code=null;NET.host=false;NET.st=null;NET.cur=null;NET.last='';$('#blind').style.display='none';
+ if(G.mode==='mp'){toMenu()}mpUI();
+}
+function mpJoin(code,host){
+ code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(code.length!==4){toast('Codes are 4 letters.');return}
+ NET.code=code;NET.host=!!host;NET.lastSh={};NET.st=host?{ph:'lobby'}:null;NET.force=1;sendPresence();mpUI();
+}
+function hostStart(){
+ const ps=gamePeers().slice();if(ps.length<2){toast('You need at least 2 players.');return}
+ for(let i=ps.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ps[i],ps[j]]=[ps[j],ps[i]]}
+ const nf=Math.max(1,Math.floor(ps.length/4)),farms=ps.slice(0,nf).map(p=>p.peer),cowPs=ps.slice(nf),cows=cowPs.map(p=>p.peer);
+ const sks=[...new Set(cowPs.map(p=>item('cow',str(p.presence.cs)).id))];
+ NET.lastSh={};for(const p of ps)if(p.presence.sh)NET.lastSh[p.peer]=num(p.presence.sh.n);
+ NET.st={ph:'play',id:Math.floor(Math.random()*1e9)+1,t:ROUND_T,cows,farms,sks,npc:[],dead:[],caught:[],lives:Object.fromEntries(farms.map(f=>[f,3]))};NET.t0=Date.now();NET.force=1;
+}
+function mpUI(){
+ const stat=$('#mpStat'),avail=!!NET.room&&!NET.dead;
+ txt(stat,!NET.tried?'Connecting…':!avail?'Online play is not available in this view. It works for people signed in to claude.ai who can open this game: share it with your friends from the page\'s share menu, then everyone opens it.':NET.ok?'Online. Friends who open this game can join with your code.':'Reconnecting…');
+ for(const b of ['#mpCreate','#mpJoin'])$(b).disabled=!avail;
+ $('#mpA').hidden=!!NET.code;$('#mpB').hidden=!NET.code;
+ if(!NET.code){
+  const box=$('#mpOpen');box.replaceChildren();
+  const open=peersAll().filter(p=>!p.sameTab&&p.presence&&p.presence.h===1&&/^[A-Z]{4}$/.test(p.presence.g||'')&&p.presence.st&&p.presence.st.ph==='lobby');
+  if(open.length){const h=document.createElement('small');h.className='note';h.textContent='Open games';box.append(h)}
+  for(const p of open){const b=document.createElement('button');b.className='btn sm ghost';b.textContent=`Join ${str(p.presence.nm)||'Someone'}'s game · ${p.presence.g}`;b.onclick=()=>mpJoin(p.presence.g,false);box.append(b)}
+  return;
+ }
+ txt($('#mpCodeB'),NET.code);
+ const ps=gamePeers(),list=$('#mpList');list.replaceChildren();
+ for(const p of ps){const li=document.createElement('li'),n=document.createElement('span'),t=document.createElement('span');
+  n.textContent=(str(p.presence.nm)||'Someone')+(p.sameTab?' (you)':'')+(p.presence.h===1?' · host':'');t.className='tag';t.textContent='Role: random';li.append(n,t);list.append(li)}
+ const st=NET.host?NET.st:(hostPeer()&&hostPeer().presence.st),n=ps.length,nf=Math.max(1,Math.floor(n/4));
+ $('#mpStart').hidden=!NET.host;
+ txt($('#mpMsg'),!NET.host&&!hostPeer()?'Waiting for the host of this code to show up…':st&&st.ph==='play'?'A round is in progress. You will join the next one.':NET.host?(n>=2?`Ready: ${n} players. ${nf} ${nf===1?'farmer':'farmers'} and ${n-nf} ${n-nf===1?'cow':'cows'} will be drawn at random.`:'Need at least 2 players to start.'):'Waiting for the host to start the round.');
+ $('#mpStart').disabled=n<2||(st&&st.ph==='play');
+}
+$('#goOnline').onclick=()=>{audio();show('#menu',false);show('#mp',true);$('#mpName').value=NET.name;mpUI()};
+$('#mpX').onclick=()=>{show('#mp',false);if(G.mode==='menu')show('#menu',true)};
+$('#mpName').oninput=e=>{NET.name=e.target.value.trim().slice(0,16)||'Cow';try{localStorage.setItem('udderchaos.name',NET.name)}catch(err){}};
+$('#mpCreate').onclick=()=>{let c='';const A='ABCDEFGHJKLMNPQRSTUVWXYZ';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];mpJoin(c,true)};
+$('#mpJoin').onclick=()=>mpJoin($('#mpCode').value,false);
+$('#mpCode').onkeydown=e=>{if(e.key==='Enter')mpJoin(e.target.value,false)};
+$('#mpStart').onclick=hostStart;$('#mpLeave').onclick=mpLeave;
+setInterval(()=>{if($('#mp').classList.contains('on'))mpUI()},500);
+
+const clock=new THREE.Clock();let now=0,orbit=0;
+function update(dt){
+ const play=playing();
+ if(play&&G.mode!=='mp'){G.time-=dt;if(G.time<=0){G.time=0;if(G.mode==='hide')end(true,'You blended in with the herd until the farmer called it a day.');else end(false,'Time is up. The hider out-mooed you.')}}
+ if(play){yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.2*dt;pitch+=((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.5*dt;clampPitch()}
+ G.reload=Math.max(0,G.reload-dt);G.mooCd-=dt;G.kick=Math.max(0,G.kick-dt*5);
+ netTick(dt);
+ if(farmView()&&play&&!G.out&&!G.frozen)controlFarmer(dt);
+ if(G.mode==='seek'){G.losT-=dt;if(G.losT<=0&&G.hider.alive){G.losT=.25;G.hider.los=!blocked({x:G.P.x,y:1.7,z:G.P.z},{x:G.hider.x,y:1.3,z:G.hider.z})}}
+ for(const c of G.cows)if(c.alive){if(c.kind==='player'){if(play&&!G.out)controlCow(c,dt);else{c.spd=0;c.grazing=false}}else if(c.kind==='puppet'||c.kind==='remote')follow(c,dt);else aiCow(c,dt)}
+ separate();
+ if(G.F){if(G.mode==='hide'&&play)farmerAI(dt);else if(G.mode==='hide'&&G.laser)G.laser.visible=false;else if(G.mode==='menu')G.F.yaw+=dt*.4;farmerVis(G.F,dt)}
+ if(G.rf)for(const k in G.rf){const f=G.rf[k];follow(f,dt);farmerVis(f,dt)}
+ for(const c of G.cows)cowVis(c,dt,now);
+ for(let i=G.fx.length-1;i>=0;i--){const f=G.fx[i];f.t-=dt;f.o.material.opacity=Math.max(0,f.t/.35);if(f.t<=0){scene.remove(f.o);G.fx.splice(i,1)}}
+ if(G.mode==='menu'){orbit+=dt*.05;camera.position.set(Math.sin(orbit)*46,22,Math.cos(orbit)*46);camera.lookAt(0,2,0)}
+ else{const dir=V.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+  if(cowView()){const tg=V2.set(G.me.x,1.7,G.me.z);camera.position.copy(tg).addScaledVector(dir,-6.5);camera.position.y=Math.max(.5,camera.position.y);camera.lookAt(tg)}
+  else{camera.position.set(G.P.x,1.7+Math.sin(G.bob)*.05,G.P.z);V2.copy(camera.position).add(dir);camera.lookAt(V2);G.vm.position.set(.24,-.24+Math.sin(G.bob*.5)*.01,-.85+G.kick*.09)}}
+ hud();
+}
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);now+=dt;bgT=performance.now();update(dt);renderer.render(scene,camera)}
+let bgT=performance.now();
+setInterval(()=>{const t=performance.now();if(t-bgT<300)return;let d=Math.min(3,(t-bgT)/1000);bgT=t;clock.getDelta();while(d>0){const s=Math.min(d,.05);now+=s;update(s);d-=s}},250);
+newRound('menu');coinsUI();loop();
+}
+</script>
+</body></html>
