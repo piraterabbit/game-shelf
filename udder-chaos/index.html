@@ -77,6 +77,8 @@ h2{font-size:28px;line-height:1.1;margin:0 0 8px}
 #cross svg{position:absolute;inset:0}
 #warn{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:var(--barn);color:#fff;font:20px 'Lilita One';padding:6px 16px;border-radius:12px;display:none;animation:pulse .5s infinite alternate}
 @keyframes pulse{to{transform:translateX(-50%) scale(1.07)}}
+#spec{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(255,253,248,.95);border-radius:14px;padding:8px 14px;box-shadow:0 3px 0 rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:auto;z-index:5;min-width:260px}
+#spec .sb{display:flex;gap:8px;align-items:baseline}#spec b{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;font-size:20px}#spec .note{margin:0;font-size:12px}
 #help{position:absolute;left:10px;bottom:18px;max-width:300px;font-size:13px;background:rgba(42,26,18,.78);color:#fff;border-radius:12px;padding:8px 12px}
 #lockHint{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:rgba(42,26,18,.8);color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;font-size:14px}
 #toast{position:fixed;left:50%;top:108px;transform:translateX(-50%);background:#fff;border-radius:14px;padding:10px 18px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .3s;pointer-events:none;max-width:min(520px,92vw);text-align:center}
@@ -138,11 +140,13 @@ h2{font-size:28px;line-height:1.1;margin:0 0 8px}
   <ul id="mpList"></ul>
   <p class="note" id="mpMsg"></p>
   <div class="mrow" id="botRow"><button class="btn sm" id="botAdd">Add bot</button><button class="btn sm ghost" id="botDel">Remove bot</button></div>
+  <div class="mrow"><button class="btn" id="mpSpec" hidden>Watch the round</button></div>
   <div class="mrow"><button class="btn red" id="mpStart">Start round</button><button class="btn ghost" id="mpLeave">Leave game</button></div>
  </div>
  </div>
   <div class="mrow"><button class="btn sm ghost" id="lobBack">Back to menu</button></div>
 </div>
+<div id="spec" hidden><div class="sb"><small id="specL">Spectating</small><b id="specN">Nobody</b></div><div class="mrow"><button class="btn sm ghost" id="specPrev" aria-label="Previous player">◀</button><button class="btn sm ghost" id="specFree">Free camera</button><button class="btn sm ghost" id="specNext" aria-label="Next player">▶</button></div><small class="note" id="specH">Click or → next player, ← previous, F free camera</small></div>
 <div id="toast"></div><div id="flash"></div>
 <div id="mp" class="ov"><div class="panel small mpp">
  <div class="ph"><h2>Play online</h2><button class="btn sm ghost" id="mpX">Close</button></div>
@@ -699,18 +703,43 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 function flash(){const f=$('#flash');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition='opacity .6s';f.style.opacity=0})}
 const el={time:$('#hTime'),lives:$('#hLives'),susB:$('#susB'),susT:$('#susT'),eye:$('#eye'),warn:$('#warn'),ring:$('#ring'),coins:$('#hCoins')};
 function coinsUI(){for(const s of ['#mCoins','#sCoins','#hCoins'])$(s).textContent=save.coins}
+const specOn=()=>G.mode==='mp'&&G.out&&!G.over;
+function specTargets(){
+ const st=NET.cur,me=mePeer(),out=[];if(!st)return out;
+ const nm=id=>String(id).startsWith('bot')?str(st.bi&&st.bi[id]&&st.bi[id].nm)||'Bot':nameOf(id);
+ for(const id of st.cows||[]){if((st.caught||[]).includes(id))continue;const e=id===me?G.me:(G.rc&&G.rc[id])||(G.botC&&G.botC[id]);if(e&&e.alive!==false)out.push({id,n:nm(id),r:'cow',e})}
+ for(const id of st.farms||[]){if(!(num(st.lives&&st.lives[id])>0)||id===me)continue;const e=(G.rf&&G.rf[id])||(G.botF&&G.botF[id]);if(e)out.push({id,n:nm(id),r:'farmer',e})}
+ return out}
+function specStep(d){const S=G.spec,T=specTargets();if(!T.length)return;S.free=false;let i=T.findIndex(t=>t.id===S.id);i=i<0?0:(i+d+T.length)%T.length;S.id=T[i].id;specUI(T)}
+function specFree(){const S=G.spec;S.free=!S.free;if(S.free){S.x=camera.position.x;S.y=Math.max(2,camera.position.y);S.z=camera.position.z}specUI()}
+function specUI(T){T=T||specTargets();const S=G.spec,t=T.find(q=>q.id===S.id);
+ txt($('#specL'),S.free?'Free camera':'Spectating');txt($('#specN'),S.free?'Fly with WASD, Space up, C down':t?`${t.n} · ${t.r==='cow'?'cow':'farmer'}`:'Nobody left to watch');
+ txt($('#specFree'),S.free?'Follow players':'Free camera');$('#specPrev').disabled=$('#specNext').disabled=!T.length}
+function specEnter(){const S=G.spec;if(S.on)return;S.on=true;txt($('#hMode'),'Online · Spectating');$('#help').textContent='Spectating. Mouse to look around. Click or → for the next player, ← for the previous one, F for a free camera (WASD to fly, Space up, C down, Shift faster). You play again next round.';S.free=false;S.id=null;$('#spec').hidden=false;$('#cross').hidden=true;$('#sus').hidden=true;el.warn.style.display='none';if(G.vm)G.vm.visible=false;
+ if(!G.specRing){G.specRing=new THREE.Mesh(new THREE.RingGeometry(1.5,1.8,32),new THREE.MeshBasicMaterial({color:'#ffd34a',transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));G.specRing.rotation.x=-Math.PI/2;scene.add(G.specRing);G.objs.push(G.specRing)}
+ const T=specTargets();if(T.length)S.id=T[0].id;specUI(T);lockHint()}
+function specCam(dt){const S=G.spec,dir=V.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+ let T=null;if(!S.free){T=specTargets();let t=T.find(q=>q.id===S.id);if(!t&&T.length){t=T[0];S.id=t.id;specUI(T)}
+  if(t){const e=t.e,h=t.r==='cow'?1.7+(e.y||0):2.1,tg=V2.set(e.x,h,e.z);camera.position.copy(tg).addScaledVector(dir,-7.5);camera.position.y=Math.max(.6,camera.position.y);camera.lookAt(tg);
+   G.specRing.visible=true;G.specRing.position.set(e.x,(e.y||0)+.06,e.z);G.specRing.material.color.set(t.r==='cow'?'#ffd34a':'#ff6a4a');return}
+  S.free=true;S.x=camera.position.x;S.y=Math.max(2,camera.position.y);S.z=camera.position.z;specUI(T)}
+ G.specRing.visible=false;const sp=(keys.ShiftLeft||keys.ShiftRight?26:13)*dt,fx=Math.sin(yaw),fz=Math.cos(yaw);
+ let mx=0,mz=0;if(keys.KeyW||keys.ArrowUp){mx+=fx;mz+=fz}if(keys.KeyS||keys.ArrowDown){mx-=fx;mz-=fz}if(keys.KeyA){mx+=fz;mz-=fx}if(keys.KeyD){mx-=fz;mz+=fx}
+ const l=Math.hypot(mx,mz)||1;S.x=Math.max(-90,Math.min(90,S.x+mx/l*sp));S.z=Math.max(-90,Math.min(90,S.z+mz/l*sp));
+ if(keys.Space)S.y+=sp;if(keys.KeyC||keys.ControlLeft)S.y-=sp;S.y=Math.max(1,Math.min(60,S.y));
+ camera.position.set(S.x,S.y,S.z);V2.copy(camera.position).add(dir);camera.lookAt(V2)}
 function hud(){
  if(G.mode==='menu')return;
  if(G.mode==='hub'){const O=G.ob;txt(el.time,O.run?O.t.toFixed(1)+' s':'Obby');txt(el.lives,save.obbyBest?save.obbyBest.toFixed(1)+' s':'none yet');return}
  const t=Math.ceil(G.time);txt(el.time,Math.floor(t/60)+':'+String(t%60).padStart(2,'0'));
- if(G.mode==='mp'&&G.role==='cow'){const st=NET.cur;if(st&&st.cows){const n=st.cows.filter(c=>!st.caught.includes(c)).length;txt($('#hLivesL'),'Hiders left');txt(el.lives,n+' of '+st.cows.length);el.lives._n=-2}}
+ if(G.mode==='mp'&&(G.role==='cow'||specOn())){const st=NET.cur;if(st&&st.cows){const n=st.cows.filter(c=>!st.caught.includes(c)).length;txt($('#hLivesL'),'Hiders left');txt(el.lives,n+' of '+st.cows.length);el.lives._n=-2}}
  else if(el.lives._n!==G.lives){el.lives._n=G.lives;el.lives.innerHTML=[0,1,2].map(i=>`<span class="hrt${i<G.lives?'':' off'}">♥</span>`).join('')}
  if(G.mode==='hide'){const s=G.me.susp;el.susB.style.width=s+'%';txt(el.susT,s<25?'Calm':s<50?'Curious':s<70?'Suspicious':'Onto you');
   txt(el.eye,G.me.vis?'The farmer can see you':'Out of the farmer\'s sight');el.eye.className=G.me.vis?'seen':'';
   el.warn.style.display=G.F.state==='aim'&&G.F.tgt===G.me&&!G.over?'block':'none'}
- else el.ring.setAttribute('stroke-dashoffset',(100.5*(1-G.reload/1.2)).toFixed(1));
+ else if(!specOn())el.ring.setAttribute('stroke-dashoffset',(100.5*(1-G.reload/1.2)).toFixed(1));
 }
-function lockHint(){$('#lockHint').hidden=!!document.pointerLockElement||G.mode==='menu'||G.over||G.out}
+function lockHint(){$('#lockHint').hidden=!!document.pointerLockElement||G.mode==='menu'||G.over||(G.out&&!specOn())}
 function tryLock(){try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function show(id,on){$(id).classList.toggle('on',on)}
 function start(mode){
@@ -731,13 +760,13 @@ function end(win,msg){
 }
 function enterHub(){
  try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}audio();
- $('#blind').style.display='none';show('#menu',false);show('#end',false);show('#mp',false);show('#shop',false);
+ $('#blind').style.display='none';$('#spec').hidden=true;show('#menu',false);show('#end',false);show('#mp',false);show('#shop',false);
  buildMap('hub');newRound('hub');$('#hud').hidden=false;$('#sus').hidden=true;$('#cross').hidden=true;el.warn.style.display='none';
  txt($('#hMode'),NET.code?'Lobby · '+NET.code:'Lobby');txt($('#hLivesL'),'Obby best');el.lives._n=-3;el.lives._v=null;
  $('#help').textContent='WASD move, Shift run, Space jump, mouse to look. Climb the spiral obby tower to the golden platform for coins. Falling to the ground sends you back to your last checkpoint.';
  $('#lob').hidden=false;$('#lobBack').hidden=!!NET.code;$('#mpB').hidden=!NET.code;txt($('#lobT'),NET.code?'Game lobby':'Lobby');if(NET.code)mpUI();lockHint();
 }
-function toMenu(){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}$('#lob').hidden=true;buildMap(save.map&&save.map!=='random'?save.map:'farm');newRound('menu');$('#hud').hidden=true;show('#end',false);show('#menu',true);coinsUI()}
+function toMenu(){try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}$('#lob').hidden=true;$('#spec').hidden=true;buildMap(save.map&&save.map!=='random'?save.map:'farm');newRound('menu');$('#hud').hidden=true;show('#end',false);show('#menu',true);coinsUI()}
 $('#goHide').onclick=()=>start('hide');$('#goSeek').onclick=()=>start('seek');
 $('#again').onclick=()=>{if(G.mode==='mp'){if(NET.host){NET.st=lobbySt(NET.st.pick||'farm',NET.st.pub);NET.force=1}}else start(G.mode)};$('#toMenu').onclick=()=>{if(G.mode==='mp')mpLeave();else toMenu()};$('#quit').onclick=()=>{if(NET.code)mpLeave();else toMenu()};
 $('#goHub').onclick=enterHub;$('#lobBack').onclick=toMenu;$('#lobMin').onclick=()=>{const l=$('#lob');l.classList.toggle('min');$('#lobMin').textContent=l.classList.contains('min')?'Show':'Hide'};
@@ -774,14 +803,15 @@ $('#shopX').onclick=()=>{show('#shop',false);newRound('menu')};
 const playing=()=>(G.mode==='hide'||G.mode==='seek'||G.mode==='mp'||G.mode==='hub')&&!G.over;
 addEventListener('keydown',e=>{keys[e.code]=true;if(!playing())return;
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ if(specOn()&&!e.repeat){if(e.code==='ArrowRight')specStep(1);else if(e.code==='ArrowLeft')specStep(-1);else if(e.code==='KeyF')specFree();return}
  if(e.code==='Space'&&G.mode!=='hub'&&cowView()&&!G.out&&G.mooCd<=0&&!e.repeat){G.mooCd=1.5;audio();moo(1,1);NET.mo++}});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',lockHint);
-const cv=renderer.domElement;let down=null;
+const cv=renderer.domElement;let down=null;cv.addEventListener('contextmenu',e=>{if(playing())e.preventDefault()});
 function look(mx,my){yaw-=mx*.0024;pitch-=my*.0022;clampPitch()}
 function clampPitch(){pitch=cowView()?Math.max(-1,Math.min(.45,pitch)):Math.max(-1.35,Math.min(1.35,pitch))}
-cv.addEventListener('mousedown',e=>{if(!playing())return;audio();if(document.pointerLockElement===cv){if(e.button===0)shoot()}else{down={d:0};tryLock()}});
+cv.addEventListener('mousedown',e=>{if(!playing())return;audio();if(specOn()&&document.pointerLockElement===cv){if(!G.spec.free)specStep(e.button===2?-1:1);return}if(document.pointerLockElement===cv){if(e.button===0)shoot()}else{down={d:0};tryLock()}});
 addEventListener('mousemove',e=>{if(!playing())return;if(document.pointerLockElement===cv)look(e.movementX,e.movementY);else if(down&&(e.buttons&1)){look(e.movementX,e.movementY);down.d+=Math.abs(e.movementX)+Math.abs(e.movementY)}});
 addEventListener('mouseup',()=>{if(down&&down.d<6&&document.pointerLockElement!==cv)shoot();down=null});
 
@@ -826,7 +856,8 @@ function netTick(dt){
  if(!NET.host&&!hp&&G.mode==='mp'){toast('The host left the game.');mpLeave();return}
  if(NET.host&&st&&st.ph==='play')hostSim(dt,st);
  hostAuto();
- if(st&&st.ph==='play'&&me&&G.rid!==st.id&&(st.cows||[]).concat(st.farms||[]).includes(me))beginMP(st,me);
+ if(st&&st.ph==='play'&&me&&G.rid!==st.id&&((st.cows||[]).concat(st.farms||[]).includes(me)||(NET.spec&&G.mode==='hub')))beginMP(st,me);
+ if(!st||st.ph!=='play')NET.spec=false;
  if(G.mode==='mp'&&st&&G.rid===st.id)applyState(st,me,dt);
  if(G.mode==='mp'&&st&&st.ph==='lobby'){backToLobby()}
  if(G.mode==='hub')hubNet();
@@ -848,18 +879,19 @@ function addBot(){if(NET.bots.length>=8){toast('Up to 8 bots.');return}NET.botSe
 function delBot(){NET.bots.pop();syncBots()}
 function beginMP(st,me){
  audio();show('#menu',false);show('#end',false);show('#shop',false);show('#mp',false);
- buildMap(typeof st.map==='string'?st.map:'farm');newRound('mp');G.rid=st.id;G.role=st.farms.includes(me)?'farmer':'cow';G.rf={};G.rc={};G.npcs=[];G.seenSh={};G.seenMo={};G.time=num(st.t,ROUND_T);G.lives=3;G.out=false;G.frozen=false;
+ buildMap(typeof st.map==='string'?st.map:'farm');newRound('mp');G.rid=st.id;const inR=(st.cows||[]).concat(st.farms||[]).includes(me);G.role=!inR?'spec':st.farms.includes(me)?'farmer':'cow';G.spec={on:false,free:false,id:null,x:0,y:20,z:40};G.specRing=null;$('#spec').hidden=true;G.rf={};G.rc={};G.npcs=[];G.seenSh={};G.seenMo={};G.time=num(st.t,ROUND_T);G.lives=3;G.out=false;G.frozen=false;
  const sks=(st.sks&&st.sks.length?st.sks:['holstein']).map(id=>item('cow',id));
  if(NET.host){for(let i=0;i<NPCN;i++){const c=addCow(sks[i%sks.length],'npc');c.nid='n'+i;G.npcs.push(c)}
   G.botC={};G.botF={};for(const id in (st.bi||{})){const b=st.bi[id];
    if(st.cows.includes(id)){const c=addCow(item('cow',b.cs),'botcow');c.nid=id;G.botC[id]=c}
    else{const g=makeFarmer(item('farmer',b.fs),item('gun',b.gs));scene.add(g);G.objs.push(g);const i=Math.max(0,st.farms.indexOf(id));G.botF[id]={id,g,x:-6+i*4,z:52,yaw:Math.PI,state:'scan',t:2,dir:1,cd:R(3,6),spd:0,ph:0,stuck:0,su:{},los:{},vis:{},st:{},nr:{},losT:0,n:0}}}}
- if(G.role==='cow'){G.me=addCow(item('cow',save.eq.cow),'player');G.me.nid=me;yaw=G.me.yaw;pitch=-.2}
+ if(G.role==='spec'){G.out=true;yaw=Math.PI;pitch=-.25}
+ else if(G.role==='cow'){G.me=addCow(item('cow',save.eq.cow),'player');G.me.nid=me;yaw=G.me.yaw;pitch=-.2}
  else{const i=Math.max(0,st.farms.indexOf(me));G.P={x:-6+i*4,z:52};yaw=Math.PI;pitch=-.05;addVM(item('farmer',save.eq.farmer),item('gun',save.eq.gun))}
  $('#hud').hidden=false;$('#lob').hidden=true;el.lives._v=null;$('#sus').hidden=true;$('#cross').hidden=G.role!=='farmer';el.warn.style.display='none';
- txt($('#hMode'),G.role==='cow'?'Online · Cow':'Online · Farmer');txt($('#hLivesL'),G.role==='cow'?'Hiders left':'Your lives');el.lives._n=-1;
+ txt($('#hMode'),G.role==='spec'?'Online · Watching':G.role==='cow'?'Online · Cow':'Online · Farmer');txt($('#hLivesL'),G.role!=='farmer'?'Hiders left':'Your lives');el.lives._n=-1;
  $('#help').textContent=G.role==='cow'?'WASD move, Shift run, mouse to look, E graze, Space moo. The computer cows wear your coats. Blend in until time runs out.':'WASD move, Shift run, mouse to look, click to fire. Dart every player cow before time runs out. Each computer cow you hit costs one of your 3 lives.';
- toast(mapOf(curMap).name+'. '+(G.role==='cow'?'You were drawn as a cow. Hide! The farmers open their eyes in 10 seconds.':'You were drawn as the farmer. Eyes shut while the cows hide…'));
+ toast(mapOf(curMap).name+'. '+(G.role==='spec'?'You are watching this round. You join the next one.':G.role==='cow'?'You were drawn as a cow. Hide! The farmers open their eyes in 10 seconds.':'You were drawn as the farmer. Eyes shut while the cows hide…'));
  tryLock();lockHint();
 }
 function hostSim(dt,st){
@@ -885,8 +917,8 @@ function applyState(st,me,dt){
   else{let f=G.rf[id];if(!f){const g=makeFarmer(item('farmer',str(b.fs)),item('gun',str(b.gs)));scene.add(g);G.objs.push(g);f=G.rf[id]={g,x:num(v[0]),z:num(v[1]),yaw:0,spd:0,ph:0}}f.nx=num(v[0]);f.nz=num(v[1]);f.nyaw=num(v[2])}}
  if(!NET.host&&st.bsh)for(const id in st.bsh){const s2=st.bsh[id];if(s2&&num(s2.n)>(G.seenSh[id]||0)&&Array.isArray(s2.a)&&Array.isArray(s2.b)){G.seenSh[id]=num(s2.n);const a=new THREE.Vector3(...s2.a.slice(0,3).map(v=>num(v))),b=new THREE.Vector3(...s2.b.slice(0,3).map(v=>num(v)));tracer(a,b);zap(vol(a.x,a.z))}}
  for(const i of st.dead||[]){const c=G.npcs[i];if(c&&c.alive)kill(c)}
- for(const id of st.caught||[]){if(id===me&&G.me&&G.me.alive){kill(G.me);G.out=true;flash();toast('You were darted! Watching the rest of the round.');lockHint()}else if(G.rc[id]&&G.rc[id].alive)kill(G.rc[id]);else if(G.botC&&G.botC[id]&&G.botC[id].alive)kill(G.botC[id])}
- if(G.role==='farmer'){const l=num(st.lives&&st.lives[me],0);if(l<G.lives){flash();toast(l>0?`That was a computer cow. ${l} ${l===1?'life':'lives'} left.`:'Out of lives. Watching the rest of the round.')}G.lives=l;if(l<=0&&!G.out){G.out=true;lockHint()}}
+ for(const id of st.caught||[]){if(id===me&&G.me&&G.me.alive){kill(G.me);G.out=true;flash();toast('You were darted! Spectating the rest of the round.');lockHint()}else if(G.rc[id]&&G.rc[id].alive)kill(G.rc[id]);else if(G.botC&&G.botC[id]&&G.botC[id].alive)kill(G.botC[id])}
+ if(G.role==='farmer'){const l=num(st.lives&&st.lives[me],0);if(l<G.lives){flash();toast(l>0?`That was a computer cow. ${l} ${l===1?'life':'lives'} left.`:'Out of lives. Spectating the rest of the round.')}G.lives=l;if(l<=0&&!G.out){G.out=true;lockHint()}}
  G.frozen=G.role==='farmer'&&G.time>ROUND_T-HIDE_T&&st.ph==='play';
  const bl=$('#blind');bl.style.display=G.frozen?'flex':'none';if(G.frozen)txt($('#blindT'),'The cows are hiding… '+Math.ceil(G.time-(ROUND_T-HIDE_T)));
  for(const p of gamePeers()){
@@ -901,10 +933,10 @@ function applyState(st,me,dt){
  if(st.ph==='end'&&!G.over)endMP(st);
 }
 function endMP(st){
- G.over=true;$('#blind').style.display='none';
- const win=(st.win==='cows')===(G.role==='cow'),coins=win?100:15;
+ G.over=true;$('#blind').style.display='none';$('#spec').hidden=true;if(G.specRing)G.specRing.visible=false;
+ const win=(st.win==='cows')===(G.role==='cow'),coins=G.role==='spec'?0:win?100:15;
  if(NET.paid!==G.rid){NET.paid=G.rid;save.coins+=coins;persist();coinsUI()}
- $('#endT').textContent=(st.win==='cows'?'The cows win!':'The farmers win!');$('#endM').textContent=str(st.msg,120);$('#endC').textContent=`+${coins} coins`;
+ $('#endT').textContent=(st.win==='cows'?'The cows win!':'The farmers win!');$('#endM').textContent=str(st.msg,120);$('#endC').textContent=G.role==='spec'?'You watched this round.':`+${coins} coins`;
  $('#again').textContent=st.pub===1?'Next round soon…':NET.host?'Back to lobby':'Waiting for host';$('#again').disabled=!NET.host||st.pub===1;$('#toMenu').textContent='Leave game';
  try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
  const m=G;setTimeout(()=>{if(G===m)show('#end',true)},1500);lockHint();
@@ -960,14 +992,14 @@ function mpUI(){
   n.textContent=(str(p.presence.nm)||'Someone')+(p.sameTab?' (you)':'')+(p.presence.h===1?' · host':'');t.className='tag';t.textContent='Role: random';li.append(n,t);list.append(li)}
  const st=NET.host?NET.st:(hostPeer()&&hostPeer().presence.st),bl=st&&Array.isArray(st.bl)?st.bl.slice(0,8):[];
  for(const b of bl){const li=document.createElement('li'),n2=document.createElement('span'),t=document.createElement('span');n2.textContent=str(b.nm)||'Bot';t.className='tag';t.textContent='Bot · random';li.append(n2,t);list.append(li)}
- $('#botRow').hidden=!NET.host;$('#botDel').disabled=!NET.bots.length;
+ $('#mpSpec').hidden=!(st&&st.ph==='play'&&G.mode==='hub');txt($('#mpSpec'),NET.spec?'Joining as a spectator…':'Watch the round');$('#botRow').hidden=!NET.host;$('#botDel').disabled=!NET.bots.length;
  const n=ps.length+bl.length,nf=Math.max(1,Math.floor(n/4));
  $('#mpStart').hidden=!NET.host;
  const sel=st&&typeof st.map==='string'?st.map:'farm';
  if(NET.host){if($('#mpMap')._s!==sel+'h'){$('#mpMap')._s=sel+'h';mapButtons($('#mpMap'),sel,id=>{if(NET.st&&NET.st.ph!=='play'){NET.st.map=id;NET.force=1;save.map=id;persist();mpUI()}})}txt($('#mpMapL'),'Pick the map')}
  else{$('#mpMap').replaceChildren();$('#mpMap')._s='';txt($('#mpMapL'),'Map: '+(sel==='random'?'Random':mapOf(sel).name))}
  const pub=st&&st.pub===1,auto=pub&&st.ph==='lobby'&&n>=2;
- txt($('#mpMsg'),auto&&NET.host&&NET.autoAt?`Public server. Starting in ${Math.max(0,Math.ceil((NET.autoAt-Date.now())/1000))} seconds…`:pub&&st.ph==='lobby'&&n<2?'Public server. Waiting for another player. If nobody shows up within 20 seconds, bots join.':pub&&!NET.host&&st.ph==='lobby'?'Public server. The round starts automatically shortly.':!NET.host&&!hostPeer()?'Waiting for the host of this code to show up…':st&&st.ph==='play'?'A round is in progress. You will join the next one.':NET.host?(n>=2?`Ready: ${n} players. ${nf} ${nf===1?'farmer':'farmers'} and ${n-nf} ${n-nf===1?'cow':'cows'} will be drawn at random.`:'Need at least 2 players to start. Add a bot to play now.'):'Waiting for the host to start the round.');
+ txt($('#mpMsg'),auto&&NET.host&&NET.autoAt?`Public server. Starting in ${Math.max(0,Math.ceil((NET.autoAt-Date.now())/1000))} seconds…`:pub&&st.ph==='lobby'&&n<2?'Public server. Waiting for another player. If nobody shows up within 20 seconds, bots join.':pub&&!NET.host&&st.ph==='lobby'?'Public server. The round starts automatically shortly.':!NET.host&&!hostPeer()?'Waiting for the host of this code to show up…':st&&st.ph==='play'?'A round is in progress. Watch it, or wait here: you join the next one.':NET.host?(n>=2?`Ready: ${n} players. ${nf} ${nf===1?'farmer':'farmers'} and ${n-nf} ${n-nf===1?'cow':'cows'} will be drawn at random.`:'Need at least 2 players to start. Add a bot to play now.'):'Waiting for the host to start the round.');
  $('#mpStart').disabled=n<2||(st&&st.ph==='play');
 }
 $('#goOnline').onclick=()=>{audio();show('#menu',false);show('#mp',true);$('#mpName').value=NET.name;mpUI()};
@@ -976,6 +1008,7 @@ $('#mpName').oninput=e=>{NET.name=e.target.value.trim().slice(0,16)||'Cow';try{l
 $('#mpCreate').onclick=()=>mpJoin(newCode(),true,false);$('#mpQuick').onclick=quickPlay;
 $('#mpJoin').onclick=()=>mpJoin($('#mpCode').value,false);
 $('#mpCode').onkeydown=e=>{if(e.key==='Enter')mpJoin(e.target.value,false)};
+$('#specNext').onclick=()=>specStep(1);$('#specPrev').onclick=()=>specStep(-1);$('#specFree').onclick=specFree;$('#mpSpec').onclick=()=>{NET.spec=true;mpUI()};
 $('#mpStart').onclick=hostStart;$('#mpLeave').onclick=mpLeave;$('#botAdd').onclick=addBot;$('#botDel').onclick=delBot;
 setInterval(()=>{if($('#mp').classList.contains('on')||(NET.code&&!$('#lob').hidden))mpUI()},500);
 
@@ -991,12 +1024,14 @@ function update(dt){
  if(G.mode==='hub')for(const p of PLATS){if(!p.mv)continue;const k=Math.sin(now*1.3+p.ph)*1.6,nx=p.x0+p.tx*k,nz=p.z0+p.tz*k;p.dx=nx-p.x;p.dz=nz-p.z;p.x=nx;p.z=nz;p.m.position.x=nx;p.m.position.z=nz}
  for(const c of G.cows)if(c.alive){if(c.kind==='player'){if(play&&!G.out)(G.mode==='hub'?controlHub:controlCow)(c,dt);else{c.spd=0;c.grazing=false}}else if(c.kind==='puppet'||c.kind==='remote')follow(c,dt);else aiCow(c,dt)}
  if(G.mode!=='hub')separate();
+ if(specOn()&&!G.spec.on)specEnter();
  if(G.botF){const st=NET.st;for(const id in G.botF){const F=G.botF[id];if(NET.host&&st&&st.ph==='play'&&!G.over)botFarmerAI(F,dt,st);farmerVis(F,dt)}}
  if(G.F){if(G.mode==='hide'&&play)farmerAI(dt);else if(G.mode==='hide'&&G.laser)G.laser.visible=false;else if(G.mode==='menu')G.F.yaw+=dt*.4;farmerVis(G.F,dt)}
  if(G.rf)for(const k in G.rf){const f=G.rf[k];follow(f,dt);farmerVis(f,dt)}
  for(const c of G.cows)cowVis(c,dt,now);
  for(let i=G.fx.length-1;i>=0;i--){const f=G.fx[i];f.t-=dt;f.o.material.opacity=Math.max(0,f.t/.35);if(f.t<=0){scene.remove(f.o);G.fx.splice(i,1)}}
  if(G.mode==='menu'){orbit+=dt*.05;camera.position.set(Math.sin(orbit)*46,22,Math.cos(orbit)*46);camera.lookAt(0,2,0)}
+ else if(specOn())specCam(dt);
  else{const dir=V.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   if(cowView()){const tg=V2.set(G.me.x,1.7+(G.me.y||0),G.me.z);camera.position.copy(tg).addScaledVector(dir,-6.5);camera.position.y=Math.max(.5,camera.position.y);camera.lookAt(tg)}
   else{camera.position.set(G.P.x,1.7+Math.sin(G.bob)*.05,G.P.z);V2.copy(camera.position).add(dir);camera.lookAt(V2);G.vm.position.set(.24,-.24+Math.sin(G.bob*.5)*.01,-.85+G.kick*.09)}}
