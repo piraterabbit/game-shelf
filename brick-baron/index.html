@@ -811,7 +811,7 @@ function doRebirth(){
   globalMult=1;rateMult=1;luck=0;
   furnaceMat.color.setHex(0x6a3030);furnaceSign.material.color.setHex(0xffffff);
   state.rebirths++;state.cash=0;state.owned=0;haveSet.clear();walkSpeed=baseSpeed();
-  clearLayers();clearFloors();clearPlots();state.floors=0;state.fup={};state.plots=0;state.pup={};state.pfl={};
+  clearLayers();clearFloors();clearPlots();clearThieves();state.floors=0;state.fup={};state.plots=0;state.pup={};state.pfl={};
   player.position.set(0,0.3,16);
   sfx.buy();
   toast('REBIRTH '+state.rebirths+'! All cash now x'+(1+state.rebirths),4500);
@@ -1465,6 +1465,103 @@ function updateBoard(){
 }
 buildRivals();updateBoard();
 
+/* ---------- thieves ---------- */
+const thieves=[];
+let thiefT=25;
+const TH_Z=12+RING_O;
+function thiefGround(x,z){return(x>-23&&x<21&&z>-8&&z<12.3)?0.3:0;}
+function thiefLabel(th){
+  if(th.lab){scene.remove(th.lab);th.lab.material.map.dispose();th.lab.material.dispose();}
+  const l=makeLabel(th.loot>0?['THIEF',fmt(th.loot)]:['THIEF'],{w:2.8,fh:th.loot>0?200:128,fs:th.loot>0?54:66,bg:'rgba(0,0,0,0.0)',colors:['#ff6b6b','#ffe27a']});
+  scene.add(l);th.lab=l;
+}
+function spawnThief(){
+  const side=Math.random()<0.5?-1:1;
+  const r=hpRig({skin:0xf5cd30,shirt:0x1b1b22,pants:0x1b1b22,face:'ninja',acc:'band'});
+  const sack=new THREE.Mesh(sphGeo,mat(0x8b5a2b));sack.scale.set(0.8,0.9,0.7);sack.position.set(0,3.2,-1.3);sack.visible=false;r.m.add(sack);
+  const x=side*(26+Math.random()*8),z=34+Math.random()*6;
+  r.m.position.set(x,0,z);scene.add(r.m);
+  const th={r,m:r.m,sack,side,state:'approach',loot:0,t:0,walk:0,lurkX:(Math.random()<0.5?-3:3),path:null,pi:0,lab:null};
+  thiefLabel(th);thieves.push(th);
+}
+function removeThief(i){
+  const th=thieves[i];scene.remove(th.m);if(th.lab){scene.remove(th.lab);th.lab.material.map.dispose();th.lab.material.dispose();}
+  thieves.splice(i,1);
+}
+function clearThieves(){for(let i=thieves.length-1;i>=0;i--)removeThief(i);thiefT=25;}
+function thiefMove(th,tx,tz,sp,dt){
+  const p=th.m.position,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
+  if(d<0.25)return true;
+  const st=Math.min(d,sp*dt);
+  p.x+=dx/d*st;p.z+=dz/d*st;
+  let diff=Math.atan2(dx,dz)-th.m.rotation.y;diff=Math.atan2(Math.sin(diff),Math.cos(diff));
+  th.m.rotation.y+=diff*Math.min(1,dt*12);
+  th.walk+=dt*(sp*1.4);
+  return false;
+}
+function followPath(th,sp,dt){
+  const pt=th.path[th.pi];
+  if(thiefMove(th,pt[0],pt[1],sp,dt)){th.pi++;if(th.pi>=th.path.length)return true;}
+  return false;
+}
+function updateThieves(dt){
+  if(!doorOn||!layers[0]){if(thieves.length)clearThieves();return;}
+  if(started){
+    thiefT-=dt;
+    if(thiefT<=0){thiefT=35+Math.random()*35;if(thieves.length<2)spawnThief();}
+  }
+  for(let i=thieves.length-1;i>=0;i--){
+    const th=thieves[i],p=th.m.position;
+    th.t+=dt;
+    let moving=true,sp=5;
+    if(th.state==='approach'){
+      if(thiefMove(th,th.lurkX,17.5,5.5,dt)){th.state='lurk';th.t=0;}
+    }else if(th.state==='lurk'){
+      sp=2;
+      if(thiefMove(th,th.lurkX,17.5,2.2,dt)){th.lurkX=-th.lurkX;moving=false;}
+      th.m.rotation.y+=(0-th.m.rotation.y)*Math.min(1,dt*6)*0.2;
+      if(doorOpen&&doorT>2){th.state='raid';th.path=[[0,17],[0,10]];th.pi=0;}
+      else if(th.t>50){th.state='flee';th.path=[[th.side*20,36]];th.pi=0;}
+    }else if(th.state==='raid'){
+      sp=8.5;
+      if(!doorOpen&&p.z>12.8){th.state='lurk';th.t=0;}
+      else if(followPath(th,sp,dt)){
+        const amt=Math.floor(state.cash*0.08);
+        if(amt>0){
+          state.cash-=amt;th.loot=amt;th.sack.visible=true;thiefLabel(th);
+          sfx.no();toast('A thief stole '+fmt(amt)+'! Catch them before they leave',3500);
+        }
+        th.state='flee';th.path=[[0,16],[th.side*20,36]];th.pi=0;
+      }
+    }else if(th.state==='flee'){
+      sp=9.5;
+      if(followPath(th,sp,dt)){
+        if(th.loot>0)toast('A thief escaped with '+fmt(th.loot),3000);
+        removeThief(i);continue;
+      }
+      // laser door
+      if(!doorOpen&&Math.abs(p.x)<4.2&&p.z>12.6&&p.z<14.4){
+        burst(p.x,1.5,p.z,0xff2a3a,30);sfx.no();
+        if(th.loot>0){state.cash+=th.loot;toast('The laser zapped a thief! Your '+fmt(th.loot)+' is back',3200);}
+        else toast('The laser zapped a thief!',2000);
+        removeThief(i);continue;
+      }
+      // caught
+      const q=player.position;
+      if(Math.hypot(q.x-p.x,q.z-p.z)<1.7&&Math.abs(q.y-p.y)<2.2){
+        const back=Math.floor(th.loot*1.25);
+        state.cash+=back;burst(p.x,1.5,p.z,0xffe27a,26);sfx.buy();
+        toast('You caught the thief! +'+fmt(back)+(th.loot>0?' (loot plus a bonus)':''),3500);
+        removeThief(i);continue;
+      }
+    }
+    p.y=thiefGround(p.x,p.z);
+    const sw=moving?Math.sin(th.walk)*0.9:0;
+    th.r.armL.rotation.x=sw;th.r.armR.rotation.x=-sw;th.r.legL.rotation.x=-sw;th.r.legR.rotation.x=sw;
+    if(th.lab)th.lab.position.set(p.x,p.y+3.9,p.z);
+  }
+}
+
 /* ---------- buyable extra plots ---------- */
 const PLOT_SLOTS=[{cx:-63,cz:-50},{cx:61,cz:-50},{cx:-63,cz:56},{cx:61,cz:56},{cx:-125,cz:2},{cx:123,cz:2},{cx:-1,cz:-90},{cx:-63,cz:-100},{cx:61,cz:-100},{cx:-1,cz:110},{cx:-63,cz:110},{cx:61,cz:110}];
 const PORTAL={x:-20,z:5.5},plotList=[],psolids=[];
@@ -1948,6 +2045,7 @@ function frame(now){
     bonusDirty=true;
   }else if(bonusDirty){bonusDirty=false;rebuildAllFloorWalls();rebuildAllPlotWalls();}
   updateDoor(dt);
+  updateThieves(dt);
   updateRivals(dt);
   updatePlots(dt);
   if(state.cash>lastCash)state.earned+=state.cash-lastCash;
