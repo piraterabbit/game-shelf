@@ -74,7 +74,6 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .menuNet{margin-top:10px;font-size:13px;color:var(--mute)}
 body:not(.playing) #hud,body:not(.playing) #net,body:not(.playing) #tags{visibility:hidden}
 @media (max-width:560px){#hint{display:none}#net{top:auto;bottom:12px;right:12px;width:170px}#net #netList{display:none}}
-#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,10,18,.5) 100%)}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at center,rgba(255,244,214,.95),rgba(255,214,120,.5) 45%,rgba(255,214,120,0) 75%)}
 #flash.go{animation:fl 1s ease-out}
 @keyframes fl{0%{opacity:.9}100%{opacity:0}}
@@ -138,14 +137,13 @@ button.dc:not(:disabled):hover{border-color:rgba(255,200,87,.6);background:rgba(
 
 <div id="app">
   <canvas id="c" aria-label="Evolution game scene"></canvas>
-  <div id="vig"></div>
   <div id="flash"></div>
   <div id="hurt"></div>
   <div id="hud">
     <div id="top">
       <button id="dexBtn" class="ibtn" type="button">Forms</button>
       <div id="panel">
-        <div class="eyebrow"><span id="evoNum">Evolution 0 / 1001</span><span id="score">0 pts</span></div>
+        <div class="eyebrow"><span id="evoNum">Evolution 0 / 11111</span><span id="score">0 pts</span></div>
         <div id="formName">Spore</div>
         <div id="bar"><i id="fill"></i></div>
         <div id="pips" aria-hidden="true"></div>
@@ -167,9 +165,9 @@ button.dc:not(:disabled):hover{border-color:rgba(255,200,87,.6);background:rgba(
 
   <div id="menu" class="overlay">
     <div class="card">
-      <span class="pill">1002 forms · 1001 evolutions</span>
+      <span class="pill">11,112 forms · 11,111 evolutions</span>
       <h1>Primordial</h1>
-      <p>You start as a single spore. Eat to grow, and evolve 1,001 times, from a single spore through beasts, dragons, golems, elementals and whole galaxies, all the way to The Absolute.</p>
+      <p>You start as a single spore. Eat to grow, and evolve 11,111 times, from a single spore through beasts, dragons, golems, elementals and whole galaxies, all the way to The Absolute.</p>
       <div class="legend">
         <div><b><i style="background:#7dff9a"></i>Food</b>Glowing specks and critters. Bigger forms need bigger meals.</div>
         <div><b><i style="background:#ff4a5a"></i>Hunters</b>Red and bigger than you. They bite off your points.</div>
@@ -186,6 +184,7 @@ button.dc:not(:disabled):hover{border-color:rgba(255,200,87,.6);background:rgba(
     <div class="dexbox">
       <header><h2>Evolution line</h2><div class="dexBtns"><button id="dexClose" class="ibtn" type="button">Close</button></div></header>
       <p class="dexNote">Tap an unlocked form to jump straight to it. Your size, stats and points change to match that evolution, and forms you've reached stay unlocked.</p>
+      <div id="dexPager" style="display:none;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px"></div>
       <div id="dexGrid"></div>
     </div>
   </div>
@@ -193,7 +192,7 @@ button.dc:not(:disabled):hover{border-color:rgba(255,200,87,.6);background:rgba(
   <div id="win" class="overlay" hidden>
     <div class="card">
       <h1>The Absolute</h1>
-      <p>You went through all 1,001 evolutions and became The Absolute. Nothing left to eat, but you can keep feasting.</p>
+      <p>You went through all 11,111 evolutions and became The Absolute. Nothing left to eat, but you can keep feasting.</p>
       <div class="row">
         <button id="keepBtn" class="cta" type="button">Keep playing</button>
         <button id="againBtn" class="cta alt" type="button">Start over</button>
@@ -216,10 +215,10 @@ const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in wind
 if (isTouch) document.body.classList.add('touch');
 
 /* ---------------- Data ---------------- */
-const MAXEVO = 1001;
+const MAXEVO = 11111;
 const T = [0]; // cumulative points to reach evolution n
-for (let n = 1; n <= MAXEVO; n++) T.push(Math.round(2 * (0.9 * Math.pow(n, 2.4) + 8 * n)));
-const prOf = s => s <= 20 ? 0.6 * Math.pow(1.16, s) : s <= 100 ? 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, s - 20) : s <= 200 ? 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, 80) * Math.pow(1.015, s - 100) : 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, 80) * Math.pow(1.015, 100) * Math.pow(1.003, s - 200);
+for (let n = 1; n <= MAXEVO; n++) T.push(Math.round(5 * (0.9 * Math.pow(n, 2.4) + 8 * n)));  // 2.5x harder than before
+const prOf = s => s <= 20 ? 0.6 * Math.pow(1.16, s) : s <= 100 ? 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, s - 20) : s <= 200 ? 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, 80) * Math.pow(1.015, s - 100) : s <= 1001 ? 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, 80) * Math.pow(1.015, 100) * Math.pow(1.003, s - 200) : 0.6 * Math.pow(1.16, 20) * Math.pow(1.04, 80) * Math.pow(1.015, 100) * Math.pow(1.003, 801) * Math.pow(1.0002, s - 1001);
 const fsc = () => Math.max(1, prOf(S.stage) / prOf(20));  // food grows with you after evolution 20
 const vmul = () => Math.max(1, Math.pow(S.stage / 20, 1.35));
 
@@ -486,7 +485,7 @@ NEWF2.forEach((f, j) => {
   f.spd = f.stats.spd; FORMS.push(f);
 });
 /* ---- Evolutions 201-1001: seeded procedural forms ---- */
-const GEN_FROM = FORMS.length, GEN_TO = 1001;
+const GEN_FROM = FORMS.length, GEN_TO = 11111;
 (function () {
   let sd = 20250611; const rnd = () => { sd |= 0; sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const rr = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)], chance = p => rnd() < p;
@@ -508,7 +507,7 @@ const GEN_FROM = FORMS.length, GEN_TO = 1001;
   const THEMES = ['bug', 'sea', 'bird', 'beast', 'wyrm', 'golem', 'elem', 'cosmic'];
   const BIASK = ['fast', 'tank', 'bite', 'grab'];
   for (let n = GEN_FROM; n <= GEN_TO; n++) {
-    const tier = Math.min(TIERS.length - 1, Math.floor((n - 201) / 90)), block = Math.floor((n - 201) / 12), baseH = (block * 47 + tier * 23) % 360;
+    const tierN = Math.floor((n - 201) / 90), tier = tierN % TIERS.length, PRE = tierN >= TIERS.length ? ['Ultra','Hyper','Omni','Meta','Apex','Prime','Grand','Supreme','Cosmic','Infinite','Eternal','Boundless'][(Math.floor(tierN / TIERS.length) - 1) % 12] + ' ' : '', block = Math.floor((n - 201) / 12), baseH = (block * 47 + tier * 23) % 360;
     let th = THEMES[block % THEMES.length]; if (chance(.28)) th = pick(THEMES);
     const h = baseH + rr(-25, 25), bright = th === 'elem' || th === 'cosmic';
     const c1 = hsl(h, rr(.45, .85), bright ? rr(.55, .75) : rr(.28, .55)), c2 = hsl(h + rr(25, 170), rr(.5, .9), rr(.5, .78));
@@ -528,8 +527,8 @@ const GEN_FROM = FORMS.length, GEN_TO = 1001;
     else { const pk = pick(Object.keys(QP)); noun = pick(NOUN[pk]); const b = QP[pk];
       f = Object.assign({t:'quad', c1, c2}, b, {pat:pick(['fur','scales','stripes','spots','fur']), bw:b.bw * rr(.85, 1.2), bh:b.bh * rr(.85, 1.2), bl:b.bl * rr(.9, 1.15), snout:(b.snout || .4) * rr(.8, 1.3), tail:Math.max(1, Math.round((b.tail || 5) * rr(.8, 1.2)))});
       if (chance(.35)) f.horns = 1; if (chance(.25)) f.spikes = 5 + Math.floor(rnd() * 8); if (chance(.2)) f.wings = 1; if (chance(.3)) { f.glow = 1; f.glowChest = 1; } if (chance(.25)) f.plates = 1; if (chance(.2)) f.tusks = 1; if (chance(.2)) f.ruff = 1; if (chance(.15)) f.skirt = 1; if (pk === 'giant' && chance(.5)) { f.trunk = 1; f.bigTusks = 1; f.bigEars = 1; } }
-    const nm = uniq(`${TIERS[tier]} ${colorWord(h)} ${noun}`);
-    const u = (n - 200) / 801, bk = pick(BIASK), bs = BIAS[bk];
+    const nm = uniq(`${PRE}${TIERS[tier]} ${colorWord(h)} ${noun}`);
+    const u = (n - 200) / (GEN_TO - 200), bk = pick(BIASK), bs = BIAS[bk];
     f.name = nm; f.b = bk;
     f.desc = pick([`A ${ADJ[Math.floor(rnd() * ADJ.length)].toLowerCase()} ${noun.toLowerCase()} from the ${TIERS[tier].toLowerCase()} age.`, `The ${ADJ[Math.floor(rnd() * ADJ.length)].toLowerCase()} ${noun.toLowerCase()} that others only whisper about.`, `${ADJ[Math.floor(rnd() * ADJ.length)]} and unstoppable, the ${noun.toLowerCase()} claims another sky.`, `Few ${noun.toLowerCase()}s ever reach this form.`]);
     f.stats = {spd:+((3 + u * 1.8) * bs[0]).toFixed(2), mag:+((4.5 + u * 2.5) * bs[1]).toFixed(2), bite:+((4.3 + u * 2.5) * bs[2]).toFixed(2), dash:+((5.3 + u * 1.5) * bs[3]).toFixed(2), cd:+Math.max(.18, .45 - u * .27).toFixed(2)};
@@ -559,13 +558,13 @@ const KX = [
  ['Camel',0xd8b878,'critter',{w:.8,l:1.3,legs:1,neck:.9}],['Giraffe',0xf0c050,'critter',{w:.7,l:1.2,legs:1,ears:1,neck:1.6}],['Hippo',0x9a8aa8,'critter',{w:1.2,l:1.3,legs:1,ears:1}],
  ['Walrus',0xa08070,'critter',{w:1.1,l:1.4}],['Whale Calf',0x6a9ad0,'fish',{w:1.1,l:1.6}],['Shark Pup',0x8aa0b4,'fish',{w:.8,l:1.6}],
  ['Swordfish',0x4a7ac0,'fish',{w:.6,l:1.8}],['Sky Squid',0xff7ac0,'jelly',{w:1}],['Ox',0x7a5a3a,'critter',{w:1.1,l:1.4,legs:1,ears:1,antlers:1}],
- ['Elephant Calf',0xaaa0a8,'critter',{w:1.2,l:1.4,legs:1,ears:1,neck:.4}],['Griffin Chick',0xe8c878,'bird',{w:1}],['Roc Egg',0xf4ead0,'orb',{float:1}],
- ['Dragonling',0x58c878,'critter',{w:.8,l:1.4,legs:1,ears:1,wings:1}],['Golem Shard',0x9aa4b0,'crystal',{}],['Ember Wisp',0xff8a3a,'wisp',{float:1}],
- ['Frost Wisp',0xaee8ff,'wisp',{float:1}],['Storm Wisp',0xffe94a,'wisp',{float:1}],['Shadow Wisp',0x8a5aff,'wisp',{float:1}],
- ['Light Wisp',0xfff4c0,'wisp',{float:1}],['Moonstone',0xdfe4f4,'gem',{float:1}],['Comet Chip',0x9ae8ff,'star',{float:1}],
- ['Asteroid',0xa89a8a,'rock',{float:1}],['Moonlet',0xc8ccd8,'orb',{float:1}],['Star Shard',0xffe27a,'star',{float:1}],
- ['Planetoid',0x6ab0ff,'ring',{float:1}],['Nebula Puff',0xff7ac8,'wisp',{float:1}],['Pulsar Spark',0xbfe8ff,'star',{float:1}],
- ['Quasar Bit',0xd8a8ff,'gem',{float:1}],['Galaxy Mote',0xffd8a8,'ring',{float:1}],['Time Shard',0xffd06a,'gem',{float:1}],['Void Pearl',0x7a4aff,'wisp',{float:1}]
+ ['Elephant Calf',0xaaa0a8,'critter',{w:1.2,l:1.4,legs:1,ears:1,neck:.4}],['Griffin Chick',0xe8c878,'bird',{w:1}],['Dragonling',0x58c878,'critter',{w:.8,l:1.4,legs:1,ears:1,wings:1}],['Basilisk',0x8a9a3a,'critter',{w:.7,l:1.6,legs:1}],['Unicorn Foal',0xf4f0ff,'critter',{w:.6,l:1.2,legs:1,ears:1,antlers:1,neck:.6}],
+ ['Manticore Cub',0xd08a3a,'critter',{w:.9,l:1.2,legs:1,ears:1,wings:1}],['Cave Troll',0x7a8a6a,'critter',{w:1.2,l:1.2,legs:1}],['Minotaur Calf',0x8a5a3a,'critter',{w:1,l:1.3,legs:1,ears:1,antlers:1}],
+ ['Sea Serpent Pup',0x3ab0c8,'fish',{w:.5,l:2}],['Kraken Spawn',0x6a4ac8,'jelly',{w:1}],['Thunder Hen',0xffe04a,'bird',{w:1}],
+ ['Phoenix Chick',0xff7a3a,'bird',{w:1}],['Sky Whale Calf',0x9ac8f0,'fish',{w:1.3,l:1.8}],['Frost Hare',0xe8f4ff,'critter',{w:.7,l:1,legs:1,ears:1}],
+ ['Lava Lizard',0xff5a2a,'critter',{w:.6,l:1.6,legs:1}],['Crystal Stag',0x8affd8,'critter',{w:.7,l:1.3,legs:1,ears:1,antlers:1,neck:.5}],['Storm Raven',0x4a5a8a,'bird',{w:1}],
+ ['Shadow Cub',0x4a3a6a,'critter',{w:.9,l:1.2,legs:1,ears:1}],['Star Whale',0xffd8f0,'fish',{w:1.2,l:2}],['Aurora Fox',0x6affc0,'critter',{w:.6,l:1.2,legs:1,ears:1}],
+ ['Cosmic Moth',0xd0a0ff,'bird',{w:1}],['Void Eel',0x5a3aa8,'fish',{w:.5,l:2.2}]
 ];
 const NK = 10 + KX.length;
 const stageOfK = k => k <= 9 ? k * 2.2 : 20 + (k - 9) * 180 / (NK - 10);
@@ -595,7 +594,7 @@ const ERAS = [
  {to:185, sky:0x2a0a0a, gnd:0x6a2a1a, rock:0xff8a3a},
  {to:200, sky:0x02010a, gnd:0x2a1060, rock:0xffd6ff}
 ];
-const GERA = {};
+const GERA = {}; let _LT0 = null;
 const eraOf = s => { if (s <= 200) return ERAS.find(e => s <= e.to) || ERAS[ERAS.length - 1]; const i = Math.floor((s - 201) / 40); if (GERA[i]) return GERA[i];
   const h = ((i * 53 + 210) % 360) / 360, c = (hh, ss, ll) => new THREE.Color().setHSL(hh % 1, ss, ll).getHex(); return GERA[i] = {sky:c(h, .55, .06), gnd:c(h + .03, .4, .2 + (i % 3) * .03), rock:c(h + .08, .55, .62)}; };
 
@@ -1450,7 +1449,7 @@ const glowTex = (() => {
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
 })();
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.35, 32), new THREE.MeshBasicMaterial({color:0x000000, map:glowTex, transparent:true, opacity:.6, depthWrite:false}));
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.35, 32), new THREE.MeshBasicMaterial({color:0x000000, map:glowTex, transparent:true, opacity:0, visible:false, depthWrite:false}));
 shadow.rotation.x = -Math.PI / 2; shadow.position.y = .03; scene.add(shadow);
 
 function setModel() {
@@ -1460,9 +1459,12 @@ function setModel() {
 const viewR = () => 5 * P.pr + 9;
 const foods = [], preds = [], scenery = [];
 
+let pickFb = false;
 function pickKind() {
   const c = Math.min(NK - 1, kcOf(S.stage)); let tot = 0; const w = [];
-  for (let k = 0; k < KINDS.length; k++) { const d = Math.abs(k - c), x = d > 2.2 ? 0 : Math.max(.15, 1.7 - d); w.push(x); tot += x; }
+  for (let k = 0; k < KINDS.length; k++) { const d = Math.abs(k - c), x = (d > 2.2 ? 0 : Math.max(.15, 1.7 - d)) * (KINDS[k].float ? 0 : 1); w.push(x); tot += x; }
+  pickFb = false;
+  if (tot <= 0) { pickFb = true; let best = 0, bd = 1e9; for (let k = 0; k < KINDS.length; k++) if (!KINDS[k].float && Math.abs(k - c) < bd) { bd = Math.abs(k - c); best = k; } return best; }
   let r = Math.random() * tot; for (let k = 0; k < w.length; k++) { r -= w[k]; if (r <= 0) return k; } return 0;
 }
 function ringPos(lo, hi, even) {
@@ -1471,8 +1473,8 @@ function ringPos(lo, hi, even) {
 }
 function spawnFood(f, first) {
   if (f.mesh) scene.remove(f.mesh);
-  const k = pickKind(), r = kindR(k) * Math.max(1, prOf(S.stage) / prOf(200)), R = viewR(), lo = P.pr * 2.5 + 3, [x, z] = first ? ringPos(lo, R, true) : ringPos(R * .85, R * 1.1);
-  f.vm = Math.max(1, Math.pow(S.stage / 200, 1.35)); f.kind = k; f.r = r; f.mesh = makeFood(k); f.mesh.scale.setScalar(r); f.x = x; f.z = z; f.h = rand(0, TAU); f.ph = rand(0, TAU); f.moving = 0; f.wt = 0;
+  const k = pickKind(), fb = pickFb, r = fb ? prOf(S.stage) * rand(.25, .55) : kindR(k) * Math.max(1, prOf(S.stage) / prOf(200)), R = viewR(), lo = P.pr * 2.5 + 3, [x, z] = first ? ringPos(lo, R, true) : ringPos(R * .85, R * 1.1);
+  f.vm = Math.max(1, Math.pow(S.stage / 200, 1.35)); f.kind = k; f.fb = fb; f.val = fb ? Math.round(40 * Math.pow(Math.max(20, S.stage) / 20, 1.35)) : 0; f.r = r; f.mesh = makeFood(k); f.mesh.scale.setScalar(r); f.x = x; f.z = z; f.h = rand(0, TAU); f.ph = rand(0, TAU); f.moving = 0; f.wt = 0;
   f.mesh.position.set(x, 0, z); scene.add(f.mesh);
 }
 function spawnPred(p, first) {
@@ -1495,8 +1497,7 @@ const SM = [0, 1, 2].map(() => new THREE.MeshStandardMaterial({color:0x888888, r
 function fillWorld() {
   [...foods, ...preds, ...scenery].forEach(o => o.mesh && scene.remove(o.mesh)); preds.forEach(p => p.sh && scene.remove(p.sh));
   foods.length = preds.length = scenery.length = 0;
-  for (let i = 0; i < 64; i++) { const f = {mesh:null}; foods.push(f); spawnFood(f, true); }
-  for (let i = 0; i < 30; i++) { const s = {mesh:null}; scenery.push(s); spawnScenery(s, true); }
+  for (let i = 0; i < 32; i++) { const f = {mesh:null}; foods.push(f); spawnFood(f, true); }
 }
 
 /* ---------------- Particles ---------------- */
@@ -1576,9 +1577,9 @@ function hud() {
   const s = S.stage, max = s >= MAXEVO, lo = T[s], hi = max ? lo : T[s + 1];
   const key = s + '|' + S.score; if (key === hudKey) return; hudKey = key;
   const pc = Math.min(NPIP, Math.floor(s * NPIP / MAXEVO)); PIPS.forEach((p, i) => { p.className = i < pc ? 'on' : i === pc ? 'cur' : ''; });
-  el.evo.textContent = `Evolution ${s} / ${MAXEVO}`; el.score.textContent = `${S.score} pts`; el.name.textContent = FORMS[s].name;
+  el.evo.textContent = `Evolution ${s.toLocaleString()} / ${MAXEVO.toLocaleString()}`; el.score.textContent = `${S.score.toLocaleString()} pts`; el.name.textContent = FORMS[s].name;
   el.fill.style.width = (max ? 100 : clamp((S.score - lo) / (hi - lo), 0, 1) * 100) + '%';
-  el.next.textContent = max ? 'Final form reached' : `Next: ${FORMS[s + 1].name}`; el.need.textContent = max ? 'MAX' : `${S.score - lo} / ${hi - lo}`;
+  el.next.textContent = max ? 'Final form reached' : `Next: ${FORMS[s + 1].name}`; el.need.textContent = max ? 'MAX' : `${(S.score - lo).toLocaleString()} / ${(hi - lo).toLocaleString()}`;
 }
 function pop(text, pos, cls) {
   const v = pos.clone().project(camera); if (v.z > 1) return;
@@ -1615,14 +1616,14 @@ function wearForm(i) {
   S.skin = null; saveSkin(); S.stage = i; S.score = T[i]; hudKey = ''; setModel(); if (S.state !== 'play') P.pr = prOf(i);
   if (S.state === 'play') fillWorld(); S.pop = 1; S.shake = .6; S.flash = .4; if (S.state !== 'play') S.snap = true; S.invul = Math.max(S.invul, 1);
   burst(P.pos.x, P.pr * 1.1, P.pos.z, 0xffe9a8, 70, P.pr * 7, P.pr * .4, 1.1); ring.visible = true; ringT = 1; ring.position.set(P.pos.x, .1, P.pos.z);
-  sfxEvolve(); buildDex();
+  sfxEvolve(); dexPage = Math.floor(i / 60); buildDex();
   if (S.state === 'play') { const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); showBanner(FORMS[i].name, FORMS[i].desc); $('dex').hidden = true; }
 }
 let STR = null;
 function statRange() { if (STR) return STR; STR = {}; for (const k of ['spd', 'mag', 'bite', 'dash']) { const v = FORMS.map(f => f.stats[k]); STR[k] = [Math.min(...v), Math.max(...v)]; } return STR; }
 function statBars(st) {
   const w = document.createElement('div'); w.className = 'stats';
-  [['Speed', 'spd'], ['Grab', 'mag'], ['Bite', 'bite'], ['Dash', 'dash']].map(([n, k]) => [n, .12 + .88 * (st[k] - statRange()[k][0]) / (statRange()[k][1] - statRange()[k][0] || 1)]).forEach(([n, v]) => {
+  [['Speed', 'spd'], ['Dash', 'dash']].map(([n, k]) => [n, .12 + .88 * (st[k] - statRange()[k][0]) / (statRange()[k][1] - statRange()[k][0] || 1)]).forEach(([n, v]) => {
     const r = document.createElement('div'), l = document.createElement('em'), bar = document.createElement('u'), f = document.createElement('i');
     l.textContent = n; f.style.width = Math.round(clamp(v, .1, 1) * 100) + '%'; bar.appendChild(f); r.append(l, bar); w.appendChild(r);
   });
@@ -1631,10 +1632,10 @@ function statBars(st) {
 function buildDex() {
   const g = $('dexGrid'); g.textContent = ''; const jobs = []; const tok = ++dexTok;
   const seen = Math.max(S.stage, S.best), shown = shownIdx();
-  const lim = Math.min(FORMS.length - 1, seen + 12), io = ('IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); jobs.push(e.target); } }), {root:$('dex'), rootMargin:'300px'}) : null;
-  FORMS.slice(0, lim + 1).forEach((f, i) => {
-    const ok = i <= seen, d = document.createElement('button'); d.type = 'button'; d.disabled = !ok;
-    d.className = 'dc' + (ok ? '' : ' lock') + (i === shown ? ' cur' : '');
+  const PG = 60, lim = Math.min(FORMS.length - 1, seen + 12), pages = Math.ceil((lim + 1) / PG); dexPage = Math.max(0, Math.min(pages - 1, dexPage)); const p0 = dexPage * PG, io = ('IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); jobs.push(e.target); } }), {root:$('dex'), rootMargin:'300px'}) : null;
+  FORMS.slice(p0, Math.min(lim + 1, p0 + PG)).forEach((f, ii) => {
+    const i = p0 + ii, ok = i <= seen, d = document.createElement('button'); d.type = 'button'; d.disabled = !ok;
+    d.dataset.card = i; d.className = 'dc' + (ok ? '' : ' lock') + (i === shown ? ' cur' : '');
     const img = document.createElement('img'); img.alt = ok ? f.name : 'Locked form'; img.dataset.i = i; img.dataset.lk = ok ? '' : '1'; if (io) io.observe(img); else jobs.push(img);
     const a = document.createElement('small'); a.textContent = i === 0 ? 'Start' : `Evolution ${i}`;
     const b = document.createElement('b'); b.textContent = ok ? f.name : '???';
@@ -1645,11 +1646,15 @@ function buildDex() {
     if (ok) d.addEventListener('click', () => wearForm(i));
     g.appendChild(d);
   });
-  if (lim < FORMS.length - 1) { const m = document.createElement('p'); m.className = 'dexNote'; m.style.gridColumn = '1/-1'; m.textContent = `${FORMS.length - 1 - lim} more forms are still hidden. Keep evolving to discover them.`; g.appendChild(m); }
+  const pg = $('dexPager'); pg.textContent = ''; const mkb = (t, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ibtn'; b.textContent = t; b.disabled = dis; b.addEventListener('click', fn); return b; };
+  const lab = document.createElement('span'); lab.textContent = `Forms ${p0}–${Math.min(lim, p0 + PG - 1)} of ${FORMS.length - 1}`; lab.style.cssText = 'color:var(--mute);font-size:13.5px';
+  pg.append(mkb('Prev', () => { dexPage--; buildDex(); $('dex').scrollTop = 0; }, dexPage <= 0), lab, mkb('Next', () => { dexPage++; buildDex(); $('dex').scrollTop = 0; }, dexPage >= pages - 1), mkb('Jump to current', () => { dexPage = Math.floor(shown / PG); buildDex(); $('dex').scrollTop = 0; }, false), mkb('Jump to most evolved', () => { dexPage = Math.floor(seen / PG); buildDex(); const c = $('dexGrid').querySelector(`[data-card="${seen}"]`); if (c) c.scrollIntoView({block:'center'}); else $('dex').scrollTop = 0; }, false));
+  pg.style.display = 'flex';
+  if (lim < FORMS.length - 1 && dexPage === pages - 1) { const m = document.createElement('p'); m.className = 'dexNote'; m.style.gridColumn = '1/-1'; m.textContent = `${FORMS.length - 1 - lim} more forms are still hidden. Keep evolving to discover them.`; g.appendChild(m); }
   const run = () => { if (tok !== dexTok) return; for (let n = 0; n < 3 && jobs.length; n++) { const im = jobs.shift(); im.src = preview(+im.dataset.i, !!im.dataset.lk); } requestAnimationFrame(run); };
   run();
 }
-let dexTok = 0;
+let dexTok = 0, dexPage = 0;
 
 /* ---------------- Gameplay ---------------- */
 const speedOf = (r, spd) => 7 * Math.pow(r, .85) * spd;
@@ -1664,7 +1669,7 @@ function evolve() {
   if (S.stage === MAXEVO && !S.won) { S.won = true; setTimeout(() => { if (S.state === 'play') $('win').hidden = false; }, 3200); }
 }
 function eatFood(f) {
-  const K = KINDS[f.kind], val = Math.round(K.val * (f.vm || 1)); S.score += val; P.chomp = 1;
+  const K = KINDS[f.kind], val = f.fb ? f.val : Math.round(K.val * (f.vm || 1)); S.score += val; P.chomp = 1;
   tmpV.set(f.x, f.r * 1.2, f.z); burst(f.x, f.r, f.z, K.col, 10, f.r * 6 + 2, Math.max(.15, f.r * .35), .6);
   pop('+' + val, tmpV.set(f.x, P.pr * 1.8, f.z)); sfxEat(f.kind);
   spawnFood(f, false);
@@ -1744,17 +1749,17 @@ function update(dt, t) {
   shadow.position.set(P.pos.x, .03, P.pos.z); shadow.scale.setScalar(P.pr * 1.15);
 
   // foods
-  const pr = P.pr, eatR = pr * .85 * st.bite * (1 + (st.mag - 1) * .06);
+  const pr = P.pr, eatR = pr * .75;  // you must actually touch food to eat it
   for (const f of foods) {
     const dx = f.x - P.pos.x, dz = f.z - P.pos.z, d = Math.hypot(dx, dz), K = KINDS[f.kind];
-    if (d > R * 1.25 || (f.kind < Math.floor(Math.min(NK - 1, kcOf(S.stage))) - 2 && d > R * .45)) { spawnFood(f, false); continue; }
+    if (d > R * 1.25 || (!f.fb && f.kind < Math.floor(Math.min(NK - 1, kcOf(S.stage))) - 2 && d > R * .45)) { spawnFood(f, false); continue; }
     if (K.float) {
       f.mesh.position.set(f.x, f.r * 1.6 + Math.sin(t * 2 + f.ph) * f.r * .35, f.z);
       if (f.mesh.userData.spin) f.mesh.rotation.y += dt * 1.5;
     } else {
       f.wt -= dt; if (f.wt <= 0) { f.h += rand(-1.2, 1.2); f.wt = rand(.6, 2); f.moving = Math.random() < .6 ? 1 : 0; }
-      let fl = play && d < pr * 5 + f.r * 3, hd = f.h, v = f.moving * f.r * 2.2;
-      if (fl) { hd = Math.atan2(dx, dz); f.h = hd; v = Math.min(spd * .72, f.r * 6 + 1.5); }
+      let fl = play && d < pr * 5 + f.r * 3, hd = f.h, v = f.moving * f.r * 4;
+      if (fl) { hd = Math.atan2(dx, dz); f.h = hd; v = Math.min(spd * .95, f.r * 9 + 2.5); }
       f.x += Math.sin(hd) * v * dt; f.z += Math.cos(hd) * v * dt;
       let dh = hd - f.mesh.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); f.mesh.rotation.y += dh * Math.min(1, 10 * dt);
       f.mesh.position.set(f.x, Math.abs(Math.sin(t * 10 + f.ph)) * f.r * .3 * (v > 0 ? 1 : 0), f.z);
@@ -1762,7 +1767,7 @@ function update(dt, t) {
     if (play && Math.hypot(f.x - P.pos.x, f.z - P.pos.z) < eatR + f.r) eatFood(f);
   }
   // preds
-  const maxP = Math.min(S.stage > 80 ? 6 : 4, 1 + Math.floor(S.stage / 3)); let danger = 0;
+  const maxP = Math.min(S.stage > 80 ? 3 : 2, 1 + Math.floor(S.stage / 8)); let danger = 0;
   while (preds.length < maxP) { const p = {mesh:null}; preds.push(p); spawnPred(p, true); }
   for (let i = preds.length - 1; i >= 0; i--) {
     const p = preds[i], dx = p.x - P.pos.x, dz = p.z - P.pos.z, d = Math.hypot(dx, dz);
@@ -1791,7 +1796,7 @@ function update(dt, t) {
     if (d > R * 1.3 || s.sc < pr * .35) spawnScenery(s, false);
   }
   // era
-  const era = eraOf(S.stage); _c.setHex(era.sky); scene.background.lerp(_c, 1 - Math.exp(-1.5 * dt)); scene.fog.color.copy(scene.background);
+  const _LT = _LT0 || (_LT0 = new THREE.Color(0x9cc8e8)); const era = eraOf(S.stage); _c.setHex(era.sky).lerp(_LT, .55); scene.background.lerp(_c, 1 - Math.exp(-1.5 * dt)); scene.fog.color.copy(scene.background);
   _c.setHex(era.gnd); ground.material.color.lerp(_c, 1 - Math.exp(-1.5 * dt));
   _c.setHex(era.rock); SM.forEach((m, i) => { m.color.lerp(_c, 1 - Math.exp(-1.5 * dt)); if (i === 2) m.emissive.copy(m.color).multiplyScalar(.25); });
   // ground follow
@@ -1920,9 +1925,9 @@ $('startBtn').addEventListener('click', () => {
   try { localStorage.setItem('primordial_name', NET.name); } catch (e) {}
   const a = rand(0, TAU), d = rand(25, 60); P.pos.set(Math.sin(a) * d, 0, Math.cos(a) * d); fillWorld(); S.snap = true;
   $('menu').hidden = true; document.body.classList.add('playing'); S.state = 'play'; showBanner(FORMS[S.stage].name, S.stage ? 'Keep eating to evolve.' : 'Eat the glowing specks to grow.'); });
-$('dexBtn').addEventListener('click', () => { buildDex(); $('dex').hidden = false; });
+$('dexBtn').addEventListener('click', () => { dexPage = Math.floor(shownIdx() / 60); buildDex(); $('dex').hidden = false; });
 $('dexClose').addEventListener('click', () => { $('dex').hidden = true; });
-$('menuDex').addEventListener('click', () => { buildDex(); $('dex').hidden = false; });
+$('menuDex').addEventListener('click', () => { dexPage = Math.floor(shownIdx() / 60); buildDex(); $('dex').hidden = false; });
 
 $('keepBtn').addEventListener('click', () => { $('win').hidden = true; });
 $('againBtn').addEventListener('click', () => { $('win').hidden = true; resetRun(); S.state = 'play'; showBanner('Spore', 'A fresh start. Eat the glowing specks.'); });
