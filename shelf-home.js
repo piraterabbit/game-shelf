@@ -70,12 +70,29 @@
   }
 
   /* ----- admin: send coins or unlocks to a player ----- */
-  var GIFT_GAMES = GAMES.filter(function (g) { return g.gifts && Object.keys(g.gifts).length; }), adminFor = null;
+  var GIFT_GAMES = GAMES.filter(function (g) { return g.own || (g.gifts && Object.keys(g.gifts).length); }), adminFor = null;
+  // Paintfall's gifts, as its own gift function accepts them. value = kind:item; amount = [min, max, default, label].
+  var PF = [['money:', 'Give shot points', [1, 1000000, 500, 'Amount']], ['boost:health', 'Boost: full health'],
+    ['boost:rapid', 'Boost: rapid fire', [1, 600, 60, 'Seconds']], ['boost:speed', 'Boost: speed', [1, 600, 60, 'Seconds']], ['boost:shield', 'Boost: shield', [1, 600, 60, 'Seconds']]]
+    .concat(['marker', 'smg', 'scatter', 'cluster', 'revolver', 'triple', 'mortar'].map(function (g) { return ['gun:' + g, 'Gun: ' + g]; }))
+    .concat(['chrome', 'ember', 'prism'].map(function (s) { return ['skin:' + s, 'Skin: ' + s]; }));
+  var COINS = [1, 1000000, 500, 'Amount'];
+  function giftGame() { return GIFT_GAMES.filter(function (x) { return x.slug === $('giftGame').value; })[0]; }
+  function amountRule() {                              // null when the chosen gift takes no amount
+    var g = giftGame(), v = $('giftKind').value; if (!g) return null;
+    if (g.own) { var row = PF.filter(function (r) { return r[0] === v; })[0]; return (row && row[2]) || null; }
+    return v === 'coins' ? COINS : null;
+  }
+  function showAmount() {
+    var r = amountRule(), box = $('giftAmount'); $('giftAmountRow').hidden = !r; if (!r) return;
+    $('giftAmountLabel').textContent = r[3]; box.min = r[0]; box.max = r[1]; box.value = r[2];
+  }
   function fillGifts() {
-    var g = GIFT_GAMES.filter(function (x) { return x.slug === $('giftGame').value; })[0], sel = $('giftKind'); sel.textContent = '';
+    var g = giftGame(), sel = $('giftKind'); sel.textContent = '';
     if (!g) return;
-    Object.keys(g.gifts).forEach(function (k) { var o = el('option', null, k === 'coins' ? 'Give ' + g.gifts[k] : 'Unlock ' + g.gifts[k]); o.value = k; sel.appendChild(o); });
-    $('giftAmountRow').hidden = sel.value !== 'coins';
+    if (g.own) PF.forEach(function (r) { var o = el('option', null, r[1]); o.value = r[0]; sel.appendChild(o); });
+    else Object.keys(g.gifts).forEach(function (k) { var o = el('option', null, k === 'coins' ? 'Give ' + g.gifts[k] : 'Unlock ' + g.gifts[k]); o.value = k; sel.appendChild(o); });
+    showAmount();
   }
   function checkAdmin() {
     var u = A.state.user, id = u ? u.id : null;
@@ -90,14 +107,16 @@
     });
   }
   $('giftGame').addEventListener('change', fillGifts);
-  $('giftKind').addEventListener('change', function () { $('giftAmountRow').hidden = $('giftKind').value !== 'coins'; });
+  $('giftKind').addEventListener('change', showAmount);
   $('giftForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var who = $('giftWho').value.trim(), kind = $('giftKind').value, amount = kind === 'coins' ? Math.floor(+$('giftAmount').value) : 0;
+    var who = $('giftWho').value.trim(), kind = $('giftKind').value, g = giftGame(), rule = amountRule(), amount = rule ? Math.floor(+$('giftAmount').value) : 0;
     if (!who) { say('giftMsg', 'Enter a player name or email.', true); return; }
-    if (kind === 'coins' && !(amount >= 1 && amount <= 1000000)) { say('giftMsg', 'Enter an amount from 1 to 1,000,000.', true); return; }
+    if (!g) return;
+    if (rule && !(amount >= rule[0] && amount <= rule[1])) { say('giftMsg', 'Enter ' + rule[3].toLowerCase() + ' from ' + rule[0].toLocaleString() + ' to ' + rule[1].toLocaleString() + '.', true); return; }
     busy(true); say('giftMsg', 'Sending…');
-    A.give(who, $('giftGame').value, kind, amount).then(function (r) {
+    var sent = g.own ? A.givePaintfall(who, kind.split(':')[0], kind.split(':')[1], amount) : A.give(who, g.slug, kind, amount);
+    sent.then(function (r) {
       busy(false);
       say('giftMsg', r.ok ? 'Sent. ' + who + ' gets it the next time they open the game while signed in.' : r.message.charAt(0).toUpperCase() + r.message.slice(1) + '.', !r.ok);
     });

@@ -194,6 +194,10 @@
       return getClient().then(function (c) { return c.rpc('shelf_admin_give', { p_player: player, p_game: game, p_kind: kind, p_amount: amount || 0 }); })
         .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);
     },
+    givePaintfall: function (player, kind, item, amount) {   // Paintfall's own gift function; collected inside Paintfall
+      return getClient().then(function (c) { return c.rpc('admin_give', { p_player: player, p_kind: kind, p_item: item || '', p_amount: amount || 0 }); })
+        .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);
+    },
     collect: collect, sync: sync, resolve: resolve
   };
 

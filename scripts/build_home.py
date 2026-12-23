@@ -89,6 +89,7 @@ dialog#acct::backdrop{background:rgba(0,0,0,.6)}
 .a-body{padding:18px 20px 22px;display:grid;gap:16px}
 .a-body form{display:grid;gap:10px}
 .a-body label{display:grid;gap:5px;font-size:.82rem;color:var(--mut)}
+.a-body [hidden]{display:none}
 .a-body select{width:100%;height:44px}
 .a-body input{font:inherit;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0b0b0d;color:var(--fg);min-width:0}
 .a-body input:focus-visible,.a-body button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -133,15 +134,14 @@ ACCOUNT_HTML = """
     <p class="a-msg" id="acctMsg" role="status"></p>
     <div id="acctAdmin" hidden>
       <h3>Admin: send a gift</h3>
-      <form id="giftForm">
+      <form id="giftForm" novalidate>
         <label>Player name or email<input id="giftWho" maxlength="120" autocomplete="off" required></label>
         <label>Game<select id="giftGame"></select></label>
         <label>Gift<select id="giftKind"></select></label>
-        <label id="giftAmountRow">Amount<input id="giftAmount" type="number" min="1" max="1000000" step="1" value="500" inputmode="numeric"></label>
+        <label id="giftAmountRow"><span id="giftAmountLabel">Amount</span><input id="giftAmount" type="number" min="1" max="1000000" step="1" value="500" inputmode="numeric"></label>
         <div class="a-row"><button class="btn pri sm" type="submit">Send gift</button></div>
         <p class="a-msg" id="giftMsg" role="status"></p>
       </form>
-      <p class="a-note">Paintfall gifts are sent from inside Paintfall.</p>
     </div>
     <h3>Your games</h3>
     <p class="a-msg" id="acctSync" role="status"></p>
