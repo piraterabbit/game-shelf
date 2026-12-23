@@ -96,13 +96,15 @@ body.touch .temp{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 #cstitle{position:absolute;top:36%;left:0;right:0;text-align:center;font-size:clamp(28px,7vw,72px);color:#ffd23f;font-family:var(--display);text-shadow:0 4px 0 #8a2a1a;opacity:0;transition:opacity 1.4s;line-height:1.1}
 #csskip{pointer-events:auto;position:absolute;right:16px;top:calc(11vh + 12px)}
 #csfade{position:absolute;inset:0;background:#000;opacity:1}
-body.cs #mainpanel,body.cs #gpanel,body.cs #mm,body.cs #aprompt,body.cs #mpbadge,body.cs #ringhud,body.cs #formbtn,body.cs #sprbtn,body.cs #jump,body.cs #stick,body.cs #fthrow,body.cs #toast,body.cs #hurt{display:none!important}
+body.cs #mpbtn,body.cs #mainpanel,body.cs #gpanel,body.cs #mm,body.cs #aprompt,body.cs #mpbadge,body.cs #ringhud,body.cs #formbtn,body.cs #sprbtn,body.cs #jump,body.cs #stick,body.cs #fthrow,body.cs #toast,body.cs #hurt{display:none!important}
 #csreplay{margin:0 auto 10px}
 #csreplay[hidden]{display:none}
 #ringhud{position:absolute;left:50%;transform:translateX(-50%);top:108px;font-size:15px;padding:5px 14px;pointer-events:none;background:#fff8d8}
 #ringhud[hidden]{display:none}
 #mpbadge{position:absolute;left:50%;transform:translateX(-50%);top:70px;font-size:13px;padding:4px 12px;pointer-events:none}
 #mpbadge[hidden]{display:none}
+#mpbtn{position:absolute;right:16px;top:72px;font-size:13px}
+#mpbtn[hidden]{display:none}
 #sprbtn[hidden]{display:none}
 #formbtn{position:absolute;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(284px + env(safe-area-inset-bottom,0px));padding:10px 14px;border-radius:14px;background:#ffe9a0;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:14px;font-weight:700;color:var(--ink)}
 #formbtn[hidden]{display:none}
@@ -178,6 +180,7 @@ h1{margin:0 0 4px;font-size:clamp(40px,10vw,64px);line-height:.95;font-weight:70
   <canvas id="mm" class="mm" width="312" height="312" aria-label="Minimap"></canvas>
   <div id="toast"></div>
   <div id="mpbadge" class="panel" hidden></div>
+  <button class="btn-s" id="mpbtn" type="button" hidden>Players: visible (P)</button>
   <div id="ringhud" class="panel" hidden></div>
   <div id="cs" hidden><div class="csbar t"></div><div class="csbar b"></div><div id="cstext"></div><div id="cstitle"></div><button class="btn-s" id="csskip" type="button">Skip</button><div id="csfade"></div></div>
   <div id="stick" aria-label="Move stick"><i></i></div>
@@ -2642,16 +2645,16 @@ var portal=makePortal('#ffffff','#c58bff','#5a2ad0',0xb35cff,0x59e0ff); portal.p
 function checkGather(){
   if(portalOpen) return;
   var near=enemies.filter(function(e){ return e.dim==='main'&&!(e.dead>0)&&Math.hypot(e.x-P.x,e.z-P.z)<28; });
-  if(near.length<TYPES.length) return;
+  if(near.length<5) return;
   var seen=[];
   for(var i=0;i<near.length;i++){
-    if(seen[i]) continue; var q=[i], types={}; seen[i]=true;
-    while(q.length){ var a=near[q.pop()]; types[a.t]=1;
+    if(seen[i]) continue; var q=[i], types={}, cnt=0; seen[i]=true;
+    while(q.length){ var a=near[q.pop()]; types[a.t]=1; cnt++;
       for(var j=0;j<near.length;j++){ if(seen[j]) continue; var b=near[j]; if(Math.hypot(a.x-b.x,a.z-b.z)<4.5&&Math.abs(a.y-b.y)<3){ seen[j]=true; q.push(j); } } }
-    if(Object.keys(types).length>=TYPES.length){ openPortal(); return; }
+    if(cnt>=5){ openPortal(); return; }
   }
 }
-function openPortal(){ portalOpen=true; portal.visible=true; toast('All the goblins touched! A portal opened at the spawn pad.','#e0b3ff'); sfxWin(); }
+function openPortal(){ portalOpen=true; portal.visible=true; toast('Five goblins touched! A portal opened at the spawn pad.','#e0b3ff'); sfxWin(); }
 function checkPortalEnter(){ if(portalOpen&&Math.hypot(P.x-portal.position.x,P.z-portal.position.z)<2.6&&P.y<4) enterGiant(); }
 
 function buildGiant(){
@@ -3850,7 +3853,14 @@ function mpBubble(parent,ch){
   var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false})); sp.scale.set(2.4,2.4,1); sp.position.set(0,5.2,0); sp.renderOrder=11; parent.add(sp);
   MP.bubbles.push({sp:sp,parent:parent,t:2.6});
 }
-function mpEmote(n){ if(!MP.ok||!MP.room||n<0||n>3) return; MP.room.emit('emote',{e:n}).catch(function(){}); }
+function mpEmote(n){ if(!MP.ok||!MP.room||MP.hide||n<0||n>3) return; MP.room.emit('emote',{e:n}).catch(function(){}); }
+try{ MP.hide=localStorage.getItem('muffins-mphide')==='1'; }catch(e){}
+function mpToggleHide(){
+  if(!MP.ok) return; MP.hide=!MP.hide; try{ localStorage.setItem('muffins-mphide',MP.hide?'1':'0'); }catch(e){} MP.last=''; updateMpBadge();
+  toast(MP.hide?'Other players are hidden, and they cannot see you.':'Players are visible again.','#d8e8ff');
+}
+$('mpbtn').addEventListener('click',mpToggleHide);
+window.addEventListener('keydown',function(e){ if(e.code==='KeyP'&&state==='play'&&!e.ctrlKey&&!e.metaKey&&!e.altKey) mpToggleHide(); });
 function mpInit(){
   if(!window.claude||!claude.use) return;
   Promise.all([claude.use('room'),claude.use('user')]).then(function(r){
@@ -3869,18 +3879,19 @@ function mpInit(){
   }).catch(function(){});
 }
 function updateMpBadge(){
-  var b=$('mpbadge'); if(!b) return; var n=MP.list.length; b.hidden=!(MP.ok&&n>0);
-  if(n>0) b.textContent=(n+1)+' players online  |  keys 1-4: emotes';
+  var mb=$('mpbtn'); if(mb){ mb.hidden=!MP.ok; mb.textContent=MP.hide?'Players: hidden (P)':'Players: visible (P)'; }
+  var b=$('mpbadge'); if(!b) return; var n=MP.list.length; b.hidden=!(MP.ok&&n>0&&!MP.hide);
+  if(n>0) b.textContent=(n+1)+' players online  |  keys 1-4: emotes  |  P: hide players';
 }
 function mpFrame(dt){
   if(!MP.ok) return;
   MP.sendT-=dt;
   if(MP.sendT<=0){ MP.sendT=.1;
     var inFight=(dim==='fight');
-    var st={x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.round(P.z*10)/10,f:Math.round(P.face*100)/100,d:inFight?'fight':((rev&&dim==='main')?'rev':dim),c:MP.color,fm:formOn?1:0};
+    var st=MP.hide?{x:null,y:null,z:null,f:null,d:'hidden',fm:null,c:MP.color}:{x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.round(P.z*10)/10,f:Math.round(P.face*100)/100,d:inFight?'fight':((rev&&dim==='main')?'rev':dim),c:MP.color,fm:formOn?1:0};
     var key=JSON.stringify(st); if(key!==MP.last){ MP.last=key; MP.room.presence(st).catch(function(){}); } }
   MP.list.forEach(function(p){
-    var pr=p.presence||{}; if(typeof pr.x!=='number') return;
+    var pr=p.presence||{}; if(MP.hide||typeof pr.x!=='number'||pr.d==='hidden'){ var e0=MP.peers[p.peer]; if(e0){ e0.g.visible=false; if(e0.form) e0.form.visible=false; } return; }
     var e=MP.peers[p.peer]; if(!e){ e=MP.peers[p.peer]=mpMake(p); e.by=p.by; }
     var vis=(pr.d===((rev&&dim==='main')?'rev':dim))&&dim!=='fight'; e.g.visible=vis&&!pr.fm; if(e.form) e.form.visible=vis&&!!pr.fm;
     if(pr.fm&&!e.form){ e.form=firstMuffin(); e.form.scale.setScalar(3.2); scene.add(e.form); e.form.visible=vis; }
@@ -3893,7 +3904,7 @@ function mpFrame(dt){
   for(var i=MP.bubbles.length-1;i>=0;i--){ var bb=MP.bubbles[i]; bb.t-=dt; bb.sp.position.y=5.2+(2.6-bb.t)*.35; if(bb.t<=0){ bb.parent.remove(bb.sp); MP.bubbles.splice(i,1); } }
 }
 function mpMap(){
-  if(!MP.ok||dim!=='main') return;
+  if(!MP.ok||MP.hide||dim!=='main') return;
   MP.list.forEach(function(p){ var pr=p.presence||{}; if(pr.d!=='main'||typeof pr.x!=='number') return; mmX.fillStyle='#'+('000000'+(pr.c||0xe8473f).toString(16)).slice(-6); mmX.strokeStyle='#fff'; mmX.lineWidth=2.5; mmX.beginPath(); mmX.arc(wx(pr.x),wx(pr.z),6,0,6.283); mmX.fill(); mmX.stroke(); });
 }
 /* ---------- cloud kingdom ring run and the Cloud World dimension ---------- */
