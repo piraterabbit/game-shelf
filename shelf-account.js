@@ -81,6 +81,9 @@
       });
     });
   }
+  var USER_DOMAIN = '@users.gameshelf.invalid';
+  function loginMail(who) { who = String(who || '').trim(); return who.indexOf('@') >= 0 ? who : who.toLowerCase() + USER_DOMAIN; }
+  function loginName(email) { email = String(email || ''); return email.slice(-USER_DOMAIN.length) === USER_DOMAIN ? email.slice(0, -USER_DOMAIN.length) : ''; }
   function fail(error) { return { ok: false, message: (error && error.message) || 'Something went wrong.' }; }
 
   /* ---------- saves ---------- */
@@ -162,11 +165,24 @@
     state: state,
     onChange: function (fn) { listeners.push(fn); },
     refresh: refresh,
-    signIn: function (email, password) {
-      return getClient().then(function (c) { return c.auth.signInWithPassword({ email: email, password: password }); })
-        .then(function (r) { if (r.error) return fail(r.error); return refresh().then(function () { return { ok: true }; }); }, fail);
+    /* "who" is a username, or the email of an older account. A username account is stored under a made-up address. */
+    signIn: function (who, password) {
+      return getClient().then(function (c) { return c.auth.signInWithPassword({ email: loginMail(who), password: password }); })
+        .then(function (r) {
+          if (r.error) return fail(/invalid login/i.test(r.error.message || '') ? { message: 'Wrong username or password.' } : r.error);
+          return refresh().then(function () { return { ok: true }; });
+        }, fail);
     },
     signUp: function (email, password) {
+      if (email.indexOf('@') < 0) {
+        var name = email.trim();
+        return getClient().then(function (c) { return c.rpc('shelf_sign_up', { p_username: name, p_password: password }); }).then(function (r) {
+          if (r.error) return fail(r.error);
+          var why = { invalid: 'Usernames are 3 to 16 letters, numbers, _ or -.', weak: 'Use a password of at least 6 characters.', taken: 'That username is taken.', slow: 'Too many new accounts just now. Try again in a little while.' }[r.data];
+          if (r.data !== 'ok') return { ok: false, message: why || 'Could not create the account.' };
+          return api.signIn(name, password);
+        }, fail);
+      }
       return getClient().then(function (c) { return c.auth.signUp({ email: email, password: password }); })
         .then(function (r) {
           if (r.error) return fail(r.error);
@@ -218,7 +234,7 @@
       return getClient().then(function (c) { return c.rpc('admin_give', { p_player: player, p_kind: kind, p_item: item || '', p_amount: amount || 0 }); })
         .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);
     },
-    collect: collect, sync: sync, resolve: resolve
+    loginName: loginName, collect: collect, sync: sync, resolve: resolve
   };
 
   /* ---------- on a game page ---------- */

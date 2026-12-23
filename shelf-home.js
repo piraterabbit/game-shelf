@@ -198,7 +198,7 @@
     $('acctOut').hidden = !!u; $('acctIn').hidden = !u; $('acctFriends').hidden = !u;
     if (u && friendsFor !== u.id) loadFriends(); else if (u) renderFriends();
     if (!u) friendsFor = null;
-    if (u) { $('acctEmail').textContent = u.email || ''; if (document.activeElement !== $('acctName')) $('acctName').value = A.state.name || ''; }
+    if (u) { var ln = A.loginName(u.email); $('acctEmail').textContent = ln ? 'Signed in as ' + ln : (u.email || ''); if (document.activeElement !== $('acctName')) $('acctName').value = A.state.name || ''; }
     else { status = {}; say('acctSync', 'Sign in to back up your progress and use it on other devices.'); }
     renderGames();
   }
@@ -207,7 +207,7 @@
   function creds() { return { email: $('acctMail').value.trim(), pw: $('acctPw').value }; }
   function auth(kind) {
     var c = creds();
-    if (!c.email || !c.pw) { say('acctMsg', 'Enter your email and password.', true); return; }
+    if (!c.email || !c.pw) { say('acctMsg', 'Enter your username and password.', true); return; }
     if (kind === 'signUp' && c.pw.length < 6) { say('acctMsg', 'Use a password of at least 6 characters.', true); return; }
     busy(true); say('acctMsg', kind === 'signUp' ? 'Creating your account…' : 'Signing in…');
     A[kind](c.email, c.pw).then(function (r) {

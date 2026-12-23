@@ -134,12 +134,12 @@ ACCOUNT_HTML = """
   <div class="a-top"><h2 id="acctTitle">Your account</h2><button class="btn sm" id="acctClose" type="button">Close</button></div>
   <div class="a-body">
     <div id="acctOut">
-      <form id="acctForm">
-        <label>Email<input id="acctMail" type="email" autocomplete="email" required></label>
+      <form id="acctForm" novalidate>
+        <label>Username<input id="acctMail" type="text" maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
         <label>Password<input id="acctPw" type="password" autocomplete="current-password" required></label>
         <div class="a-row"><button class="btn pri sm" type="submit">Sign in</button><button class="btn sm" id="acctCreate" type="button">Create account</button></div>
       </form>
-      <p class="a-note">This is the same account as in Paintfall. One sign-in covers every game on the shelf.</p>
+      <p class="a-note">No email needed: pick a username and a password. One account covers every game on the shelf. There is no password reset, so keep your password safe. Older email accounts still sign in with their email here.</p>
     </div>
     <div id="acctIn" hidden>
       <p class="a-who" id="acctEmail"></p>
