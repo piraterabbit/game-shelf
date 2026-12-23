@@ -49,6 +49,26 @@ def grants_for(g, src):
         out[kind] = rule
     return out
 
+# Phone support. "touch" in games.json gives a keyboard-and-mouse game on-screen controls (shelf-touch.js);
+# "mobile_css" is a small style fix for that game on small screens. Both are re-applied on every build.
+TOUCH_RE = re.compile(r'<script src="\.\./shelf-touch\.js"[^>]*></script>\n?')
+MCSS_RE = re.compile(r'<style data-shelf-mobile>.*?</style>\n?', re.S)
+for g in games:
+    path = f'{root}/{g["slug"]}/index.html'
+    src = open(path, encoding="utf8").read()
+    out = MCSS_RE.sub("", TOUCH_RE.sub("", src))
+    if g.get("mobile_css"):
+        at = out.lower().index("</head>")
+        out = out[:at] + "<style data-shelf-mobile>" + g["mobile_css"] + "</style>\n" + out[at:]
+    if g.get("touch"):
+        m = re.search(r'<script src="\.\./shelf-account\.js"[^>]*></script>\n?', out)   # keep a stable order with the account hook
+        at = m.end() if m else out.index("<script")
+        out = out[:at] + '<script src="../shelf-touch.js" data-touch="{}"></script>\n'.format(
+            html.escape(json.dumps(g["touch"], separators=(",", ":"), ensure_ascii=False), quote=True)) + out[at:]
+    if out != src:
+        open(path, "w", encoding="utf8").write(out)
+        print("phone support written:", g["slug"])
+
 ACCOUNT_RE = re.compile(r'<script src="\.\./shelf-account\.js"[^>]*></script>\n?')
 for g in games:
     path = f'{root}/{g["slug"]}/index.html'

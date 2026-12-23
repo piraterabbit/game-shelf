@@ -6,7 +6,51 @@
     "source": "https://claude.ai/artifact/Jc1w7NPGC88x3naaKdzm3g",
     "save": [
       "bb-level"
-    ]
+    ],
+    "touch": {
+      "show": "#hud.on",
+      "pad": [
+        {
+          "label": "◀",
+          "code": "KeyA"
+        },
+        {
+          "label": "▶",
+          "code": "KeyD"
+        }
+      ],
+      "buttons": [
+        {
+          "label": "JUMP",
+          "code": "KeyW",
+          "big": true
+        },
+        {
+          "label": "ACT",
+          "code": "KeyF"
+        },
+        {
+          "label": "ALT",
+          "code": "KeyG"
+        },
+        {
+          "label": "▼",
+          "code": "KeyS"
+        }
+      ],
+      "top": [
+        {
+          "label": "PAUSE",
+          "code": "KeyP"
+        },
+        {
+          "label": "MENU",
+          "code": "KeyR",
+          "when": "#pause.on"
+        }
+      ]
+    },
+    "mobile_css": "@media (max-height:600px),(max-width:600px){#menu{overflow-y:auto;pointer-events:auto;justify-content:flex-start;gap:10px}#menu h1{font-size:40px}}"
   },
   {
     "slug": "brick-baron",
@@ -22,7 +66,8 @@
         "path": "cash",
         "label": "cash"
       }
-    }
+    },
+    "mobile_css": "@media (max-height:520px){#title{align-items:flex-start;overflow-y:auto}#title .card{margin:auto}}"
   },
   {
     "slug": "crown-hunters",
@@ -191,7 +236,8 @@
     "source": "https://claude.ai/artifact/NazbVzGziNGn84dJVJp1LB",
     "save": [
       "primordial_*"
-    ]
+    ],
+    "mobile_css": "@media (max-height:520px){#menu.overlay{align-items:flex-start;overflow-y:auto;touch-action:pan-y}#menu .card{margin:auto}}"
   },
   {
     "slug": "udder-chaos",
@@ -215,7 +261,38 @@
         "label": "all skins",
         "from": "udder-skins"
       }
-    }
+    },
+    "touch": {
+      "show": "#hud:not([hidden])",
+      "look": true,
+      "stick": {
+        "up": "KeyW",
+        "down": "KeyS",
+        "left": "KeyA",
+        "right": "KeyD"
+      },
+      "buttons": [
+        {
+          "label": "FIRE",
+          "click": true,
+          "big": true
+        },
+        {
+          "label": "MOO / JUMP",
+          "code": "Space"
+        },
+        {
+          "label": "GRAZE",
+          "code": "KeyE"
+        },
+        {
+          "label": "RUN",
+          "code": "ShiftLeft",
+          "toggle": true
+        }
+      ]
+    },
+    "mobile_css": "html.shelf-touch #lockHint{display:none!important}"
   },
   {
     "slug": "wildbound",
