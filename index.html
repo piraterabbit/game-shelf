@@ -258,9 +258,9 @@ dialog#acct::backdrop{background:rgba(0,0,0,.6)}
       <ul id="friendList" class="a-list"></ul>
     </div>
     <div id="acctAdmin" hidden>
-      <h3>Admin: send a gift</h3>
+      <h3 id="giftTitle">Admin: send a gift</h3>
       <form id="giftForm" novalidate>
-        <label>Player name or email<input id="giftWho" maxlength="120" autocomplete="off" required></label>
+        <label><span id="giftWhoLabel">Player name or email</span><input id="giftWho" maxlength="120" autocomplete="off" required></label>
         <label>Game<select id="giftGame"></select></label>
         <label>Gift<select id="giftKind"></select></label>
         <label id="giftAmountRow"><span id="giftAmountLabel">Amount</span><input id="giftAmount" type="number" min="1" max="1000000" step="1" value="500" inputmode="numeric"></label>

@@ -206,6 +206,11 @@
       if (!state.user) return Promise.resolve(false);
       return getClient().then(function (c) { return c.rpc('is_admin'); }).then(function (r) { return !r.error && r.data === true; }, function () { return false; });
     },
+    adminLevel: function () {                            // {level: 'admin' | 'semi' | 'none', cap: most coins per gift}
+      var none = { level: 'none', cap: 0 };
+      if (!state.user) return Promise.resolve(none);
+      return getClient().then(function (c) { return c.rpc('shelf_admin_level'); }).then(function (r) { return (!r.error && r.data && r.data.level) ? r.data : none; }, function () { return none; });
+    },
     give: function (player, game, kind, amount) {
       return getClient().then(function (c) { return c.rpc('shelf_admin_give', { p_player: player, p_game: game, p_kind: kind, p_amount: amount || 0 }); })
         .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);

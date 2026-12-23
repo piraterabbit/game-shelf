@@ -76,12 +76,14 @@
     ['boost:rapid', 'Boost: rapid fire', [1, 600, 60, 'Seconds']], ['boost:speed', 'Boost: speed', [1, 600, 60, 'Seconds']], ['boost:shield', 'Boost: shield', [1, 600, 60, 'Seconds']]]
     .concat(['marker', 'smg', 'scatter', 'cluster', 'revolver', 'triple', 'mortar'].map(function (g) { return ['gun:' + g, 'Gun: ' + g]; }))
     .concat(['chrome', 'ember', 'prism'].map(function (s) { return ['skin:' + s, 'Skin: ' + s]; }));
-  var COINS = [1, 1000000, 500, 'Amount'];
+  var COINS = [1, 1000000, 500, 'Amount'], SEMI = false, CAP = 1000000;
+  function capped(r) { return r && r[3] === 'Amount' ? [r[0], Math.min(r[1], CAP), Math.min(r[2], CAP), r[3]] : r; }   // coin amounts follow the sender's limit
+  function pfList() { return SEMI ? PF.filter(function (r) { return /^(money|boost):/.test(r[0]); }) : PF; }
   function giftGame() { return GIFT_GAMES.filter(function (x) { return x.slug === $('giftGame').value; })[0]; }
   function amountRule() {                              // null when the chosen gift takes no amount
     var g = giftGame(), v = $('giftKind').value; if (!g) return null;
-    if (g.own) { var row = PF.filter(function (r) { return r[0] === v; })[0]; return (row && row[2]) || null; }
-    return v === 'coins' ? COINS : null;
+    if (g.own) { var row = PF.filter(function (r) { return r[0] === v; })[0]; return capped((row && row[2]) || null); }
+    return v === 'coins' ? capped(COINS) : null;
   }
   function showAmount() {
     var r = amountRule(), box = $('giftAmount'); $('giftAmountRow').hidden = !r; if (!r) return;
@@ -90,8 +92,8 @@
   function fillGifts() {
     var g = giftGame(), sel = $('giftKind'); sel.textContent = '';
     if (!g) return;
-    if (g.own) PF.forEach(function (r) { var o = el('option', null, r[1]); o.value = r[0]; sel.appendChild(o); });
-    else Object.keys(g.gifts).forEach(function (k) { var o = el('option', null, k === 'coins' ? 'Give ' + g.gifts[k] : 'Unlock ' + g.gifts[k]); o.value = k; sel.appendChild(o); });
+    if (g.own) pfList().forEach(function (r) { var o = el('option', null, r[1]); o.value = r[0]; sel.appendChild(o); });
+    else Object.keys(g.gifts).filter(function (k) { return !SEMI || k === 'coins'; }).forEach(function (k) { var o = el('option', null, k === 'coins' ? 'Give ' + g.gifts[k] : 'Unlock ' + g.gifts[k]); o.value = k; sel.appendChild(o); });
     showAmount();
   }
   function checkAdmin() {
@@ -99,10 +101,13 @@
     if (id === adminFor) return;
     adminFor = id; $('acctAdmin').hidden = true;
     if (!u) return;
-    A.isAdmin().then(function (yes) {
-      if (!yes || adminFor !== id) return;
+    A.adminLevel().then(function (lv) {
+      if (lv.level === 'none' || adminFor !== id) return;
+      SEMI = lv.level === 'semi'; CAP = lv.cap || 1000000;
+      $('giftTitle').textContent = SEMI ? 'Helper: send a gift (up to ' + CAP.toLocaleString() + ' coins each)' : 'Admin: send a gift';
+      $('giftWhoLabel').textContent = SEMI ? 'Player name' : 'Player name or email';
       var sel = $('giftGame'); sel.textContent = '';
-      GIFT_GAMES.forEach(function (g) { var o = el('option', null, g.title); o.value = g.slug; sel.appendChild(o); });
+      GIFT_GAMES.filter(function (g) { return !SEMI || g.own || g.gifts.coins; }).forEach(function (g) { var o = el('option', null, g.title); o.value = g.slug; sel.appendChild(o); });
       fillGifts(); $('acctAdmin').hidden = false;
     });
   }
