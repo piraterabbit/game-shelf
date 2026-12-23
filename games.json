@@ -15,7 +15,14 @@
     "source": "https://claude.ai/artifact/1Ryon726mzZeFZwdEXN6eE",
     "save": [
       "brickbaron_v1"
-    ]
+    ],
+    "grants": {
+      "coins": {
+        "key": "brickbaron_v1",
+        "path": "cash",
+        "label": "cash"
+      }
+    }
   },
   {
     "slug": "crown-hunters",
@@ -24,7 +31,14 @@
     "source": "https://claude.ai/artifact/P7wCa54KyYiaWu34QexT5E",
     "save": [
       "ch-*"
-    ]
+    ],
+    "grants": {
+      "coins": {
+        "key": "ch-pets",
+        "path": "gold",
+        "label": "gold"
+      }
+    }
   },
   {
     "slug": "cubinia",
@@ -40,7 +54,14 @@
     "source": "https://claude.ai/artifact/9fh6yxSavjUpiaRUbqSP6L",
     "save": [
       "ducksendents-v1"
-    ]
+    ],
+    "grants": {
+      "coins": {
+        "key": "ducksendents-v1",
+        "path": "crumbs",
+        "label": "crumbs"
+      }
+    }
   },
   {
     "slug": "ferris-jimmy",
@@ -49,7 +70,14 @@
     "source": "https://claude.ai/artifact/Jrxnj4D7SymWaBsMWvFYub",
     "save": [
       "ferris-jimmy-v1"
-    ]
+    ],
+    "grants": {
+      "coins": {
+        "key": "ferris-jimmy-v1",
+        "path": "money",
+        "label": "money"
+      }
+    }
   },
   {
     "slug": "find-the-muffins",
@@ -71,7 +99,21 @@
       "getawayCity1",
       "gcName",
       "gcLetters"
-    ]
+    ],
+    "grants": {
+      "coins": {
+        "key": "getawayCity1",
+        "path": "cash",
+        "label": "cash"
+      },
+      "unlock": {
+        "key": "getawayCity1",
+        "path": "unl",
+        "type": "map",
+        "label": "all vehicles",
+        "from": "getaway-cards"
+      }
+    }
   },
   {
     "slug": "goose",
@@ -103,7 +145,21 @@
       "mhmouse",
       "mhq",
       "mhview"
-    ]
+    ],
+    "grants": {
+      "coins": {
+        "key": "mh",
+        "path": "coins",
+        "label": "coins"
+      },
+      "unlock": {
+        "key": "mh",
+        "path": "own",
+        "type": "list",
+        "label": "all shop items",
+        "from": "maple-items"
+      }
+    }
   },
   {
     "slug": "paintfall",
@@ -145,7 +201,21 @@
     "online": true,
     "save": [
       "udderchaos.*"
-    ]
+    ],
+    "grants": {
+      "coins": {
+        "key": "udderchaos.v1",
+        "path": "coins",
+        "label": "coins"
+      },
+      "unlock": {
+        "key": "udderchaos.v1",
+        "path": "owned",
+        "type": "lists",
+        "label": "all skins",
+        "from": "udder-skins"
+      }
+    }
   },
   {
     "slug": "wildbound",
@@ -154,7 +224,14 @@
     "source": "https://claude.ai/artifact/Dhou2YdktjftZybWLZRRR8",
     "save": [
       "wildbound-*"
-    ]
+    ],
+    "grants": {
+      "coins": {
+        "key": "wildbound-v1",
+        "path": "money",
+        "label": "coins"
+      }
+    }
   },
   {
     "slug": "wyrmhold",
@@ -163,6 +240,13 @@
     "source": "https://claude.ai/artifact/JopESTg6ewfuAuKGXBMTwq",
     "save": [
       "wyrmhold-v1"
-    ]
+    ],
+    "grants": {
+      "coins": {
+        "key": "wyrmhold-v1",
+        "path": "gold",
+        "label": "gold"
+      }
+    }
   }
 ]

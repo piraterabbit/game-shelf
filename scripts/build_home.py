@@ -16,17 +16,55 @@ for g in games:
         open(path, "w", encoding="utf8").write(html_src[:at] + ONLINE_TAG.format(slug=g["slug"]) + html_src[at:])
         print("online hook added:", g["slug"])
 # Games with saved progress get the shelf's account hook (shelf-account.js), which backs their localStorage keys
-# up to the signed-in account. Paintfall has its own account system and is left alone.
-ACCOUNT_TAG = '<script src="../shelf-account.js" data-game="{slug}" data-save="{save}"></script>\n'
+# up to the signed-in account and applies admin gifts. Paintfall has its own account system and is left alone.
+# The tag is rewritten on every build, so its settings stay current after a game is updated.
+import re
+
+def unlock_ids(kind, src):
+    """Item ids for an "unlock everything" gift, read from the game's own code so they track its updates."""
+    def block(start, end):
+        a = src.index(start)
+        return src[a + len(start):src.index(end, a)]
+    if kind == "getaway-cards":      # the vehicles on the menu
+        return re.findall(r"(?:^|,)\s*([A-Za-z0-9_]+):['\"`]", block("const CARDS={", "};"))
+    if kind == "maple-items":        # the shop's wearable items
+        return re.findall(r"\bid:'([^']+)'", block("const ITEMS=[", "];"))
+    if kind == "udder-skins":        # cow coats, farmer outfits and dart guns
+        return {tab: re.findall(r"\{id:'([^']+)'", block(f"const {var}=[", "];")) for tab, var in (("cow", "COW"), ("farmer", "FARM"), ("gun", "GUN"))}
+    raise KeyError(kind)
+
+def grants_for(g, src):
+    out = {}
+    for kind, rule in (g.get("grants") or {}).items():
+        rule = dict(rule)
+        if "from" in rule:
+            try:
+                ids = unlock_ids(rule.pop("from"), src)
+                if not ids or (isinstance(ids, dict) and not all(ids.values())):
+                    raise ValueError("no ids found")
+                rule["ids"] = ids
+            except Exception as err:   # the game changed shape: leave this gift out rather than guess
+                print(f"WARNING: unlock list for {g['slug']} could not be read ({err}); unlock gift disabled")
+                continue
+        out[kind] = rule
+    return out
+
+ACCOUNT_RE = re.compile(r'<script src="\.\./shelf-account\.js"[^>]*></script>\n?')
 for g in games:
     if not g.get("save"):
         continue
     path = f'{root}/{g["slug"]}/index.html'
     html_src = open(path, encoding="utf8").read()
-    if "shelf-account.js" not in html_src:
-        at = html_src.index("<script")
-        open(path, "w", encoding="utf8").write(html_src[:at] + ACCOUNT_TAG.format(slug=g["slug"], save=",".join(g["save"])) + html_src[at:])
-        print("account hook added:", g["slug"])
+    bare = ACCOUNT_RE.sub("", html_src)
+    g["_grants"] = grants_for(g, bare)
+    tag = '<script src="../shelf-account.js" data-game="{}" data-save="{}" data-grants="{}"></script>\n'.format(
+        g["slug"], ",".join(g["save"]), html.escape(json.dumps(g["_grants"], separators=(",", ":")), quote=True))
+    at = bare.index("<script")
+    updated = bare[:at] + tag + bare[at:]
+    if updated != html_src:
+        open(path, "w", encoding="utf8").write(updated)
+        print("account hook written:", g["slug"])
+
 # Paintfall is built with its Supabase settings left empty, which switches its own accounts and online play off.
 # Fill them in so its sign-in is the shelf's sign-in. Re-applied on every build.
 PF_OFF = "VITE_SUPABASE_PUBLISHABLE_KEY:void 0,VITE_SUPABASE_URL:void 0"
@@ -39,7 +77,8 @@ for g in games:
     if PF_OFF in html_src:
         open(path, "w", encoding="utf8").write(html_src.replace(PF_OFF, PF_ON))
         print("account settings filled in:", g["slug"])
-SHELF_GAMES = json.dumps([{"slug": g["slug"], "title": g["title"], "save": g.get("save", []), "own": g.get("account") == "own"} for g in games]).replace("</", "<\\/")
+SHELF_GAMES = json.dumps([{"slug": g["slug"], "title": g["title"], "save": g.get("save", []), "own": g.get("account") == "own",
+                           "gifts": {k: v["label"] for k, v in g.get("_grants", {}).items()}} for g in games]).replace("</", "<\\/")
 
 ACCOUNT_CSS = """
 .btn.sm{height:36px;padding:0 14px;font-size:.88rem}
@@ -50,6 +89,7 @@ dialog#acct::backdrop{background:rgba(0,0,0,.6)}
 .a-body{padding:18px 20px 22px;display:grid;gap:16px}
 .a-body form{display:grid;gap:10px}
 .a-body label{display:grid;gap:5px;font-size:.82rem;color:var(--mut)}
+.a-body select{width:100%;height:44px}
 .a-body input{font:inherit;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0b0b0d;color:var(--fg);min-width:0}
 .a-body input:focus-visible,.a-body button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .a-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -91,6 +131,18 @@ ACCOUNT_HTML = """
       <div class="a-row"><button class="btn sm" id="acctSignOut" type="button">Sign out</button></div>
     </div>
     <p class="a-msg" id="acctMsg" role="status"></p>
+    <div id="acctAdmin" hidden>
+      <h3>Admin: send a gift</h3>
+      <form id="giftForm">
+        <label>Player name or email<input id="giftWho" maxlength="120" autocomplete="off" required></label>
+        <label>Game<select id="giftGame"></select></label>
+        <label>Gift<select id="giftKind"></select></label>
+        <label id="giftAmountRow">Amount<input id="giftAmount" type="number" min="1" max="1000000" step="1" value="500" inputmode="numeric"></label>
+        <div class="a-row"><button class="btn pri sm" type="submit">Send gift</button></div>
+        <p class="a-msg" id="giftMsg" role="status"></p>
+      </form>
+      <p class="a-note">Paintfall gifts are sent from inside Paintfall.</p>
+    </div>
     <h3>Your games</h3>
     <p class="a-msg" id="acctSync" role="status"></p>
     <ul id="acctGames"></ul>

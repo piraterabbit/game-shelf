@@ -9,7 +9,7 @@
   var status = {};                                   // slug -> last sync result
   function el(tagName, cls, text) { var e = document.createElement(tagName); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function say(id, text, bad) { var m = $(id); m.textContent = text || ''; m.classList.toggle('bad', !!bad); }
-  function busy(on) { dlg.querySelectorAll('button, input').forEach(function (b) { if (b.id !== 'acctClose') b.disabled = !!on; }); }
+  function busy(on) { dlg.querySelectorAll('button, input, select').forEach(function (b) { if (b.id !== 'acctClose') b.disabled = !!on; }); }
 
   /* ----- what a save says about your progress: only simple values that can be read reliably ----- */
   var FIELDS = ['cash', 'coins', 'money', 'gold', 'crumbs', 'bank', 'level', 'lvl', 'best', 'score', 'deepest', 'bosses', 'badges', 'xp', 'day'];
@@ -69,7 +69,42 @@
     });
   }
 
+  /* ----- admin: send coins or unlocks to a player ----- */
+  var GIFT_GAMES = GAMES.filter(function (g) { return g.gifts && Object.keys(g.gifts).length; }), adminFor = null;
+  function fillGifts() {
+    var g = GIFT_GAMES.filter(function (x) { return x.slug === $('giftGame').value; })[0], sel = $('giftKind'); sel.textContent = '';
+    if (!g) return;
+    Object.keys(g.gifts).forEach(function (k) { var o = el('option', null, k === 'coins' ? 'Give ' + g.gifts[k] : 'Unlock ' + g.gifts[k]); o.value = k; sel.appendChild(o); });
+    $('giftAmountRow').hidden = sel.value !== 'coins';
+  }
+  function checkAdmin() {
+    var u = A.state.user, id = u ? u.id : null;
+    if (id === adminFor) return;
+    adminFor = id; $('acctAdmin').hidden = true;
+    if (!u) return;
+    A.isAdmin().then(function (yes) {
+      if (!yes || adminFor !== id) return;
+      var sel = $('giftGame'); sel.textContent = '';
+      GIFT_GAMES.forEach(function (g) { var o = el('option', null, g.title); o.value = g.slug; sel.appendChild(o); });
+      fillGifts(); $('acctAdmin').hidden = false;
+    });
+  }
+  $('giftGame').addEventListener('change', fillGifts);
+  $('giftKind').addEventListener('change', function () { $('giftAmountRow').hidden = $('giftKind').value !== 'coins'; });
+  $('giftForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var who = $('giftWho').value.trim(), kind = $('giftKind').value, amount = kind === 'coins' ? Math.floor(+$('giftAmount').value) : 0;
+    if (!who) { say('giftMsg', 'Enter a player name or email.', true); return; }
+    if (kind === 'coins' && !(amount >= 1 && amount <= 1000000)) { say('giftMsg', 'Enter an amount from 1 to 1,000,000.', true); return; }
+    busy(true); say('giftMsg', 'Sending…');
+    A.give(who, $('giftGame').value, kind, amount).then(function (r) {
+      busy(false);
+      say('giftMsg', r.ok ? 'Sent. ' + who + ' gets it the next time they open the game while signed in.' : r.message.charAt(0).toUpperCase() + r.message.slice(1) + '.', !r.ok);
+    });
+  });
+
   function render() {
+    checkAdmin();
     var u = A.state.user;
     btn.textContent = u ? (A.state.name || 'Account') : 'Sign in';
     $('acctOut').hidden = !!u; $('acctIn').hidden = !u;

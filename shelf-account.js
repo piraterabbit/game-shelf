@@ -22,6 +22,8 @@
   var tag = document.currentScript;
   var GAME = (tag && tag.dataset.game) || '';
   var PATTERNS = ((tag && tag.dataset.save) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  var GRANTS = {};                                       // this game's gift rules: {coins: {key, path, label}, unlock: {key, path, type, ids, label}}
+  try { GRANTS = JSON.parse((tag && tag.dataset.grants) || '{}') || {}; } catch (e) { GRANTS = {}; }
 
   var ls = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -184,12 +186,71 @@
         state.name = n; cacheProfile(); emit(); return { ok: true };
       }, fail);
     },
+    isAdmin: function () {
+      if (!state.user) return Promise.resolve(false);
+      return getClient().then(function (c) { return c.rpc('is_admin'); }).then(function (r) { return !r.error && r.data === true; }, function () { return false; });
+    },
+    give: function (player, game, kind, amount) {
+      return getClient().then(function (c) { return c.rpc('shelf_admin_give', { p_player: player, p_game: game, p_kind: kind, p_amount: amount || 0 }); })
+        .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);
+    },
     collect: collect, sync: sync, resolve: resolve
   };
 
   /* ---------- on a game page ---------- */
   if (!GAME || !PATTERNS.length) return;
-  if (!hasToken()) return;                                   // signed out: do nothing, load nothing
+
+  /* Admin gifts. A gift collected from the server is queued locally, then applied to the save right here, before the
+     game's own script has read it. A gift that cannot be applied yet (the game has no save) waits in the queue. */
+  var pendingKey = 'shelf-pending:' + GAME;
+  function applyGift(gift) {
+    var rule = GRANTS[gift.kind]; if (!rule) return 'drop';
+    var raw = ls.get(rule.key); if (raw == null) return 'wait';
+    var save; try { save = JSON.parse(raw); } catch (e) { return 'wait'; }
+    if (!save || typeof save !== 'object' || Array.isArray(save)) return 'wait';
+    if (gift.kind === 'coins') {
+      var have = typeof save[rule.path] === 'number' && isFinite(save[rule.path]) ? save[rule.path] : 0;
+      save[rule.path] = Math.min(1e9, have + Math.max(0, Math.min(1000000, +gift.amount || 0)));
+    } else if (rule.type === 'map') {
+      var m = save[rule.path] && typeof save[rule.path] === 'object' ? save[rule.path] : {};
+      rule.ids.forEach(function (id) { m[id] = true; }); save[rule.path] = m;
+    } else if (rule.type === 'list') {
+      var l = Array.isArray(save[rule.path]) ? save[rule.path] : [];
+      rule.ids.forEach(function (id) { if (l.indexOf(id) < 0) l.push(id); }); save[rule.path] = l;
+    } else if (rule.type === 'lists') {
+      var o = save[rule.path] && typeof save[rule.path] === 'object' ? save[rule.path] : {};
+      Object.keys(rule.ids).forEach(function (t) { var cur = Array.isArray(o[t]) ? o[t] : []; rule.ids[t].forEach(function (id) { if (cur.indexOf(id) < 0) cur.push(id); }); o[t] = cur; });
+      save[rule.path] = o;
+    } else return 'drop';
+    return ls.set(rule.key, JSON.stringify(save)) ? 'done' : 'wait';
+  }
+  function giftText(gift) { var rule = GRANTS[gift.kind] || {}; return gift.kind === 'coins' ? (+gift.amount).toLocaleString() + ' ' + (rule.label || 'coins') : (rule.label || 'unlocks'); }
+  function toast(text) {
+    domReady().then(function () {
+      var t = document.createElement('div'); t.setAttribute('role', 'status'); t.textContent = text;
+      t.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;max-width:calc(100vw - 24px);background:#12121a;color:#f6ecd9;border:1px solid #ff9f1c;border-radius:999px;padding:9px 16px;font:600 14px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.5);pointer-events:none';
+      (document.body || document.documentElement).appendChild(t); setTimeout(function () { t.remove(); }, 7000);
+    });
+  }
+  (function applyPending() {
+    var queue = readJSON(pendingKey); if (!Array.isArray(queue) || !queue.length) return;
+    var left = [], got = [];
+    queue.forEach(function (gift) { var r = gift && typeof gift === 'object' ? applyGift(gift) : 'drop'; if (r === 'wait') left.push(gift); else if (r === 'done') got.push(giftText(gift)); });
+    if (left.length) ls.set(pendingKey, JSON.stringify(left)); else ls.del(pendingKey);
+    if (got.length) toast('A gift arrived: ' + got.join(', '));
+  })();
+  function claimGifts() {
+    if (!state.user || !Object.keys(GRANTS).length) return Promise.resolve();
+    return getClient().then(function (c) { return c.rpc('shelf_claim_grants', { p_game: GAME }); }).then(function (r) {
+      if (r.error || !Array.isArray(r.data) || !r.data.length) return;
+      var queue = readJSON(pendingKey); if (!Array.isArray(queue)) queue = [];
+      r.data.forEach(function (g) { if (g && GRANTS[g.kind]) queue.push({ kind: g.kind, amount: g.amount }); });
+      if (!ls.set(pendingKey, JSON.stringify(queue))) return;
+      location.reload();                                     // the next load applies it before the game starts
+    });
+  }
+
+  if (!hasToken()) return;                                   // signed out: no syncing, nothing more to load
 
   function reloadOnce() {
     var k = 'shelf-reloaded:' + GAME;
@@ -220,11 +281,12 @@
       try { sessionStorage.removeItem('shelf-reloaded:' + GAME); } catch (e) {}
       if (result === 'conflict') {
         banner(function (keep) {
-          resolve(GAME, PATTERNS, keep).then(function (r) { paused = false; if (r === 'pulled') reloadOnce(); }, function () { paused = false; });
+          resolve(GAME, PATTERNS, keep).then(function (r) { paused = false; if (r === 'pulled') reloadOnce(); else claimGifts(); }, function () { paused = false; });
         });
         return;
       }
       paused = false;
+      return claimGifts();
     });
   }).catch(function () { /* offline or blocked: the game carries on with its local save */ });
 
