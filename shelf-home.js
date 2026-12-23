@@ -147,8 +147,11 @@
       row.appendChild(head);
       if (f.state === 'friend') {
         var t = f.last_game && gameTitle(f.last_game);
-        var note = el('div', 'g-note', t ? 'Last played ' : 'No saved games yet.');
-        if (t) { var a = el('a', 'g-title', t); a.href = f.last_game + '/'; note.appendChild(a); note.appendChild(document.createTextNode(' · ' + ago(f.last_at))); }
+        var nowT = f.online && f.now_game && gameTitle(f.now_game);
+        if (f.online) head.appendChild(el('span', 'g-chip', nowT ? 'Playing now' : 'Online'));
+        if (nowT) { t = nowT; f = Object.assign({}, f, { last_game: f.now_game, last_at: null }); }
+        var note = el('div', 'g-note', nowT ? 'Playing ' : t ? 'Last played ' : 'No saved games yet.');
+        if (t) { var a = el('a', 'g-title', t); a.href = f.last_game + '/'; note.appendChild(a); if (f.last_at) note.appendChild(document.createTextNode(' · ' + ago(f.last_at))); }
         row.appendChild(note);
         acts.appendChild(friendBtn('Remove', function () { friendAct(A.friendRemove(f.id), 'Removed ' + f.name + '.'); }));
       } else if (f.state === 'incoming') {
@@ -170,7 +173,7 @@
     var u = A.state.user;
     if (!u) { friends = []; friendsFor = null; return; }
     friendsFor = u.id;
-    A.friends().then(function (rows) { if (friendsFor === u.id) { friends = rows; renderFriends(); } });
+    A.ping('').then(A.friends).then(function (rows) { if (friendsFor === u.id) { friends = rows; renderFriends(); } });
   }
   $('friendForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -228,6 +231,7 @@
     A.refresh().then(function () { if (A.state.user) { syncAll(); loadFriends(); } }, function (err) { say('acctMsg', (err && err.message) || 'Could not reach the account service.', true); });
   });
 
+  setInterval(function () { if (A.state.user && document.visibilityState === 'visible') loadFriends(); }, 30000);
   render();
   if (A.hasToken()) A.refresh().catch(function () {});      // show the name on the button without opening the panel
 })();

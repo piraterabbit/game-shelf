@@ -198,6 +198,10 @@
       if (!state.user) return Promise.resolve([]);
       return getClient().then(function (c) { return c.rpc('shelf_friends_list'); }).then(function (r) { return r.error ? [] : (r.data || []); }, function () { return []; });
     },
+    ping: function (game) {                              // tells friends where you are; best effort
+      if (!state.user) return Promise.resolve();
+      return getClient().then(function (c) { return c.rpc('shelf_ping', { p_game: game || '' }); }).then(function () {}, function () {});
+    },
     friendAdd: function (name) {
       return getClient().then(function (c) { return c.rpc('shelf_friend_request', { p_name: name }); })
         .then(function (r) { return r.error ? fail(r.error) : { ok: true, result: r.data }; }, fail);
@@ -218,7 +222,59 @@
   };
 
   /* ---------- on a game page ---------- */
-  if (!GAME || !PATTERNS.length) return;
+  if (!GAME) return;
+
+  /* Friends tab: a small tab on the right edge, shown only to a signed-in player who has friends or requests. */
+  (function () {
+    var TITLE = (tag && tag.dataset.title) || 'this game', titles = null, box = null, open = false, rows = [];
+    function mk(t, css, text) { var e = document.createElement(t); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
+    function where(f) {
+      if (!f.online) return { text: 'Offline', on: false };
+      if (f.now_game === GAME) return { text: 'Playing ' + TITLE + ' now', on: true };
+      if (f.now_game && titles && titles[f.now_game]) return { text: 'Playing ' + titles[f.now_game], on: true, href: '../' + f.now_game + '/' };
+      return { text: 'Online', on: true };
+    }
+    function draw() {
+      var friends = rows.filter(function (f) { return f.state === 'friend'; }), asks = rows.filter(function (f) { return f.state === 'incoming'; }).length;
+      if (!friends.length && !asks) { if (box) box.style.display = 'none'; return; }
+      if (!box) {
+        box = mk('div', 'position:fixed;right:0;top:38%;text-align:right;z-index:2147483646;font:600 13px/1.35 system-ui,sans-serif;color:#f6ecd9;max-width:min(250px,80vw)');
+        box.setAttribute('data-shelf-friends', '');
+        (document.body || document.documentElement).appendChild(box);
+      }
+      box.style.display = ''; box.textContent = '';
+      var here = friends.filter(function (f) { return f.online && f.now_game === GAME; }).length, on = friends.filter(function (f) { return f.online; }).length;
+      var tab = mk('button', 'display:block;margin-left:auto;font:inherit;color:inherit;cursor:pointer;background:#12121a;border:1px solid #ff9f1c;border-right:0;border-radius:10px 0 0 10px;padding:7px 10px;opacity:' + (open ? 1 : .82),
+        'Friends · ' + (here ? here + ' here' : on + ' online') + (asks ? ' · ' + asks + ' new' : ''));
+      tab.type = 'button'; tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tab.addEventListener('click', function () { open = !open; tab.blur(); draw(); });      // blur: the game keeps the keyboard
+      box.appendChild(tab);
+      if (!open) return;
+      var list = mk('div', 'margin-top:4px;background:#12121a;border:1px solid #ff9f1c;border-right:0;border-radius:10px 0 0 10px;padding:8px 10px;display:grid;gap:7px;max-height:44vh;overflow:auto;font-weight:500;text-align:left');
+      friends.sort(function (a, b) { return (b.online - a.online) || a.name.localeCompare(b.name); }).forEach(function (f) {
+        var w = where(f), row = mk('div'), dot = mk('span', 'display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:' + (w.on ? '#7bd63a' : '#5a5a66'));
+        var name = mk('div', 'font-weight:700;overflow-wrap:anywhere'); name.appendChild(dot); name.appendChild(document.createTextNode(f.name));
+        var sub = w.href ? mk('a', 'color:#ffb54a;font-size:12px', w.text + ' ›') : mk('div', 'color:#b9b3a6;font-size:12px', w.text);
+        if (w.href) { sub.href = w.href; sub.style.display = 'block'; }
+        row.appendChild(name); row.appendChild(sub); list.appendChild(row);
+      });
+      if (asks) { var a = mk('a', 'color:#ffb54a;font-size:12px', asks + (asks === 1 ? ' friend request' : ' friend requests') + ': answer on the main page ›'); a.href = '../'; list.appendChild(a); }
+      box.appendChild(list);
+    }
+    function poll() {
+      if (!state.user || document.visibilityState === 'hidden') return;
+      api.ping(GAME).then(api.friends).then(function (r) { rows = r; draw(); });
+    }
+    function start() {
+      if (!state.user) return;
+      fetch('../games.json').then(function (r) { return r.json(); }).then(function (g) { titles = {}; g.forEach(function (x) { titles[x.slug] = x.title; }); draw(); }).catch(function () {});
+      poll(); setInterval(poll, 30000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') poll(); });
+    }
+    if (hasToken()) refresh().then(start).catch(function () {});
+  })();
+
+  if (!PATTERNS.length) return;
 
   /* Admin gifts. A gift collected from the server is queued locally, then applied to the save right here, before the
      game's own script has read it. A gift that cannot be applied yet (the game has no save) waits in the queue. */

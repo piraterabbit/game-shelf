@@ -51,14 +51,12 @@ def grants_for(g, src):
 
 ACCOUNT_RE = re.compile(r'<script src="\.\./shelf-account\.js"[^>]*></script>\n?')
 for g in games:
-    if not g.get("save"):
-        continue
     path = f'{root}/{g["slug"]}/index.html'
     html_src = open(path, encoding="utf8").read()
     bare = ACCOUNT_RE.sub("", html_src)
-    g["_grants"] = grants_for(g, bare)
-    tag = '<script src="../shelf-account.js" data-game="{}" data-save="{}" data-grants="{}"></script>\n'.format(
-        g["slug"], ",".join(g["save"]), html.escape(json.dumps(g["_grants"], separators=(",", ":")), quote=True))
+    g["_grants"] = grants_for(g, bare) if g.get("save") else {}
+    tag = '<script src="../shelf-account.js" data-game="{}" data-title="{}" data-save="{}" data-grants="{}"></script>\n'.format(
+        g["slug"], html.escape(g["title"], quote=True), ",".join(g.get("save", [])), html.escape(json.dumps(g["_grants"], separators=(",", ":")), quote=True))
     at = bare.index("<script")
     updated = bare[:at] + tag + bare[at:]
     if updated != html_src:
