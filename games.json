@@ -3,112 +3,166 @@
     "slug": "boom-and-box",
     "title": "Boom and Box",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/Jc1w7NPGC88x3naaKdzm3g"
+    "source": "https://claude.ai/artifact/Jc1w7NPGC88x3naaKdzm3g",
+    "save": [
+      "bb-level"
+    ]
   },
   {
     "slug": "brick-baron",
     "title": "Brick Baron",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/1Ryon726mzZeFZwdEXN6eE"
+    "source": "https://claude.ai/artifact/1Ryon726mzZeFZwdEXN6eE",
+    "save": [
+      "brickbaron_v1"
+    ]
   },
   {
     "slug": "crown-hunters",
     "title": "Crown Hunters",
     "tag": "2D",
-    "source": "https://claude.ai/artifact/P7wCa54KyYiaWu34QexT5E"
+    "source": "https://claude.ai/artifact/P7wCa54KyYiaWu34QexT5E",
+    "save": [
+      "ch-*"
+    ]
   },
   {
     "slug": "cubinia",
     "title": "Cubinia",
     "tag": "2D",
-    "source": "https://claude.ai/artifact/VqT7ixjbBoAUW6esu9nUaX"
+    "source": "https://claude.ai/artifact/VqT7ixjbBoAUW6esu9nUaX",
+    "save": []
   },
   {
     "slug": "ducksendents",
     "title": "Ducksendents",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/9fh6yxSavjUpiaRUbqSP6L"
+    "source": "https://claude.ai/artifact/9fh6yxSavjUpiaRUbqSP6L",
+    "save": [
+      "ducksendents-v1"
+    ]
   },
   {
     "slug": "ferris-jimmy",
     "title": "Ferris Jimmy",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/Jrxnj4D7SymWaBsMWvFYub"
+    "source": "https://claude.ai/artifact/Jrxnj4D7SymWaBsMWvFYub",
+    "save": [
+      "ferris-jimmy-v1"
+    ]
   },
   {
     "slug": "find-the-muffins",
     "title": "Find the Muffins",
     "tag": "3D",
     "source": "https://claude.ai/artifact/FSsENXjUo3jFA28aaKinF9",
-    "online": true
+    "online": true,
+    "save": [
+      "muffins-*"
+    ]
   },
   {
     "slug": "getaway-city",
     "title": "Getaway City",
     "tag": "3D",
     "source": "https://claude.ai/artifact/FbEa2f9iyty31ArsLCygNb",
-    "online": true
+    "online": true,
+    "save": [
+      "getawayCity1",
+      "gcName",
+      "gcLetters"
+    ]
   },
   {
     "slug": "goose",
     "title": "goose, just goose.",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/B2doh6ytQMbQVCr1GfAQoZ"
+    "source": "https://claude.ai/artifact/B2doh6ytQMbQVCr1GfAQoZ",
+    "save": [
+      "longneck-best"
+    ]
   },
   {
     "slug": "hollow-brew",
     "title": "Hollow Brew",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/G3P6iSu3xzfzEkh8zSdPUF"
+    "source": "https://claude.ai/artifact/G3P6iSu3xzfzEkh8zSdPUF",
+    "save": []
   },
   {
     "slug": "maple-hollow",
     "title": "Maple Hollow",
     "tag": "3D",
     "source": "https://claude.ai/artifact/XyBeXWvDdDgTAD3oLmTtUY",
-    "online": true
+    "online": true,
+    "save": [
+      "mh",
+      "mhhome",
+      "mhhomes",
+      "mhmailseen",
+      "mhmouse",
+      "mhq",
+      "mhview"
+    ]
   },
   {
     "slug": "paintfall",
     "title": "Paintfall",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/BgPKLYmS9XzC729QrJLRzW"
+    "source": "https://claude.ai/artifact/BgPKLYmS9XzC729QrJLRzW",
+    "account": "own"
   },
   {
     "slug": "paintfall-karting",
     "title": "PaintFall Karting",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/YAznvCw8PnXRNEsrnhe5HB"
+    "source": "https://claude.ai/artifact/YAznvCw8PnXRNEsrnhe5HB",
+    "save": [
+      "kartcircuit.*"
+    ]
   },
   {
     "slug": "pizza-place",
     "title": "Pizza Place",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/L5mAjmD5yQWVSCty5KJQPz"
+    "source": "https://claude.ai/artifact/L5mAjmD5yQWVSCty5KJQPz",
+    "save": []
   },
   {
     "slug": "primordial",
     "title": "Primordial",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/NazbVzGziNGn84dJVJp1LB"
+    "source": "https://claude.ai/artifact/NazbVzGziNGn84dJVJp1LB",
+    "save": [
+      "primordial_*"
+    ]
   },
   {
     "slug": "udder-chaos",
     "title": "Udder Chaos: cow hide and seek",
     "tag": "3D",
     "source": "https://claude.ai/artifact/M8anT2m9Fmi8Gehtma2czP",
-    "online": true
+    "online": true,
+    "save": [
+      "udderchaos.*"
+    ]
   },
   {
     "slug": "wildbound",
     "title": "Wildbound",
     "tag": "2D",
-    "source": "https://claude.ai/artifact/Dhou2YdktjftZybWLZRRR8"
+    "source": "https://claude.ai/artifact/Dhou2YdktjftZybWLZRRR8",
+    "save": [
+      "wildbound-*"
+    ]
   },
   {
     "slug": "wyrmhold",
     "title": "Wyrmhold",
     "tag": "3D",
-    "source": "https://claude.ai/artifact/JopESTg6ewfuAuKGXBMTwq"
+    "source": "https://claude.ai/artifact/JopESTg6ewfuAuKGXBMTwq",
+    "save": [
+      "wyrmhold-v1"
+    ]
   }
 ]

@@ -15,6 +15,89 @@ for g in games:
         at = html_src.index("<script")
         open(path, "w", encoding="utf8").write(html_src[:at] + ONLINE_TAG.format(slug=g["slug"]) + html_src[at:])
         print("online hook added:", g["slug"])
+# Games with saved progress get the shelf's account hook (shelf-account.js), which backs their localStorage keys
+# up to the signed-in account. Paintfall has its own account system and is left alone.
+ACCOUNT_TAG = '<script src="../shelf-account.js" data-game="{slug}" data-save="{save}"></script>\n'
+for g in games:
+    if not g.get("save"):
+        continue
+    path = f'{root}/{g["slug"]}/index.html'
+    html_src = open(path, encoding="utf8").read()
+    if "shelf-account.js" not in html_src:
+        at = html_src.index("<script")
+        open(path, "w", encoding="utf8").write(html_src[:at] + ACCOUNT_TAG.format(slug=g["slug"], save=",".join(g["save"])) + html_src[at:])
+        print("account hook added:", g["slug"])
+# Paintfall is built with its Supabase settings left empty, which switches its own accounts and online play off.
+# Fill them in so its sign-in is the shelf's sign-in. Re-applied on every build.
+PF_OFF = "VITE_SUPABASE_PUBLISHABLE_KEY:void 0,VITE_SUPABASE_URL:void 0"
+PF_ON = 'VITE_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_PFlAlY8b0oudCapnwXR7zQ_3X4MoWjv",VITE_SUPABASE_URL:"https://fxexfdvvajpkwmwttlti.supabase.co"'
+for g in games:
+    if g.get("account") != "own":
+        continue
+    path = f'{root}/{g["slug"]}/index.html'
+    html_src = open(path, encoding="utf8").read()
+    if PF_OFF in html_src:
+        open(path, "w", encoding="utf8").write(html_src.replace(PF_OFF, PF_ON))
+        print("account settings filled in:", g["slug"])
+SHELF_GAMES = json.dumps([{"slug": g["slug"], "title": g["title"], "save": g.get("save", []), "own": g.get("account") == "own"} for g in games]).replace("</", "<\\/")
+
+ACCOUNT_CSS = """
+.btn.sm{height:36px;padding:0 14px;font-size:.88rem}
+dialog#acct{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;border:1px solid #2c2c36;border-radius:16px;background:#12121a;color:var(--fg);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog#acct::backdrop{background:rgba(0,0,0,.6)}
+.a-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#12121a}
+.a-top h2{margin:0;font-size:1.25rem}
+.a-body{padding:18px 20px 22px;display:grid;gap:16px}
+.a-body form{display:grid;gap:10px}
+.a-body label{display:grid;gap:5px;font-size:.82rem;color:var(--mut)}
+.a-body input{font:inherit;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0b0b0d;color:var(--fg);min-width:0}
+.a-body input:focus-visible,.a-body button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.a-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.a-row input{flex:1 1 160px}
+.a-msg{min-height:1.3em;margin:0;font-size:.88rem;color:var(--mut)}
+.a-msg.bad{color:#ff8b82}
+.a-note{margin:0;font-size:.85rem;color:var(--mut)}
+.a-who{margin:0;font-weight:600;overflow-wrap:anywhere}
+.a-body h3{margin:6px 0 0;font-size:1rem}
+#acctGames{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#acctGames li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+.g-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.g-title{font-weight:600}
+.g-title:hover{text-decoration:underline}
+.g-chip{font-size:.7rem;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:rgba(123,214,58,.16);color:#a6e67a;white-space:nowrap}
+.g-chip.warn{background:rgba(255,159,28,.18);color:#ffb54a}
+.g-note{font-size:.85rem;color:var(--mut);overflow-wrap:anywhere}
+.g-pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+"""
+
+ACCOUNT_HTML = """
+<dialog id="acct" aria-labelledby="acctTitle">
+  <div class="a-top"><h2 id="acctTitle">Your account</h2><button class="btn sm" id="acctClose" type="button">Close</button></div>
+  <div class="a-body">
+    <div id="acctOut">
+      <form id="acctForm">
+        <label>Email<input id="acctMail" type="email" autocomplete="email" required></label>
+        <label>Password<input id="acctPw" type="password" autocomplete="current-password" required></label>
+        <div class="a-row"><button class="btn pri sm" type="submit">Sign in</button><button class="btn sm" id="acctCreate" type="button">Create account</button></div>
+      </form>
+      <p class="a-note">This is the same account as in Paintfall. One sign-in covers every game on the shelf.</p>
+    </div>
+    <div id="acctIn" hidden>
+      <p class="a-who" id="acctEmail"></p>
+      <form id="acctNameForm">
+        <label>Display name<span class="a-row"><input id="acctName" maxlength="16" autocomplete="nickname" required><button class="btn pri sm" type="submit">Save</button></span></label>
+        <p class="a-msg" id="acctNameMsg" role="status"></p>
+      </form>
+      <div class="a-row"><button class="btn sm" id="acctSignOut" type="button">Sign out</button></div>
+    </div>
+    <p class="a-msg" id="acctMsg" role="status"></p>
+    <h3>Your games</h3>
+    <p class="a-msg" id="acctSync" role="status"></p>
+    <ul id="acctGames"></ul>
+  </div>
+</dialog>
+"""
+
 n3 = sum(g["tag"] == "3D" for g in games)
 n2 = len(games) - n3
 e = html.escape
@@ -80,7 +163,7 @@ footer{{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mut);fo
 @media (max-width:1200px){{.grid{{grid-template-columns:repeat(3,1fr)}}}}
 @media (max-width:900px){{.grid{{grid-template-columns:repeat(2,1fr)}}}}
 @media (max-width:560px){{.grid{{grid-template-columns:1fr}}nav.bar{{flex-direction:column;align-items:stretch}}select{{width:100%}}}}
-@media (prefers-reduced-motion:reduce){{*{{transition:none!important;scroll-behavior:auto!important}}}}
+{ACCOUNT_CSS}@media (prefers-reduced-motion:reduce){{*{{transition:none!important;scroll-behavior:auto!important}}}}
 </style></head><body>
 <div class="wrap">
   <header class="top">
@@ -91,6 +174,7 @@ footer{{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mut);fo
       <div class="stats"><span><b>{len(games)}</b> games</span><span><b>{n3}</b> in 3D</span><span><b>{n2}</b> in 2D</span></div>
       <div class="actions">
         <button class="btn pri" id="rand" type="button">Play a random game</button>
+        <button class="btn" id="acctBtn" type="button">Sign in</button>
       </div>
     </div>
   </header>
@@ -106,6 +190,7 @@ footer{{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mut);fo
     </div>
   </main>
   <footer>by Remi Alexander</footer>
+{ACCOUNT_HTML}
 </div>
 <script>
 (function(){{
@@ -121,6 +206,9 @@ footer{{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mut);fo
   }};
 }})();
 </script>
+<script>window.SHELF_GAMES = {SHELF_GAMES};</script>
+<script src="shelf-account.js"></script>
+<script src="shelf-home.js"></script>
 </body></html>
 '''
 open(f"{root}/index.html", "w", encoding="utf8").write(page)

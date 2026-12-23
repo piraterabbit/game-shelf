@@ -6,7 +6,8 @@
      room.onPeers(fn)       fn({peers}) whenever the list or anyone's state changes
      room.connected() / room.onConnection(fn)
      room.emit(ev, data) / room.on(ev, fn)   one-off events; fn({data, peer, isMe, sameTab})
-   It also provides an anonymous 'user' (id only). 'db' is not provided, so games keep saving locally.
+   It also provides a 'user': the signed-in shelf account's id and display name, or an anonymous id.
+   'db' is not provided; cloud saves are handled separately by shelf-account.js.
    No database tables are used. Include it before a game's own script:
      <script src="../shelf-online.js" data-channel="my-game"></script>                                  */
 (function () {
@@ -37,8 +38,14 @@
     });
   }
 
-  // A stable anonymous id for this browser, used as the player's "user id".
+  // The signed-in shelf account, if any (written by shelf-account.js).
+  function profile() {
+    try { var p = JSON.parse(localStorage.getItem('shelf-profile') || 'null'); if (p && typeof p.id === 'string' && p.id.length <= 40) return { id: p.id, name: typeof p.name === 'string' ? p.name.slice(0, 16) : '' }; } catch (e) {}
+    return null;
+  }
+  // The player's "user id": the account id when signed in, otherwise a stable anonymous id for this browser.
   function uid() {
+    var acct = profile(); if (acct) return acct.id;
     var k = 'shelf-uid', v = null;
     try { v = localStorage.getItem(k); } catch (e) {}
     if (!v || !/^u[a-z0-9]{8,24}$/.test(v)) {
@@ -56,7 +63,7 @@
       });
       var me = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36), by = uid();
       var state = {}, peers = new Map(), joined = false, lastSent = '', lastSendAt = 0, lastEmitAt = 0;
-      var peerCbs = [], connCbs = [], evCbs = {}, peersDirty = true;
+      var peerCbs = [], connCbs = [], evCbs = {}, peersDirty = true, myName = (profile() || {}).name || '';
       var ch = client.channel(channelName, { config: { broadcast: { self: false, ack: false } } });
       var okId = function (v) { return typeof v === 'string' && v.length > 0 && v.length <= 40; };
       var small = function (v) { try { return JSON.stringify(v).length <= CFG.maxBytes; } catch (e) { return false; } };
@@ -66,7 +73,9 @@
         var p = msg && msg.payload;
         if (!p || !okId(p.id) || p.id === me || !p.s || typeof p.s !== 'object' || !small(p.s)) return;
         if (!peers.has(p.id) && peers.size >= CFG.maxPeers) return;
-        peers.set(p.id, { s: p.s, by: okId(p.by) ? p.by : '', t: Date.now() });
+        var by = okId(p.by) ? p.by : '';
+        if (by && typeof p.n === 'string' && p.n) names[by] = p.n.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 16);
+        peers.set(p.id, { s: p.s, by: by, t: Date.now() });
         peersDirty = true;
       });
       ch.on('broadcast', { event: 'bye' }, function (msg) {
@@ -104,7 +113,7 @@
         var changed = json !== lastSent;
         if (now - lastSendAt < (changed ? CFG.sendMs : CFG.beatMs)) return;
         lastSent = json; lastSendAt = now;
-        send('s', { id: me, by: by, s: state });
+        send('s', { id: me, by: by, n: myName, s: state });
       }, 50);
       addEventListener('pagehide', function () { if (joined) send('bye', { id: me }); });
 
@@ -141,11 +150,18 @@
     });
   }
 
-  // Players are anonymous on the shelf: an id, but no name, email or cross-device account.
+  // A signed-in shelf account gives the player an id and a display name; otherwise they are anonymous.
+  var names = {};                                         // user id -> display name, learned from other players
   var user = {
     id: function () { return Promise.resolve(uid()); },
-    me: function () { return Promise.resolve({ name: '' }); },
-    profiles: function () { return Promise.resolve({}); }
+    me: function () { return Promise.resolve({ name: (profile() || {}).name || '' }); },
+    profiles: function (ids) {
+      var out = {}, mine = profile();
+      (Array.isArray(ids) ? ids : []).forEach(function (id) {
+        if (names[id]) out[id] = { name: names[id] }; else if (mine && mine.id === id && mine.name) out[id] = { name: mine.name };
+      });
+      return Promise.resolve(out);
+    }
   };
 
   var roomPromise = null;
