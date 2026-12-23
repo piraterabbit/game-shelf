@@ -194,6 +194,22 @@
       return getClient().then(function (c) { return c.rpc('shelf_admin_give', { p_player: player, p_game: game, p_kind: kind, p_amount: amount || 0 }); })
         .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);
     },
+    friends: function () {
+      if (!state.user) return Promise.resolve([]);
+      return getClient().then(function (c) { return c.rpc('shelf_friends_list'); }).then(function (r) { return r.error ? [] : (r.data || []); }, function () { return []; });
+    },
+    friendAdd: function (name) {
+      return getClient().then(function (c) { return c.rpc('shelf_friend_request', { p_name: name }); })
+        .then(function (r) { return r.error ? fail(r.error) : { ok: true, result: r.data }; }, fail);
+    },
+    friendRespond: function (id, accept) {
+      return getClient().then(function (c) { return c.rpc('shelf_friend_respond', { p_id: id, p_accept: !!accept }); })
+        .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);
+    },
+    friendRemove: function (id) {
+      return getClient().then(function (c) { return c.rpc('shelf_friend_remove', { p_id: id }); })
+        .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);
+    },
     givePaintfall: function (player, kind, item, amount) {   // Paintfall's own gift function; collected inside Paintfall
       return getClient().then(function (c) { return c.rpc('admin_give', { p_player: player, p_kind: kind, p_item: item || '', p_amount: amount || 0 }); })
         .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);

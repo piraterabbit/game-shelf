@@ -122,11 +122,79 @@
     });
   });
 
+  /* ----- friends ----- */
+  var friends = [], friendsFor = null;
+  function ago(t) {
+    var m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+    if (m < 3) return 'just now'; if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+    var d = Math.round(h / 24); return d + (d === 1 ? ' day ago' : ' days ago');
+  }
+  function gameTitle(slug) { var g = GAMES.filter(function (x) { return x.slug === slug; })[0]; return g ? g.title : null; }
+  function friendAct(p, okText) {
+    busy(true);
+    p.then(function (r) { busy(false); say('friendMsg', r.ok ? okText : r.message.charAt(0).toUpperCase() + r.message.slice(1) + '.', !r.ok); loadFriends(); });
+  }
+  function friendBtn(text, fn, pri) { var b = el('button', 'btn sm' + (pri ? ' pri' : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function renderFriends() {
+    var list = $('friendList'); list.textContent = '';
+    var order = { incoming: 0, friend: 1, outgoing: 2 };
+    friends.slice().sort(function (a, b) { return order[a.state] - order[b.state] || a.name.localeCompare(b.name); }).forEach(function (f) {
+      var row = el('li'), head = el('div', 'g-head'), acts = el('div', 'g-pick');
+      head.appendChild(el('span', 'g-title', f.name));
+      if (f.state === 'incoming') head.appendChild(el('span', 'g-chip warn', 'Wants to be friends'));
+      if (f.state === 'outgoing') head.appendChild(el('span', 'g-chip warn', 'Request sent'));
+      row.appendChild(head);
+      if (f.state === 'friend') {
+        var t = f.last_game && gameTitle(f.last_game);
+        var note = el('div', 'g-note', t ? 'Last played ' : 'No saved games yet.');
+        if (t) { var a = el('a', 'g-title', t); a.href = f.last_game + '/'; note.appendChild(a); note.appendChild(document.createTextNode(' · ' + ago(f.last_at))); }
+        row.appendChild(note);
+        acts.appendChild(friendBtn('Remove', function () { friendAct(A.friendRemove(f.id), 'Removed ' + f.name + '.'); }));
+      } else if (f.state === 'incoming') {
+        acts.appendChild(friendBtn('Accept', function () { friendAct(A.friendRespond(f.id, true), 'You and ' + f.name + ' are now friends.'); }, true));
+        acts.appendChild(friendBtn('Decline', function () { friendAct(A.friendRespond(f.id, false), 'Request declined.'); }));
+      } else {
+        acts.appendChild(friendBtn('Cancel', function () { friendAct(A.friendRemove(f.id), 'Request cancelled.'); }));
+      }
+      row.appendChild(acts); list.appendChild(row);
+    });
+    if (!friends.length) list.appendChild(el('li', 'g-note', 'No friends yet. Ask a friend for their display name and add them here.'));
+    btnLabel();
+  }
+  function btnLabel() {
+    var u = A.state.user, n = friends.filter(function (f) { return f.state === 'incoming'; }).length;
+    btn.textContent = u ? (A.state.name || 'Account') + (n ? ' · ' + n + ' new' : '') : 'Sign in';
+  }
+  function loadFriends() {
+    var u = A.state.user;
+    if (!u) { friends = []; friendsFor = null; return; }
+    friendsFor = u.id;
+    A.friends().then(function (rows) { if (friendsFor === u.id) { friends = rows; renderFriends(); } });
+  }
+  $('friendForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var who = $('friendWho').value.trim();
+    if (!who) { say('friendMsg', 'Enter your friend\'s display name.', true); return; }
+    if (!A.state.name) { say('friendMsg', 'Choose a display name first, so friends can find you.', true); return; }
+    busy(true); say('friendMsg', 'Sending…');
+    A.friendAdd(who).then(function (r) {
+      busy(false);
+      var T = { sent: 'Request sent to ' + who + '.', accepted: 'You and ' + who + ' are now friends.', already: 'You are already friends with ' + who + '.', pending: 'You have already asked ' + who + '.' };
+      say('friendMsg', r.ok ? T[r.result] || 'Done.' : r.message.charAt(0).toUpperCase() + r.message.slice(1) + '.', !r.ok);
+      if (r.ok) $('friendWho').value = '';
+      loadFriends();
+    });
+  });
+
   function render() {
     checkAdmin();
     var u = A.state.user;
-    btn.textContent = u ? (A.state.name || 'Account') : 'Sign in';
-    $('acctOut').hidden = !!u; $('acctIn').hidden = !u;
+    if (!u) friends = [];
+    btnLabel();
+    $('acctOut').hidden = !!u; $('acctIn').hidden = !u; $('acctFriends').hidden = !u;
+    if (u && friendsFor !== u.id) loadFriends(); else if (u) renderFriends();
+    if (!u) friendsFor = null;
     if (u) { $('acctEmail').textContent = u.email || ''; if (document.activeElement !== $('acctName')) $('acctName').value = A.state.name || ''; }
     else { status = {}; say('acctSync', 'Sign in to back up your progress and use it on other devices.'); }
     renderGames();
@@ -156,8 +224,8 @@
   $('acctClose').addEventListener('click', function () { dlg.close(); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   btn.addEventListener('click', function () {
-    dlg.showModal(); render();
-    A.refresh().then(function () { if (A.state.user) syncAll(); }, function (err) { say('acctMsg', (err && err.message) || 'Could not reach the account service.', true); });
+    dlg.showModal(); say('friendMsg', ''); render();
+    A.refresh().then(function () { if (A.state.user) { syncAll(); loadFriends(); } }, function (err) { say('acctMsg', (err && err.message) || 'Could not reach the account service.', true); });
   });
 
   render();
