@@ -240,6 +240,15 @@
     "mobile_css": "@media (max-height:520px){#menu.overlay{align-items:flex-start;overflow-y:auto;touch-action:pan-y}#menu .card{margin:auto}}"
   },
   {
+    "slug": "the-still-wood",
+    "title": "The Still Wood",
+    "tag": "3D",
+    "source": "https://claude.ai/artifact/DWNJK3iexXMbZoqMcDCz4s",
+    "save": [
+      "stillwood.*"
+    ]
+  },
+  {
     "slug": "udder-chaos",
     "title": "Udder Chaos: cow hide and seek",
     "tag": "3D",
