@@ -168,6 +168,17 @@ ACCOUNT_HTML = """
         <div class="a-row"><button class="btn pri sm" type="submit">Send gift</button></div>
         <p class="a-msg" id="giftMsg" role="status"></p>
       </form>
+      <div id="helperBox" hidden>
+        <h3>Admin: helpers</h3>
+        <p class="a-note">A helper can send coin gifts up to their limit, and Paintfall boosts. No unlocks, guns or skins.</p>
+        <form id="helperForm" novalidate>
+          <label>Player name<input id="helperWho" maxlength="16" autocomplete="off"></label>
+          <label>Most coins per gift<input id="helperCap" type="number" min="1" max="10000" step="1" value="100" inputmode="numeric"></label>
+          <div class="a-row"><button class="btn pri sm" type="submit">Make helper</button></div>
+          <p class="a-msg" id="helperMsg" role="status"></p>
+        </form>
+        <ul id="helperList" class="a-list"></ul>
+      </div>
     </div>
     <h3>Your games</h3>
     <p class="a-msg" id="acctSync" role="status"></p>

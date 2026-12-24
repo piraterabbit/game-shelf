@@ -211,6 +211,17 @@
       if (!state.user) return Promise.resolve(none);
       return getClient().then(function (c) { return c.rpc('shelf_admin_level'); }).then(function (r) { return (!r.error && r.data && r.data.level) ? r.data : none; }, function () { return none; });
     },
+    helpers: function () {                               // full admins only
+      return getClient().then(function (c) { return c.rpc('shelf_helpers_list'); }).then(function (r) { return r.error ? [] : (r.data || []); }, function () { return []; });
+    },
+    helperSet: function (player, cap) {
+      return getClient().then(function (c) { return c.rpc('shelf_helper_set', { p_player: player, p_cap: cap }); })
+        .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);
+    },
+    helperRemove: function (player) {
+      return getClient().then(function (c) { return c.rpc('shelf_helper_remove', { p_player: player }); })
+        .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);
+    },
     give: function (player, game, kind, amount) {
       return getClient().then(function (c) { return c.rpc('shelf_admin_give', { p_player: player, p_game: game, p_kind: kind, p_amount: amount || 0 }); })
         .then(function (r) { return r.error ? fail(r.error) : { ok: true }; }, fail);

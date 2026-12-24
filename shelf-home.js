@@ -109,8 +109,39 @@
       var sel = $('giftGame'); sel.textContent = '';
       GIFT_GAMES.filter(function (g) { return !SEMI || g.own || g.gifts.coins; }).forEach(function (g) { var o = el('option', null, g.title); o.value = g.slug; sel.appendChild(o); });
       fillGifts(); $('acctAdmin').hidden = false;
+      $('helperBox').hidden = SEMI; if (!SEMI) loadHelpers();
     });
   }
+  /* ----- admin: who is a helper ----- */
+  function up1(t) { return t.charAt(0).toUpperCase() + t.slice(1) + '.'; }
+  function loadHelpers() {
+    A.helpers().then(function (rows) {
+      var list = $('helperList'); list.textContent = '';
+      rows.forEach(function (h) {
+        var row = el('li'), head = el('div', 'g-head'), acts = el('div', 'g-pick');
+        head.appendChild(el('span', 'g-title', h.name)); head.appendChild(el('span', 'g-chip', 'Up to ' + h.coin_cap.toLocaleString() + ' coins'));
+        var rm = el('button', 'btn sm', 'Remove helper'); rm.type = 'button';
+        rm.addEventListener('click', function () {
+          busy(true);
+          A.helperRemove(h.name).then(function (r) { busy(false); say('helperMsg', r.ok ? h.name + ' is no longer a helper.' : up1(r.message), !r.ok); loadHelpers(); });
+        });
+        acts.appendChild(rm); row.appendChild(head); row.appendChild(acts); list.appendChild(row);
+      });
+      if (!rows.length) list.appendChild(el('li', 'g-note', 'No helpers yet.'));
+    });
+  }
+  $('helperForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var who = $('helperWho').value.trim(), cap = Math.floor(+$('helperCap').value);
+    if (!who) { say('helperMsg', 'Enter a player name.', true); return; }
+    if (!(cap >= 1 && cap <= 10000)) { say('helperMsg', 'Enter a coin limit from 1 to 10,000.', true); return; }
+    busy(true); say('helperMsg', 'Saving…');
+    A.helperSet(who, cap).then(function (r) {
+      busy(false); say('helperMsg', r.ok ? who + ' is now a helper, up to ' + cap.toLocaleString() + ' coins a gift.' : up1(r.message), !r.ok);
+      if (r.ok) $('helperWho').value = '';
+      loadHelpers();
+    });
+  });
   $('giftGame').addEventListener('change', fillGifts);
   $('giftKind').addEventListener('change', showAmount);
   $('giftForm').addEventListener('submit', function (e) {
